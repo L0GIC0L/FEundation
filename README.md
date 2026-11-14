@@ -1,5 +1,7 @@
 # FEundation
 
+[![Build](https://github.com/L0GIC0L/FEundation/actions/workflows/build.yml/badge.svg)](https://github.com/L0GIC0L/FEundation/actions/workflows/build.yml)
+
 An Android study app for the **NCEES FE Electrical and Computer** exam, built with Jetpack Compose and Material 3 (Material You). It is designed for the Pixel Fold and works on ordinary phones too.
 
 ## What's in it
@@ -45,6 +47,10 @@ Requirements: Android Studio (Ladybug or newer) or the command line with JDK 17+
 ```
 
 The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+
+### GitHub Actions
+
+`.github/workflows/build.yml` builds the debug APK, runs the unit tests and lint on every pull request and on every push to `main` (or on demand from the Actions tab). To get an APK without a computer: open the run on the **Actions** tab and download the `feundation-debug-apk` artifact. It is a zip that contains `app-debug.apk`. Each CI run signs with a fresh debug key, so uninstall the previous build before installing one from a different run or from your own machine.
 
 ## Editing or adding content
 
