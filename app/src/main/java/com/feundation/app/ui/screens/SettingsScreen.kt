@@ -150,7 +150,7 @@ fun SettingsScreen(vm: AppViewModel, nav: NavController) {
             SectionHeader("Data", Modifier.padding(horizontal = 16.dp))
             ListItem(
                 headlineContent = { Text("Back up progress") },
-                supportingContent = { Text("Save everything to a file — keep it in Downloads or Google Drive") },
+                supportingContent = { Text("Save everything to a file in any folder you choose") },
                 leadingContent = { Icon(Icons.Outlined.Backup, contentDescription = null) },
                 modifier = Modifier.clickableRounded { exportLauncher.launch("feundation-backup-${LocalDate.now()}.json") },
             )

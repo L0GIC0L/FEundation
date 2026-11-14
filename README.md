@@ -16,7 +16,7 @@ An Android study app for the **NCEES FE Electrical and Computer** exam, built wi
 | **Progress** | Exam-weighted readiness, accuracy, streak, a 16-week activity heatmap, score trend, and every topic ranked by *exam weight × weakness*. |
 | **Study plan** | Week-by-week plan from your exam date and hours per week; it re-balances as your mastery changes and reserves the final weeks for mocks and review. |
 | **Calculators** | Phasor/complex math, number bases and two's complement, Boolean truth tables, three-phase power, interest factors, decibels, series/parallel, and RLC resonance — for checking your hand work. |
-| **Also** | Global search, mistakes list, saved questions, a Pomodoro focus timer that counts toward your streak, an exam-day guide (format, approved calculators, calculator skills, strategy), daily reminder notifications, light/dark/dynamic color, and backup/restore of all progress to a file (Downloads, Google Drive, etc.). |
+| **Also** | Global search, mistakes list, saved questions, a Pomodoro focus timer that counts toward your streak, an exam-day guide (format, approved calculators, calculator skills, strategy), daily reminder notifications, light/dark/dynamic color, and backup/restore of all progress to a file in a folder you choose. |
 
 Content: 245 practice questions, 203 flashcards, and 206 formulas. Every numeric answer was checked with an independent calculation.
 
@@ -68,5 +68,5 @@ Text supports light markup: `V_{th}` or `x_1` for subscripts, `x^{2}` for supers
 
 ## Notes
 
-- Progress is stored locally (DataStore) and included in Android Auto Backup. **Settings → Back up progress** saves everything (answers, flashcard schedules, notes, bookmarks, history, settings) to a JSON file; **Restore from backup** loads it on any device.
+- Progress is stored locally (DataStore) and included in Android Auto Backup. **Settings → Back up progress** opens the system save screen so you can pick any folder, then saves everything (answers, flashcard schedules, notes, bookmarks, history, settings) there as a JSON file; **Restore from backup** loads it on any device.
 - The exam spec, fees, and calculator policy can change. Confirm them at ncees.org.
