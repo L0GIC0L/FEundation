@@ -105,6 +105,32 @@ object UserDataSerializer : Serializer<UserData> {
     }
 }
 
+/** Backup file format: a small envelope around [UserData] so stray JSON files are rejected. */
+@Serializable
+private data class BackupFile(
+    val app: String,
+    val version: Int,
+    val exportedAt: Long,
+    val data: UserData,
+)
+
+object Backup {
+    private const val APP = "feundation"
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false; prettyPrint = true }
+
+    fun encode(data: UserData, now: Long = System.currentTimeMillis()): String =
+        json.encodeToString(BackupFile.serializer(), BackupFile(APP, 1, now, data))
+
+    /** Returns the stored progress, or null if the text is not an FEundation backup. */
+    fun decode(text: String): UserData? = try {
+        json.decodeFromString(BackupFile.serializer(), text).takeIf { it.app == APP }?.data
+    } catch (e: SerializationException) {
+        null
+    } catch (e: IllegalArgumentException) {
+        null
+    }
+}
+
 private val Context.userStore by dataStore(
     fileName = "study_data.json",
     serializer = UserDataSerializer,

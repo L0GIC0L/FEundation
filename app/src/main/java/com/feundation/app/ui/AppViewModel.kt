@@ -1,6 +1,7 @@
 package com.feundation.app.ui
 
 import android.app.Application
+import android.net.Uri
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.snapshots.SnapshotStateList
@@ -9,6 +10,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.feundation.app.FeApp
 import com.feundation.app.data.Answer
+import com.feundation.app.data.Backup
 import com.feundation.app.data.CardState
 import com.feundation.app.data.ContentLibrary
 import com.feundation.app.data.Flashcard
@@ -27,11 +29,13 @@ import com.feundation.app.data.today
 import com.feundation.app.data.updateDay
 import com.feundation.app.reminders.ReminderWorker
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -128,6 +132,37 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             focusMinutes = u.focusMinutes, breakMinutes = u.breakMinutes,
         )
     }
+
+    // ---------- Backup ----------
+    /** Writes all progress and settings to a user-chosen file. Returns a message for the UI. */
+    suspend fun exportBackup(uri: Uri): String = viewModelScope.async(Dispatchers.IO) {
+        try {
+            val text = Backup.encode(repo.data.first())
+            getApplication<Application>().contentResolver.openOutputStream(uri, "wt")?.use {
+                it.write(text.encodeToByteArray())
+            } ?: return@async "Couldn't open that location"
+            "Backup saved"
+        } catch (e: Exception) {
+            "Backup failed: ${e.message ?: e.javaClass.simpleName}"
+        }
+    }.await()
+
+    /** Replaces all progress and settings with a backup file's contents. Returns a message for the UI. */
+    suspend fun importBackup(uri: Uri): String = viewModelScope.async(Dispatchers.IO) {
+        try {
+            val text = getApplication<Application>().contentResolver.openInputStream(uri)?.use {
+                it.readBytes().decodeToString()
+            } ?: return@async "Couldn't open that file"
+            val restored = Backup.decode(text) ?: return@async "That file isn't an FEundation backup"
+            repo.update { restored }
+            val ctx = getApplication<Application>()
+            if (restored.reminderEnabled) ReminderWorker.schedule(ctx, restored.reminderHour, restored.reminderMinute)
+            else ReminderWorker.cancel(ctx)
+            "Progress restored"
+        } catch (e: Exception) {
+            "Restore failed: ${e.message ?: e.javaClass.simpleName}"
+        }
+    }.await()
 
     // ---------- Quiz ----------
     fun startQuiz(title: String, kind: String, mode: QuizMode, questions: List<Question>, timeLimitMs: Long? = null) {

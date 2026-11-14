@@ -1,7 +1,9 @@
 package com.feundation.app
 
 import com.feundation.app.data.Answer
+import com.feundation.app.data.Backup
 import com.feundation.app.data.Calc
+import com.feundation.app.data.QStat
 import com.feundation.app.data.CardState
 import com.feundation.app.data.Complex
 import com.feundation.app.data.ContentLibrary
@@ -13,6 +15,7 @@ import com.feundation.app.data.Srs
 import com.feundation.app.data.UserData
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -118,5 +121,24 @@ class LogicTest {
     fun engineeringNotation() {
         assertEquals("4.7 mA", Calc.eng(0.0047, "A"))
         assertEquals("1.592 kHz", Calc.eng(1591.55, "Hz"))
+    }
+
+    @Test
+    fun backupRoundTrips() {
+        val user = UserData(
+            examDate = 20_500,
+            dailyGoal = 35,
+            questionStats = mapOf("math-q-1" to QStat(seen = 3, correct = 2, lastCorrect = true)),
+            bookmarks = setOf("power-q-9"),
+            cardStates = mapOf("em-c-2" to CardState(interval = 6, due = 20_400)),
+        )
+        assertEquals(user, Backup.decode(Backup.encode(user)))
+    }
+
+    @Test
+    fun backupRejectsOtherFiles() {
+        assertNull(Backup.decode("{\"hello\": 1}"))
+        assertNull(Backup.decode("not json"))
+        assertNull(Backup.decode("{\"app\":\"other\",\"version\":1,\"exportedAt\":0,\"data\":{}}"))
     }
 }

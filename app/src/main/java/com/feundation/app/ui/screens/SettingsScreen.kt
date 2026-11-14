@@ -11,12 +11,14 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -27,12 +29,16 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -47,6 +53,8 @@ import com.feundation.app.ui.components.SectionHeader
 import com.feundation.app.ui.components.TimeDialog
 import com.feundation.app.ui.components.clickableRounded
 import com.feundation.app.ui.components.formatDay
+import kotlinx.coroutines.launch
+import java.time.LocalDate
 import kotlin.math.roundToInt
 
 @Composable
@@ -55,10 +63,22 @@ fun SettingsScreen(vm: AppViewModel, nav: NavController) {
     var showDate by rememberSaveable { mutableStateOf(false) }
     var showTime by rememberSaveable { mutableStateOf(false) }
     var showReset by rememberSaveable { mutableStateOf(false) }
+    var showRestore by rememberSaveable { mutableStateOf(false) }
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) scope.launch { snackbar.showSnackbar(vm.exportBackup(uri)) }
+    }
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch { snackbar.showSnackbar(vm.importBackup(uri)) }
+    }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         vm.setReminder(granted, user.reminderHour, user.reminderMinute)
     }
-    Scaffold(topBar = { BackTopBar("Settings", onBack = { nav.popBackStack() }) }) { pad ->
+    Scaffold(
+        topBar = { BackTopBar("Settings", onBack = { nav.popBackStack() }) },
+        snackbarHost = { SnackbarHost(snackbar) },
+    ) { pad ->
         Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 8.dp).widthIn(max = 720.dp)) {
             SectionHeader("Exam", Modifier.padding(horizontal = 16.dp))
             ListItem(
@@ -129,13 +149,25 @@ fun SettingsScreen(vm: AppViewModel, nav: NavController) {
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             SectionHeader("Data", Modifier.padding(horizontal = 16.dp))
             ListItem(
+                headlineContent = { Text("Back up progress") },
+                supportingContent = { Text("Save everything to a file — keep it in Downloads or Google Drive") },
+                leadingContent = { Icon(Icons.Outlined.Backup, contentDescription = null) },
+                modifier = Modifier.clickableRounded { exportLauncher.launch("feundation-backup-${LocalDate.now()}.json") },
+            )
+            ListItem(
+                headlineContent = { Text("Restore from backup") },
+                supportingContent = { Text("Replace this device's progress with a backup file") },
+                leadingContent = { Icon(Icons.Outlined.Restore, contentDescription = null) },
+                modifier = Modifier.clickableRounded { showRestore = true },
+            )
+            ListItem(
                 headlineContent = { Text("Reset progress") },
                 supportingContent = { Text("Clears answers, flashcard schedules, notes, bookmarks and history. Settings are kept.") },
                 leadingContent = { Icon(Icons.Outlined.DeleteForever, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
                 modifier = Modifier.clickableRounded { showReset = true },
             )
             Text(
-                "Progress is stored on this device and included in Android backup. Content follows the NCEES FE Electrical and Computer specification (July 2020). Always confirm current exam policies at ncees.org.",
+                "Progress is stored on this device and included in Android backup. Back up before uninstalling or switching phones. Content follows the NCEES FE Electrical and Computer specification (July 2020). Always confirm current exam policies at ncees.org.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(16.dp),
@@ -153,6 +185,18 @@ fun SettingsScreen(vm: AppViewModel, nav: NavController) {
             vm.setReminder(user.reminderEnabled, h, m)
             showTime = false
         }
+    }
+    if (showRestore) {
+        ConfirmDialog(
+            title = "Restore from backup?",
+            body = "Your current progress and settings on this device will be replaced by the file you choose.",
+            confirm = "Choose file",
+            onDismiss = { showRestore = false },
+            onConfirm = {
+                showRestore = false
+                importLauncher.launch(arrayOf("application/json", "application/octet-stream", "text/*"))
+            },
+        )
     }
     if (showReset) {
         ConfirmDialog(
