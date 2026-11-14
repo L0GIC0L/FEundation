@@ -18,7 +18,7 @@ An Android study app for the **NCEES FE Electrical and Computer** exam, built wi
 | **Calculators** | Phasor/complex math, number bases and two's complement, Boolean truth tables, three-phase power, interest factors, decibels, series/parallel, and RLC resonance — for checking your hand work. |
 | **Also** | Global search, mistakes list, saved questions, a Pomodoro focus timer that counts toward your streak, an exam-day guide (format, approved calculators, calculator skills, strategy), daily reminder notifications, light/dark/dynamic color, and backup/restore of all progress to a file in a folder you choose. |
 
-Content: 245 practice questions, 203 flashcards, and 206 formulas. Every numeric answer was checked with an independent calculation.
+Content: 445 practice questions (260 numeric-entry, the rest single-answer or select-all), weighted toward the knowledge areas with the most exam questions, plus 203 flashcards and 206 formulas. Every numeric answer was checked with an independent calculation.
 
 ## Screenshots
 
