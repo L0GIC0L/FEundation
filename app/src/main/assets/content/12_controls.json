@@ -1,0 +1,82 @@
+{
+  "id": "controls",
+  "number": 12,
+  "title": "Control Systems",
+  "short": "Controls",
+  "min": 6,
+  "max": 9,
+  "subtopics": ["Block diagrams", "Bode plots", "Stability & response", "Controller performance"],
+  "summary": "Block-diagram reduction, Routh stability, Bode asymptotes with gain/phase margins, steady-state error constants, second-order overshoot and settling time, PID effects, and state-space poles.",
+  "notes": [
+    {"h": "Block diagrams", "p": [
+      "Series blocks multiply; parallel blocks add.",
+      "Negative feedback: T(s) = G/(1 + GH). Positive feedback: G/(1 − GH).",
+      "Characteristic equation: 1 + G(s)H(s) = 0 — its roots are the closed-loop poles.",
+      "Mason's gain formula handles diagrams with several loops."
+    ]},
+    {"h": "Stability", "p": [
+      "Routh–Hurwitz: the number of sign changes in the first column = number of right-half-plane poles.",
+      "A necessary (not sufficient) condition: all characteristic-polynomial coefficients present and of the same sign.",
+      "Root locus starts at open-loop poles (K = 0) and ends at open-loop zeros or infinity; it lies on the real axis to the left of an odd number of real poles + zeros.",
+      "State space ẋ = Ax + Bu: poles are the eigenvalues of A; T(s) = C(sI − A)^{−1}B + D."
+    ]},
+    {"h": "Bode plots", "p": [
+      "Each real pole: −20 dB/decade after its corner, phase → −90°. Each real zero: +20 dB/decade, +90°.",
+      "Integrator 1/s: −20 dB/decade line crossing 0 dB at ω = 1, constant −90°.",
+      "Gain margin: at the phase-crossover frequency (∠GH = −180°), GM = −20 log|GH| dB.",
+      "Phase margin: at the gain-crossover frequency (|GH| = 1, 0 dB), PM = 180° + ∠GH.",
+      "Stable closed loop (minimum-phase): GM > 0 dB and PM > 0°. Bigger PM → less overshoot."
+    ]},
+    {"h": "Performance & controllers", "p": [
+      "System type = number of pure integrators (poles at s = 0) in the open-loop G(s)H(s).",
+      "Unity feedback errors: step 1/(1 + K_{p}), ramp 1/K_{v}, parabola 1/K_{a}. K_{p} = lim G, K_{v} = lim sG, K_{a} = lim s²G as s → 0.",
+      "Second order: %OS = 100e^{−ζπ/√(1 − ζ²)}, t_{p} = π/ω_{d}, t_{s} ≈ 4/(ζω_{n}) (2%), ω_{d} = ω_{n}√(1 − ζ²).",
+      "First order: t_{s} ≈ 4τ (2%).",
+      "P: raises gain, lowers error, can raise overshoot. I: adds a pole at the origin → zero steady-state error to a step, may reduce stability. D: adds phase lead/damping, sensitive to noise.",
+      "Lead compensator adds phase margin (speed); lag compensator improves steady-state error."
+    ]}
+  ],
+  "formulas": [
+    {"n": "Closed-loop transfer function", "f": "T(s) = G(s) / [1 + G(s)H(s)]"},
+    {"n": "Error constants", "f": "K_{p} = lim_{s→0} G;  K_{v} = lim_{s→0} sG;  K_{a} = lim_{s→0} s²G"},
+    {"n": "Steady-state errors (unity FB)", "f": "e_{step} = 1/(1 + K_{p});  e_{ramp} = 1/K_{v};  e_{parab} = 1/K_{a}"},
+    {"n": "Percent overshoot", "f": "%OS = 100 e^{−ζπ / √(1 − ζ²)}"},
+    {"n": "Settling time (2%)", "f": "t_{s} ≈ 4 / (ζω_{n})"},
+    {"n": "Peak time", "f": "t_{p} = π / (ω_{n}√(1 − ζ²))"},
+    {"n": "Damped frequency", "f": "ω_{d} = ω_{n}√(1 − ζ²)"},
+    {"n": "Gain margin", "f": "GM = −20 log|GH(jω_{pc})|  dB"},
+    {"n": "Phase margin", "f": "PM = 180° + ∠GH(jω_{gc})"},
+    {"n": "State-space transfer function", "f": "T(s) = C(sI − A)^{−1}B + D"},
+    {"n": "PID controller", "f": "G_{c}(s) = K_{p} + K_{i}/s + K_{d}s"}
+  ],
+  "cards": [
+    {"q": "Closed-loop T(s) for negative feedback", "a": "G/(1 + GH)"},
+    {"q": "System type", "a": "Number of pure integrators (poles at the origin) in the open loop"},
+    {"q": "Step error of a type-1 system", "a": "Zero"},
+    {"q": "Ramp error with velocity constant K_{v}", "a": "1/K_{v}"},
+    {"q": "Overshoot for ζ = 0.5", "a": "≈ 16.3%"},
+    {"q": "2% settling time of a second-order system", "a": "4/(ζω_{n})"},
+    {"q": "Where is phase margin measured?", "a": "At the gain crossover (|GH| = 0 dB): PM = 180° + ∠GH"},
+    {"q": "Where is gain margin measured?", "a": "At the phase crossover (∠GH = −180°)"},
+    {"q": "Routh array first column sign changes mean…", "a": "That many closed-loop poles in the right half-plane"},
+    {"q": "Effect of integral action", "a": "Eliminates steady-state step error; adds lag and can reduce stability"},
+    {"q": "Effect of derivative action", "a": "Adds damping/phase lead; amplifies noise"},
+    {"q": "State-space poles", "a": "Eigenvalues of A"}
+  ],
+  "questions": [
+    {"s": "Block diagrams", "d": 1, "q": "G(s) = 10/(s + 2) is in a unity negative-feedback loop. The closed-loop transfer function is:", "c": ["10/(s + 12)", "10/(s + 2)", "10/(s − 8)", "(s + 2)/(s + 12)"], "a": 0, "e": "T = G/(1 + G) = [10/(s + 2)]/[(s + 2 + 10)/(s + 2)] = 10/(s + 12)."},
+    {"s": "Controller performance", "d": 2, "t": "num", "q": "Unity feedback with G(s) = 20/[(s + 2)(s + 5)]. Find the steady-state error to a unit step.", "n": 0.3333, "tol": 0.01, "e": "Type 0. K_{p} = G(0) = 20/10 = 2. e = 1/(1 + 2) = 0.333."},
+    {"s": "Controller performance", "d": 2, "t": "num", "q": "Unity feedback with G(s) = 50/[s(s + 10)]. Find the steady-state error to a unit ramp.", "n": 0.2, "e": "Type 1. K_{v} = lim sG = 50/10 = 5. e_{ramp} = 1/5 = 0.2."},
+    {"s": "Controller performance", "d": 2, "t": "num", "q": "Find the percent overshoot of a second-order system with ζ = 0.5.", "n": 16.30, "tol": 0.01, "u": "%", "e": "%OS = 100e^{−0.5π/√0.75} = 100e^{−1.814} = 16.3%."},
+    {"s": "Controller performance", "d": 1, "t": "num", "q": "A second-order system has ζ = 0.5 and ω_{n} = 4 rad/s. Estimate the 2% settling time.", "n": 2, "u": "s", "e": "t_{s} ≈ 4/(ζω_{n}) = 4/2 = 2 s."},
+    {"s": "Stability & response", "d": 3, "q": "For the characteristic equation s³ + 2s² + 3s + K = 0, the closed loop is stable for:", "c": ["0 < K < 6", "0 < K < 3", "K > 6", "All K > 0"], "a": 0, "e": "Routh rows: [1, 3], [2, K], [(6 − K)/2], [K]. All positive requires K > 0 and K < 6."},
+    {"s": "Bode plots", "d": 1, "t": "num", "q": "At the gain-crossover frequency, the open-loop phase is −135°. Find the phase margin in degrees.", "n": 45, "u": "°", "e": "PM = 180° + (−135°) = 45°."},
+    {"s": "Bode plots", "d": 2, "t": "num", "q": "At the phase-crossover frequency, |GH| = 0.25. Find the gain margin in dB.", "n": 12.04, "tol": 0.01, "u": "dB", "e": "GM = −20 log(0.25) = 12.0 dB. The gain could be raised by a factor of 4 before instability."},
+    {"s": "Bode plots", "d": 2, "q": "The Bode magnitude plot of G(s) = 100/(s + 10) is:", "c": ["Flat at 20 dB, corner at 10 rad/s, then −20 dB/decade", "Flat at 40 dB, corner at 100 rad/s, then −20 dB/decade", "Flat at 20 dB, corner at 100 rad/s, then −40 dB/decade", "Flat at 0 dB, corner at 10 rad/s, then +20 dB/decade"], "a": 0, "e": "G = 10/(1 + s/10). DC gain 10 = 20 dB; single pole at 10 rad/s gives −20 dB/decade above it."},
+    {"s": "Controller performance", "d": 1, "t": "num", "q": "What is the system type of G(s) = 5(s + 1)/[s²(s + 4)]?", "n": 2, "e": "Two poles at the origin (s²) → type 2."},
+    {"s": "Controller performance", "d": 1, "q": "Adding integral action to a type-0 plant in a unity-feedback loop primarily:", "c": ["Eliminates the steady-state error to a step input", "Increases the phase margin", "Reduces sensor noise", "Makes the system type 0"], "a": 0, "e": "The controller's 1/s raises the system type to 1, so step error goes to zero. It adds phase lag, which tends to reduce margins."},
+    {"s": "Stability & response", "d": 2, "t": "num", "q": "Unity feedback with G(s) = K/[s(s + 4)]. Find K for a critically damped closed-loop response.", "n": 4, "e": "Characteristic equation s² + 4s + K = 0. Critical damping needs a repeated root: 16 − 4K = 0 → K = 4."},
+    {"s": "Controller performance", "d": 2, "t": "multi", "q": "For unity feedback with G(s) = K/[s(s + a)], which happen as K increases? (Select all that apply.)", "c": ["Steady-state ramp error decreases", "Percent overshoot increases", "Damping ratio increases", "Phase margin decreases"], "m": [0, 1, 3], "e": "s² + as + K: ω_{n} = √K, ζ = a/(2√K) falls as K rises → more overshoot, less phase margin. K_{v} = K/a rises, so ramp error falls."},
+    {"s": "Stability & response", "d": 2, "q": "A system has A = [0 1; −2 −3]. Its poles are:", "c": ["−1 and −2", "1 and 2", "−3 and 0", "−1 ± j1"], "a": 0, "e": "det(sI − A) = s(s + 3) + 2 = s² + 3s + 2 = (s + 1)(s + 2)."}
+  ]
+}

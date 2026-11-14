@@ -1,0 +1,106 @@
+{
+  "id": "circuits",
+  "number": 6,
+  "title": "Circuit Analysis (DC and AC Steady State)",
+  "short": "Circuits",
+  "min": 11,
+  "max": 17,
+  "subtopics": ["KCL & KVL", "Series/parallel equivalents", "Thevenin & Norton", "Node & loop analysis", "Waveform analysis", "Phasors", "Impedance"],
+  "summary": "The backbone of the exam. Fast series/parallel reduction, dividers, Thevenin/Norton, nodal/mesh equations, RMS/average values, phasor arithmetic, impedance, complex power, and first-order transients.",
+  "notes": [
+    {"h": "Fundamentals", "p": [
+      "KCL: currents into a node sum to zero. KVL: voltages around any closed loop sum to zero.",
+      "Power P = VI = I²R = V²/R. Passive sign convention: current enters the + terminal → absorbed power is positive.",
+      "Voltage divider V_{x} = V_{s}R_{x}/R_{total}. Current divider (two branches) I_{1} = I_{total}R_{2}/(R_{1} + R_{2}).",
+      "Two resistors in parallel: R_{1}R_{2}/(R_{1} + R_{2}). Capacitors combine like resistors in reverse (parallel adds); inductors combine like resistors.",
+      "Balanced Δ → Y: R_{Y} = R_{Δ}/3. General: R_{Y} = (product of the two adjacent Δ resistors)/(sum of all three)."
+    ]},
+    {"h": "Thevenin, Norton & max power", "p": [
+      "V_{th} = open-circuit voltage at the terminals. I_{N} = short-circuit current. R_{th} = V_{oc}/I_{sc}.",
+      "With only independent sources, find R_{th} by killing sources: voltage sources → short, current sources → open.",
+      "With dependent sources, apply a test source and compute V_{test}/I_{test}.",
+      "Maximum power transfer: R_{L} = R_{th}, giving P_{max} = V_{th}²/(4R_{th}). For AC: Z_{L} = Z_{th}* (conjugate)."
+    ]},
+    {"h": "Nodal & mesh analysis", "p": [
+      "Nodal: pick a reference node, write KCL at each unknown node in terms of node voltages. Supernode for a voltage source between two non-reference nodes.",
+      "Mesh: assign clockwise loop currents, write KVL per mesh. Supermesh for a current source shared by two meshes.",
+      "Superposition: response = sum of responses to each independent source acting alone (linear circuits only; not for power)."
+    ]},
+    {"h": "Waveforms", "p": [
+      "ω = 2πf, T = 1/f, wavelength λ = v/f.",
+      "Sinusoid: V_{rms} = V_{m}/√2, average over a full cycle = 0.",
+      "Full-wave rectified sine: V_{avg} = 2V_{m}/π, V_{rms} = V_{m}/√2. Half-wave: V_{avg} = V_{m}/π, V_{rms} = V_{m}/2.",
+      "Square wave (±V_{m}): V_{rms} = V_{m}. Triangle/sawtooth: V_{rms} = V_{m}/√3.",
+      "RMS of any periodic waveform: √[(1/T)∫v² dt]. For a sum of different frequencies, V_{rms} = √(V_{0}² + V_{1,rms}² + …)."
+    ]},
+    {"h": "Phasors, impedance & AC power", "p": [
+      "v(t) = V_{m} cos(ωt + φ) ↔ V = V_{m}∠φ (or V_{rms}∠φ). Convert sin to cos by subtracting 90°.",
+      "Z_{R} = R, Z_{L} = jωL, Z_{C} = 1/(jωC) = −j/(ωC). Admittance Y = 1/Z = G + jB.",
+      "Inductive: current lags voltage (ELI). Capacitive: current leads voltage (ICE).",
+      "Complex power S = V_{rms}I_{rms}* = P + jQ. |S| in VA, P in W, Q in var. pf = cos(θ_{v} − θ_{i}).",
+      "Lagging pf = inductive load (Q > 0); leading pf = capacitive (Q < 0)."
+    ]},
+    {"h": "First-order transients", "p": [
+      "τ = RC or τ = L/R, using the Thevenin resistance seen by the C or L.",
+      "x(t) = x(∞) + [x(0⁺) − x(∞)]e^{−t/τ}. After 5τ the response is within 1% of final.",
+      "Capacitor voltage and inductor current cannot change instantaneously. At DC steady state C = open, L = short.",
+      "Stored energy W_{C} = ½CV², W_{L} = ½LI²."
+    ]}
+  ],
+  "formulas": [
+    {"n": "Ohm's law & power", "f": "V = IR;  P = VI = I²R = V²/R"},
+    {"n": "Voltage divider", "f": "V_{x} = V_{s} · R_{x} / ΣR"},
+    {"n": "Current divider", "f": "I_{1} = I_{T} · R_{2} / (R_{1} + R_{2})"},
+    {"n": "Parallel resistance", "f": "1/R_{eq} = Σ 1/R_{i};  R_{1}∥R_{2} = R_{1}R_{2}/(R_{1} + R_{2})"},
+    {"n": "Series/parallel capacitors", "f": "Parallel: C = ΣC_{i};  series: 1/C = Σ1/C_{i}"},
+    {"n": "Thevenin ↔ Norton", "f": "V_{th} = I_{N}R_{th};  R_{th} = V_{oc}/I_{sc}"},
+    {"n": "Maximum power transfer", "f": "R_{L} = R_{th},  P_{max} = V_{th}² / (4R_{th})"},
+    {"n": "Δ → Y (balanced)", "f": "R_{Y} = R_{Δ} / 3"},
+    {"n": "Δ → Y (general)", "f": "R_{a} = R_{ab}R_{ca} / (R_{ab} + R_{bc} + R_{ca})"},
+    {"n": "RMS of a sinusoid", "f": "V_{rms} = V_{m} / √2"},
+    {"n": "Rectified averages", "f": "Full-wave: V_{avg} = 2V_{m}/π;  half-wave: V_{avg} = V_{m}/π"},
+    {"n": "Inductive reactance", "f": "X_{L} = ωL = 2πfL;  Z_{L} = jX_{L}"},
+    {"n": "Capacitive reactance", "f": "X_{C} = 1/(ωC);  Z_{C} = −jX_{C}"},
+    {"n": "Complex power", "f": "S = V I* = P + jQ;  pf = P/|S| = cos θ"},
+    {"n": "First-order response", "f": "x(t) = x(∞) + [x(0) − x(∞)] e^{−t/τ}", "v": "τ = RC or L/R"},
+    {"n": "Stored energy", "f": "W_{C} = ½CV²;  W_{L} = ½LI²"}
+  ],
+  "cards": [
+    {"q": "Killing sources to find R_{th}", "a": "Voltage sources → short circuit; current sources → open circuit (independent sources only)"},
+    {"q": "Maximum power transferred to a load", "a": "P_{max} = V_{th}²/(4R_{th}) when R_{L} = R_{th}"},
+    {"q": "RMS of a sine with peak V_{m}", "a": "V_{m}/√2 ≈ 0.707V_{m}"},
+    {"q": "Average of a full-wave rectified sine", "a": "2V_{m}/π ≈ 0.637V_{m}"},
+    {"q": "RMS of a triangle wave", "a": "V_{m}/√3"},
+    {"q": "Impedance of an inductor and a capacitor", "a": "Z_{L} = jωL; Z_{C} = 1/(jωC) = −j/(ωC)"},
+    {"q": "ELI the ICE man", "a": "Inductor: E (voltage) leads I. Capacitor: I leads E."},
+    {"q": "Complex power S =", "a": "V_{rms} · I_{rms}* = P + jQ"},
+    {"q": "Lagging power factor means the load is…", "a": "Inductive (Q > 0)"},
+    {"q": "Capacitor and inductor at DC steady state", "a": "Capacitor = open circuit; inductor = short circuit"},
+    {"q": "Quantities that cannot change instantaneously", "a": "Capacitor voltage and inductor current"},
+    {"q": "Time to reach ~99% of final value", "a": "5τ"},
+    {"q": "Balanced Δ to Y conversion", "a": "R_{Y} = R_{Δ}/3"},
+    {"q": "Convert sin(ωt) to cosine reference", "a": "sin(ωt + φ) = cos(ωt + φ − 90°)"}
+  ],
+  "questions": [
+    {"s": "Series/parallel equivalents", "d": 1, "t": "num", "q": "A 6 Ω resistor in parallel with a 3 Ω resistor is in series with a 4 Ω resistor, across a 12 V source. Find the current through the 3 Ω resistor.", "n": 1.333, "tol": 0.01, "u": "A", "e": "6∥3 = 2 Ω; total 6 Ω; I = 2 A. Voltage across the parallel pair = 2 A × 2 Ω = 4 V, so I_{3Ω} = 4/3 = 1.33 A."},
+    {"s": "Series/parallel equivalents", "d": 1, "q": "10 V is applied across a 2 kΩ and a 3 kΩ resistor in series. The voltage across the 3 kΩ resistor is:", "c": ["6 V", "4 V", "5 V", "3.33 V"], "a": 0, "e": "Divider: 10 × 3/(2 + 3) = 6 V."},
+    {"s": "Thevenin & Norton", "d": 2, "q": "A 24 V source with a 4 Ω series resistor feeds terminals a–b, which have a 12 Ω resistor across them. Find V_{th} and R_{th} at a–b.", "c": ["18 V, 3 Ω", "24 V, 16 Ω", "18 V, 16 Ω", "6 V, 3 Ω"], "a": 0, "e": "V_{th} = 24 × 12/16 = 18 V. Short the source: R_{th} = 4∥12 = 3 Ω."},
+    {"s": "Thevenin & Norton", "d": 2, "t": "num", "q": "A circuit has V_{th} = 18 V and R_{th} = 3 Ω. What is the maximum power that can be delivered to a resistive load?", "n": 27, "u": "W", "e": "P_{max} = V_{th}²/(4R_{th}) = 324/12 = 27 W, with R_{L} = 3 Ω."},
+    {"s": "Thevenin & Norton", "d": 1, "q": "A Thevenin equivalent of 10 V in series with 5 Ω has the Norton equivalent:", "c": ["2 A in parallel with 5 Ω", "50 A in parallel with 5 Ω", "2 A in series with 5 Ω", "0.5 A in parallel with 5 Ω"], "a": 0, "e": "I_{N} = V_{th}/R_{th} = 2 A, with the same 5 Ω in parallel."},
+    {"s": "Node & loop analysis", "d": 2, "t": "num", "q": "Node V connects to a 10 V source through 2 Ω, to ground through 4 Ω, and a 1 A current source injects current into node V. Find V.", "n": 8, "u": "V", "e": "KCL (currents leaving): (V − 10)/2 + V/4 − 1 = 0 → 2V − 20 + V − 4 = 0 → V = 8 V."},
+    {"s": "Node & loop analysis", "d": 2, "t": "num", "q": "Mesh 1 contains a 12 V source, a 2 Ω resistor, and a 4 Ω resistor shared with mesh 2. Mesh 2 contains the shared 4 Ω and a 6 Ω resistor. Find the current in the 6 Ω resistor.", "n": 1.0909, "tol": 0.01, "u": "A", "e": "Mesh: 6I₁ − 4I₂ = 12 and −4I₁ + 10I₂ = 0 → I₂ = 12/11 = 1.09 A. (Check: 4∥6 = 2.4 Ω, total 4.4 Ω, I = 2.727 A, divider gives 2.727 × 4/10 = 1.09 A.)"},
+    {"s": "Waveform analysis", "d": 1, "q": "v(t) = 170 sin(377t) V has an rms value and frequency of:", "c": ["120 V, 60 Hz", "170 V, 60 Hz", "120 V, 377 Hz", "85 V, 60 Hz"], "a": 0, "e": "V_{rms} = 170/√2 = 120 V. f = ω/2π = 377/6.283 = 60 Hz."},
+    {"s": "Waveform analysis", "d": 1, "t": "num", "q": "Find the average value of a full-wave rectified sine wave with a 100 V peak.", "n": 63.66, "tol": 0.01, "u": "V", "e": "V_{avg} = 2V_{m}/π = 200/π = 63.7 V."},
+    {"s": "Impedance", "d": 2, "q": "Find the impedance of a 30 Ω resistor in series with a 0.1 H inductor at 60 Hz.", "c": ["48.2∠51.5° Ω", "67.7∠0° Ω", "48.2∠38.5° Ω", "37.7∠90° Ω"], "a": 0, "e": "X_{L} = 2π(60)(0.1) = 37.7 Ω. Z = 30 + j37.7 → |Z| = 48.2 Ω, θ = tan^{−1}(37.7/30) = 51.5°."},
+    {"s": "Phasors", "d": 1, "q": "Add the phasors 10∠0° and 10∠90°.", "c": ["14.1∠45°", "20∠45°", "14.1∠90°", "20∠90°"], "a": 0, "e": "10 + j10 = 14.14∠45°. Phasors add in rectangular form, not by adding magnitudes."},
+    {"s": "Impedance", "d": 1, "t": "num", "q": "Find the reactance of a 10 μF capacitor at 1 kHz.", "n": 15.92, "tol": 0.01, "u": "Ω", "e": "X_{C} = 1/(2πfC) = 1/(2π × 1000 × 10 × 10^{−6}) = 15.9 Ω."},
+    {"s": "Phasors", "d": 2, "q": "A load has V = 120∠0° V rms and I = 10∠−30° A rms. Which describes its power?", "c": ["P = 1039 W, Q = 600 var, pf 0.866 lagging", "P = 600 W, Q = 1039 var, pf 0.5 lagging", "P = 1039 W, Q = −600 var, pf 0.866 leading", "P = 1200 W, Q = 0 var, pf 1.0"], "a": 0, "e": "S = VI* = 120∠0° × 10∠+30° = 1200∠30° = 1039 + j600. Current lags voltage → inductive, lagging pf = cos 30° = 0.866."},
+    {"s": "Waveform analysis", "d": 2, "t": "num", "q": "An uncharged 100 μF capacitor charges through 10 kΩ from a 12 V source. Find the capacitor voltage 1 s after the switch closes.", "n": 7.585, "tol": 0.01, "u": "V", "e": "τ = RC = 10^{4} × 10^{−4} = 1 s. v(1) = 12(1 − e^{−1}) = 12 × 0.632 = 7.59 V."},
+    {"s": "Waveform analysis", "d": 1, "q": "A 100 V DC source is switched onto a series 50 Ω resistor and 0.5 H inductor. The time constant and final current are:", "c": ["10 ms and 2 A", "25 s and 2 A", "10 ms and 0.2 A", "100 ms and 2 A"], "a": 0, "e": "τ = L/R = 0.5/50 = 10 ms. At steady state the inductor is a short: I = 100/50 = 2 A."},
+    {"s": "Thevenin & Norton", "d": 2, "t": "multi", "q": "For a circuit containing only independent sources and resistors, which methods correctly find R_{th}? (Select all that apply.)", "c": ["Replace independent voltage sources with short circuits and combine resistances", "Replace independent current sources with open circuits and combine resistances", "Compute V_{oc}/I_{sc}", "Replace independent voltage sources with open circuits"], "m": [0, 1, 2], "e": "Killing a voltage source means setting V = 0 (a short); killing a current source means I = 0 (an open). V_{oc}/I_{sc} always works."},
+    {"s": "Series/parallel equivalents", "d": 1, "t": "num", "q": "A balanced Δ network has 30 Ω in each leg. Find the resistance of each leg of the equivalent Y.", "n": 10, "u": "Ω", "e": "Balanced: R_{Y} = R_{Δ}/3 = 10 Ω."},
+    {"s": "KCL & KVL", "d": 1, "t": "num", "q": "How much energy is stored in a 2 mH inductor carrying 5 A? Answer in mJ.", "n": 25, "u": "mJ", "e": "W = ½LI² = 0.5 × 0.002 × 25 = 0.025 J = 25 mJ."},
+    {"s": "Impedance", "d": 2, "q": "A 10 Ω resistor is in parallel with a capacitor whose impedance is −j10 Ω. The equivalent impedance is:", "c": ["5 − j5 Ω", "10 − j10 Ω", "5 + j5 Ω", "20 − j20 Ω"], "a": 0, "e": "Z = (10)(−j10)/(10 − j10) = 100∠−90°/14.14∠−45° = 7.07∠−45° = 5 − j5 Ω."},
+    {"s": "KCL & KVL", "d": 1, "t": "num", "q": "Currents of 3 A and 5 A enter a node. One other branch leaves the node carrying 2 A. Find the current in the remaining branch, which also leaves the node.", "n": 6, "u": "A", "e": "KCL: in = out → 3 + 5 = 2 + I → I = 6 A."}
+  ]
+}

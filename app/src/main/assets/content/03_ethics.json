@@ -1,0 +1,68 @@
+{
+  "id": "ethics",
+  "number": 3,
+  "title": "Ethics and Professional Practice",
+  "short": "Ethics",
+  "min": 4,
+  "max": 6,
+  "subtopics": ["Codes of ethics", "Intellectual property", "Safety"],
+  "summary": "Judgment questions graded against the NCEES Model Rules: public safety first, competence, honesty, conflicts of interest, and sealing only work in your responsible charge. Plus IP terms and basic electrical/radiation safety.",
+  "notes": [
+    {"h": "NCEES Model Rules — the core ideas", "p": [
+      "Licensees shall hold paramount the **safety, health, and welfare of the public**. This beats loyalty to an employer or client every time.",
+      "Practice only in areas of competence by education or experience. Do not seal work outside your competence.",
+      "Sign and seal only documents prepared under your **responsible charge** (direct control and personal supervision).",
+      "If overruled when public safety is at risk, notify the employer/client and then the appropriate authorities.",
+      "Be objective and truthful in reports, statements, and testimony.",
+      "Disclose conflicts of interest. Do not accept gifts, gratuities, or compensation from multiple parties for the same project without consent of all.",
+      "Do not reveal confidential client/employer information without consent, except as required by law or the Rules.",
+      "Report known violations of the Rules to the licensing board, and cooperate with the board."
+    ]},
+    {"h": "Intellectual property", "p": [
+      "**Utility patent**: 20 years from the filing date. Protects a new, useful, non-obvious invention; must be publicly disclosed.",
+      "**Design patent**: 15 years from grant (applications filed on or after May 13, 2015). Protects ornamental appearance.",
+      "**Copyright**: protects original expression (code, drawings, text), not ideas. Generally the author's life + 70 years.",
+      "**Trademark**: protects brand names/logos; can last indefinitely while in use and renewed.",
+      "**Trade secret**: protected only as long as it is kept secret (no registration). Reverse engineering is not misappropriation."
+    ]},
+    {"h": "Safety", "p": [
+      "Physiological effects of 60 Hz current (approximate): ~1 mA perception, ~10–20 mA cannot let go, ~50–100 mA can cause ventricular fibrillation.",
+      "A GFCI trips on ground-fault current of about 4–6 mA to protect **people**; breakers/fuses protect **equipment and wiring** from overcurrent.",
+      "Equipment grounding provides a low-impedance fault path so protective devices operate; bonding keeps metal parts at the same potential.",
+      "Lockout/tagout (LOTO) isolates and verifies zero energy before work. Arc-flash PPE is selected per NFPA 70E.",
+      "Safety Data Sheets (SDS) have 16 standardized sections (hazards, handling, PPE, first aid…).",
+      "Radiation: ALARA — minimize time, maximize distance, use shielding. Point-source intensity follows the inverse-square law."
+    ]}
+  ],
+  "formulas": [
+    {"n": "Inverse-square law", "f": "I_{2} = I_{1}(d_{1}/d_{2})²", "v": "Doubling the distance cuts intensity to 1/4."},
+    {"n": "Body current", "f": "I = V / R_{body}", "v": "Wet skin dramatically lowers R."},
+    {"n": "Shielding (half-value layers)", "f": "I = I_{0}(1/2)^{x/HVL}", "v": "HVL = half-value layer thickness"}
+  ],
+  "cards": [
+    {"q": "The engineer's paramount obligation", "a": "Safety, health, and welfare of the public"},
+    {"q": "Which documents may you seal?", "a": "Only those prepared under your responsible charge and within your competence"},
+    {"q": "Overruled on a safety issue — what next?", "a": "Notify employer/client, then the appropriate authority"},
+    {"q": "Utility patent term", "a": "20 years from filing"},
+    {"q": "Copyright term (individual author)", "a": "Life of the author + 70 years"},
+    {"q": "Trade secret protection lasts…", "a": "As long as secrecy is maintained — no registration"},
+    {"q": "Trademark duration", "a": "Indefinitely, while in use and renewed"},
+    {"q": "GFCI trip threshold", "a": "≈ 4–6 mA ground-fault (imbalance) current"},
+    {"q": "ALARA principles", "a": "Time, distance, shielding"},
+    {"q": "How many sections in an SDS?", "a": "16"},
+    {"q": "A vendor offers you a gift while you evaluate its bid", "a": "Decline — do not accept gratuities from parties dealing with your client/employer"},
+    {"q": "You own stock in a supplier your employer may hire", "a": "Disclose the conflict of interest to your employer/client"}
+  ],
+  "questions": [
+    {"s": "Codes of ethics", "d": 1, "q": "Your manager asks you to seal drawings prepared by a contractor whose work you did not supervise or review. You should:", "c": ["Seal them, since your manager authorized it", "Refuse, because they were not prepared under your responsible charge", "Seal them but add a disclaimer", "Have a coworker seal them instead"], "a": 1, "e": "Model Rules: seal only plans prepared under your direct control and personal supervision. A disclaimer does not fix this."},
+    {"s": "Codes of ethics", "d": 1, "q": "You discover a design flaw that endangers the public. Your employer declines to correct it. The best action is to:", "c": ["Keep quiet to protect client confidentiality", "Notify your employer in writing and, if still overruled, notify the appropriate authorities", "Post the details on social media", "Resign without telling anyone"], "a": 1, "e": "Public safety is paramount. Go through proper channels first, then the appropriate authority if overruled."},
+    {"s": "Intellectual property", "d": 1, "q": "A company protects a manufacturing process by restricting access and requiring NDAs, without registering it. This is a:", "c": ["Trade secret", "Utility patent", "Copyright", "Trademark"], "a": 0, "e": "Trade secrets need no registration and last as long as they remain secret."},
+    {"s": "Intellectual property", "d": 1, "q": "A U.S. utility patent generally lasts:", "c": ["20 years from the filing date", "14 years from grant", "Life of the inventor + 70 years", "Indefinitely while in use"], "a": 0, "e": "Utility patents run 20 years from filing. Design patents (filed after May 2015) last 15 years from grant."},
+    {"s": "Codes of ethics", "d": 1, "q": "While evaluating competing bids, a vendor offers you a free vacation. You should:", "c": ["Accept it if you remain objective", "Accept it and disclose it afterward", "Decline it", "Accept it only if every vendor makes a similar offer"], "a": 2, "e": "Licensees shall not solicit or accept gratuities from parties dealing with their client or employer on work for which they are responsible."},
+    {"s": "Safety", "d": 1, "t": "num", "q": "A survey meter reads 80 mrem/h at 2 m from a point source. What is the expected reading at 4 m?", "n": 20, "u": "mrem/h", "e": "Inverse-square: 80 × (2/4)² = 80/4 = 20 mrem/h."},
+    {"s": "Safety", "d": 1, "t": "multi", "q": "Which are ALARA methods for reducing radiation exposure? (Select all that apply.)", "c": ["Minimize time near the source", "Maximize distance from the source", "Use appropriate shielding", "Increase exposure time while lowering dose rate"], "m": [0, 1, 2], "e": "ALARA = time, distance, shielding."},
+    {"s": "Codes of ethics", "d": 1, "q": "An electrical engineer is asked to design a structural steel frame for a building. The engineer has no structural training. The engineer should:", "c": ["Do the design using online references", "Decline, or have the work done by a qualified engineer", "Do the design and have a technician check it", "Do the design but not seal it"], "a": 1, "e": "Practice only in areas of competence. Bringing in a qualified professional is appropriate."},
+    {"s": "Codes of ethics", "d": 1, "q": "You own stock in a supplier that your employer is considering. You should:", "c": ["Say nothing, since it is a small investment", "Disclose the potential conflict to your employer", "Recommend the supplier because you know them well", "Sell the stock secretly and proceed"], "a": 1, "e": "Disclose known or potential conflicts of interest to employers or clients."},
+    {"s": "Safety", "d": 1, "q": "The primary purpose of a ground-fault circuit interrupter (GFCI) is to:", "c": ["Protect wiring from overload", "Protect people from shock by detecting a few mA of current imbalance", "Protect motors from single-phasing", "Limit inrush current"], "a": 1, "e": "A GFCI compares hot and neutral current; an imbalance of ~4–6 mA means current is leaking (possibly through a person), so it trips."}
+  ]
+}

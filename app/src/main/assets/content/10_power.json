@@ -1,0 +1,101 @@
+{
+  "id": "power",
+  "number": 10,
+  "title": "Power Systems",
+  "short": "Power",
+  "min": 8,
+  "max": 12,
+  "subtopics": ["Power theory", "Transmission & distribution", "Transformers", "Motors & generators"],
+  "summary": "Complex power and power-factor correction, balanced three-phase Y/Δ relationships, per-unit, line losses and regulation, transformer ratios and tests, and induction, synchronous, and DC machines.",
+  "notes": [
+    {"h": "Power theory", "p": [
+      "S = P + jQ = V_{rms}I_{rms}*. P = |V||I| cos θ (W), Q = |V||I| sin θ (var), |S| = |V||I| (VA). pf = P/|S| = cos θ.",
+      "Power triangle: |S|² = P² + Q². Lagging (inductive) loads absorb Q; capacitors supply Q.",
+      "PF correction: Q_{C} = P(tan θ_{old} − tan θ_{new}). Per-phase capacitance C = Q_{C,φ}/(ωV_{φ}²) — use the voltage across the capacitor.",
+      "Voltage regulation VR = (V_{NL} − V_{FL})/V_{FL} × 100%."
+    ]},
+    {"h": "Three-phase", "p": [
+      "Balanced Y: V_{L} = √3V_{φ}, I_{L} = I_{φ}. V_{ab} leads V_{an} by 30° (abc sequence).",
+      "Balanced Δ: V_{L} = V_{φ}, I_{L} = √3I_{φ}.",
+      "Total power: P = √3V_{L}I_{L} cos θ = 3V_{φ}I_{φ} cos θ, where θ is the load impedance angle (not the line-voltage-to-line-current angle).",
+      "Convert a Δ load to Y with Z_{Y} = Z_{Δ}/3, then solve one phase (line-to-neutral).",
+      "208Y/120 V and 480Y/277 V are the common U.S. wye systems."
+    ]},
+    {"h": "Transmission, distribution & per-unit", "p": [
+      "Three-phase line loss = 3I²R (R per conductor).",
+      "Short-line model: V_{S} = V_{R} + IZ. Approximate drop ≈ I(R cos θ + X sin θ).",
+      "Per-unit: Z_{base} = V_{base,LL}²/S_{base,3φ}. Change of base: Z_{pu,new} = Z_{pu,old}(V_{old}/V_{new})²(S_{new}/S_{old}).",
+      "Per-unit impedance of a transformer is the same on either side.",
+      "Efficiency η = P_{out}/P_{in} = P_{out}/(P_{out} + losses)."
+    ]},
+    {"h": "Transformers", "p": [
+      "Ideal: V_{1}/V_{2} = N_{1}/N_{2} = a, I_{1}/I_{2} = 1/a, S_{1} = S_{2}.",
+      "Referred (reflected) impedance: Z' = a²Z_{2} seen from the primary.",
+      "Open-circuit test → core (iron) loss and magnetizing branch. Short-circuit test → copper loss and series impedance.",
+      "Maximum efficiency occurs when copper loss equals core loss.",
+      "Δ–Y and Y–Δ banks introduce a 30° phase shift; Y–Y and Δ–Δ do not."
+    ]},
+    {"h": "Machines", "p": [
+      "Synchronous speed n_{s} = 120f/P rpm (P = number of poles).",
+      "Induction motor slip s = (n_{s} − n)/n_{s}. Rotor frequency f_{r} = sf.",
+      "Power flow: P_{ag} → rotor copper loss = sP_{ag}; developed mechanical power = (1 − s)P_{ag}.",
+      "Torque T = P/ω, with ω = 2πn/60 rad/s. 1 hp = 746 W.",
+      "Synchronous machine: runs at n_{s}. Over-excited → leading pf, supplies reactive power (synchronous condenser). Under-excited → lagging. P = 3V_{φ}E_{f} sin δ/X_{s}.",
+      "DC motor: E_{a} = V_{t} − I_{a}R_{a}; DC generator: V_{t} = E_{a} − I_{a}R_{a}. E_{a} = Kφω and T = KφI_{a}. Speed ∝ E_{a}/φ."
+    ]}
+  ],
+  "formulas": [
+    {"n": "Complex power", "f": "S = P + jQ = V I*;  |S|² = P² + Q²"},
+    {"n": "Power factor correction", "f": "Q_{C} = P(tan θ_{1} − tan θ_{2})"},
+    {"n": "Capacitor for correction", "f": "C = Q_{C} / (ωV²)", "v": "per phase, with the voltage across each capacitor"},
+    {"n": "Wye relationships", "f": "V_{L} = √3 V_{φ}∠+30°;  I_{L} = I_{φ}"},
+    {"n": "Delta relationships", "f": "V_{L} = V_{φ};  I_{L} = √3 I_{φ}∠−30°"},
+    {"n": "Three-phase power", "f": "P = √3 V_{L}I_{L} cos θ;  S = √3 V_{L}I_{L}"},
+    {"n": "Voltage regulation", "f": "VR = (V_{NL} − V_{FL}) / V_{FL} × 100%"},
+    {"n": "Per-unit base impedance", "f": "Z_{base} = V_{base}² / S_{base}"},
+    {"n": "Per-unit change of base", "f": "Z_{pu,new} = Z_{pu,old} (V_{old}/V_{new})² (S_{new}/S_{old})"},
+    {"n": "Transformer ratios", "f": "a = N_{1}/N_{2} = V_{1}/V_{2} = I_{2}/I_{1}"},
+    {"n": "Reflected impedance", "f": "Z_{1}' = a² Z_{2}"},
+    {"n": "Synchronous speed", "f": "n_{s} = 120f / P  (rpm)"},
+    {"n": "Slip", "f": "s = (n_{s} − n) / n_{s};  f_{r} = s f"},
+    {"n": "Induction motor power split", "f": "P_{rcl} = sP_{ag};  P_{dev} = (1 − s)P_{ag}"},
+    {"n": "Torque", "f": "T = P/ω,  ω = 2πn/60"},
+    {"n": "Synchronous machine power", "f": "P = 3V_{φ}E_{f} sin δ / X_{s}"},
+    {"n": "DC machine", "f": "E_{a} = Kφω;  T = KφI_{a};  motor: V_{t} = E_{a} + I_{a}R_{a}"}
+  ],
+  "cards": [
+    {"q": "Wye line vs phase voltage", "a": "V_{L} = √3 V_{φ}; line current = phase current"},
+    {"q": "Delta line vs phase current", "a": "I_{L} = √3 I_{φ}; line voltage = phase voltage"},
+    {"q": "Three-phase real power", "a": "P = √3 V_{L} I_{L} cos θ"},
+    {"q": "Capacitor kvar needed to raise pf", "a": "Q_{C} = P(tan θ_{old} − tan θ_{new})"},
+    {"q": "Reflected impedance through a transformer", "a": "Z_{primary} = a² Z_{secondary}, a = N₁/N₂"},
+    {"q": "Synchronous speed formula", "a": "n_{s} = 120f/P"},
+    {"q": "Rotor copper loss in terms of air-gap power", "a": "sP_{ag}"},
+    {"q": "Over-excited synchronous motor", "a": "Leading power factor — it supplies reactive power"},
+    {"q": "Condition for maximum transformer efficiency", "a": "Copper loss = core loss"},
+    {"q": "What the open- and short-circuit tests measure", "a": "OC: core loss & magnetizing branch. SC: copper loss & series impedance."},
+    {"q": "1 horsepower in watts", "a": "746 W"},
+    {"q": "Which transformer connections cause a 30° phase shift?", "a": "Δ–Y and Y–Δ"},
+    {"q": "DC motor back-EMF", "a": "E_{a} = V_{t} − I_{a}R_{a}"}
+  ],
+  "questions": [
+    {"s": "Power theory", "d": 1, "q": "A load draws 50 kW at 0.8 power factor lagging. Its apparent and reactive power are:", "c": ["62.5 kVA and 37.5 kvar", "40 kVA and 30 kvar", "62.5 kVA and 12.5 kvar", "50 kVA and 37.5 kvar"], "a": 0, "e": "|S| = P/pf = 62.5 kVA. Q = √(62.5² − 50²) = 37.5 kvar (sin θ = 0.6)."},
+    {"s": "Power theory", "d": 2, "t": "num", "q": "A 100 kW load operates at 0.70 pf lagging. How many kvar of capacitors raise the pf to 0.95 lagging?", "n": 69.15, "tol": 0.01, "u": "kvar", "e": "Q_{1} = 100 tan(cos^{−1}0.70) = 102.0 kvar; Q_{2} = 100 tan(cos^{−1}0.95) = 32.9 kvar. Q_{C} = 69.2 kvar."},
+    {"s": "Power theory", "d": 1, "t": "num", "q": "A balanced three-phase load draws 50 A line current at 480 V line-to-line and 0.9 pf. Find the real power in kW.", "n": 37.41, "tol": 0.01, "u": "kW", "e": "P = √3 × 480 × 50 × 0.9 = 37.4 kW."},
+    {"s": "Transmission & distribution", "d": 1, "q": "A balanced Y system has a line-to-line voltage of 208 V. The line-to-neutral voltage is:", "c": ["120 V", "208 V", "360 V", "69 V"], "a": 0, "e": "V_{φ} = V_{L}/√3 = 208/1.732 = 120 V."},
+    {"s": "Transmission & distribution", "d": 1, "t": "num", "q": "Each phase of a balanced Δ load carries 10 A. Find the line current.", "n": 17.32, "tol": 0.01, "u": "A", "e": "I_{L} = √3 I_{φ} = 17.3 A."},
+    {"s": "Transformers", "d": 1, "t": "num", "q": "A 2400/240 V transformer has a 5 Ω load on its secondary. What impedance does the source see on the primary?", "n": 500, "u": "Ω", "e": "a = 10. Z' = a²Z = 100 × 5 = 500 Ω."},
+    {"s": "Transformers", "d": 1, "t": "num", "q": "Find the rated full-load secondary current of a 10 kVA, 2400/240 V single-phase transformer.", "n": 41.67, "tol": 0.01, "u": "A", "e": "I = S/V = 10,000/240 = 41.7 A."},
+    {"s": "Power theory", "d": 1, "t": "num", "q": "A transformer's secondary voltage is 250 V at no load and 240 V at full load. Find the voltage regulation in percent.", "n": 4.167, "tol": 0.01, "u": "%", "e": "VR = (250 − 240)/240 × 100% = 4.17%."},
+    {"s": "Motors & generators", "d": 1, "t": "num", "q": "A 4-pole, 60 Hz induction motor runs at 1746 rpm. Find the slip in percent.", "n": 3, "u": "%", "e": "n_{s} = 120(60)/4 = 1800 rpm. s = (1800 − 1746)/1800 = 0.03 = 3%."},
+    {"s": "Motors & generators", "d": 1, "t": "num", "q": "A 60 Hz induction motor runs at 3% slip. Find the rotor current frequency.", "n": 1.8, "u": "Hz", "e": "f_{r} = sf = 0.03 × 60 = 1.8 Hz."},
+    {"s": "Motors & generators", "d": 2, "t": "num", "q": "An induction motor has 20 kW of air-gap power and runs at 4% slip. Find the developed mechanical power in kW.", "n": 19.2, "u": "kW", "e": "Rotor copper loss = sP_{ag} = 0.8 kW. P_{dev} = (1 − s)P_{ag} = 19.2 kW."},
+    {"s": "Motors & generators", "d": 1, "t": "num", "q": "A DC motor has V_{t} = 240 V, R_{a} = 0.5 Ω, and I_{a} = 40 A. Find the back EMF.", "n": 220, "u": "V", "e": "E_{a} = V_{t} − I_{a}R_{a} = 240 − 20 = 220 V."},
+    {"s": "Motors & generators", "d": 1, "q": "An over-excited synchronous motor operates at:", "c": ["A leading power factor, supplying reactive power", "A lagging power factor, absorbing reactive power", "Unity power factor only", "A speed above synchronous"], "a": 0, "e": "Over-excitation raises E_{f}, so the machine delivers vars like a capacitor — the basis of the synchronous condenser."},
+    {"s": "Transmission & distribution", "d": 2, "t": "num", "q": "An impedance is 0.1 pu on a 50 MVA, 138 kV base. Find its per-unit value on a 100 MVA, 138 kV base.", "n": 0.2, "u": "pu", "e": "Z_{new} = 0.1 × (138/138)² × (100/50) = 0.2 pu."},
+    {"s": "Transmission & distribution", "d": 1, "t": "num", "q": "A three-phase line has 0.2 Ω resistance per conductor and carries 100 A. Find the total I²R loss in kW.", "n": 6, "u": "kW", "e": "P_{loss} = 3I²R = 3 × 100² × 0.2 = 6000 W = 6 kW."},
+    {"s": "Motors & generators", "d": 2, "t": "num", "q": "A motor delivers 10 hp at 1750 rpm. Find the shaft torque in N·m.", "n": 40.70, "tol": 0.01, "u": "N·m", "e": "P = 7460 W. ω = 1750 × 2π/60 = 183.3 rad/s. T = 7460/183.3 = 40.7 N·m."},
+    {"s": "Transformers", "d": 1, "q": "A transformer reaches maximum efficiency when:", "c": ["Copper loss equals core loss", "Core loss is zero", "It is at exactly rated load", "The power factor is lagging"], "a": 0, "e": "Efficiency peaks where the variable (copper, ∝ I²) loss equals the fixed (core) loss — often around 50–75% of rated load."},
+    {"s": "Power theory", "d": 1, "t": "multi", "q": "For balanced three-phase systems, which are true? (Select all that apply.)", "c": ["In Y, line voltage = √3 × phase voltage", "In Δ, line current = √3 × phase current", "Total power = √3 V_{L}I_{L} cos θ", "In Y, line current = √3 × phase current"], "m": [0, 1, 2], "e": "In Y, line current equals phase current; √3 applies to voltage. In Δ, line voltage equals phase voltage; √3 applies to current."}
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "id": "materials",
+  "number": 5,
+  "title": "Properties of Electrical Materials",
+  "short": "Materials",
+  "min": 4,
+  "max": 6,
+  "subtopics": ["Semiconductor materials", "Electrical properties", "Thermal properties"],
+  "summary": "Resistivity and temperature coefficients, capacitor/inductor material constants, semiconductor doping and carrier concentrations, noise, and thermal expansion/resistance. Mostly direct formula substitution with careful units (cm vs m!).",
+  "notes": [
+    {"h": "Conductors & dielectrics", "p": [
+      "R = ρL/A; conductivity σ = 1/ρ. Copper ρ ≈ 1.72 × 10^{−8} Ω·m at 20 °C.",
+      "Temperature dependence: R = R_{0}[1 + α(T − T_{0})]. Copper α ≈ 0.00393 /°C at 20 °C.",
+      "Permittivity ε = ε_{r}ε_{0}, ε_{0} = 8.854 × 10^{−12} F/m. Permeability μ = μ_{r}μ_{0}, μ_{0} = 4π × 10^{−7} H/m.",
+      "Skin depth δ = 1/√(πfμσ): AC current crowds to the conductor surface at high frequency (≈ 8.5 mm in copper at 60 Hz)."
+    ]},
+    {"h": "Semiconductors", "p": [
+      "Intrinsic silicon has equal electrons and holes, n = p = n_{i}. Mass-action law: n·p = n_{i}².",
+      "Donors (group V: P, As, Sb) → n-type, n ≈ N_{D}. Acceptors (group III: B, Al, Ga) → p-type, p ≈ N_{A}.",
+      "Minority carriers: p = n_{i}²/N_{D} in n-type material.",
+      "Conductivity σ = q(nμ_{n} + pμ_{p}). Electron mobility > hole mobility in Si.",
+      "Drift current is driven by an electric field; diffusion current by a concentration gradient. Einstein relation D/μ = kT/q ≈ 25.9 mV at 300 K.",
+      "Band gaps (≈300 K): Ge 0.66 eV, Si 1.12 eV, GaAs 1.42 eV. Higher temperature → more intrinsic carriers → lower resistivity.",
+      "Heavy doping makes thin junctions where carriers can **tunnel** (Zener breakdown, tunnel diodes).",
+      "Built-in junction potential V_{bi} = (kT/q) ln(N_{A}N_{D}/n_{i}²)."
+    ]},
+    {"h": "Noise", "p": [
+      "Thermal (Johnson) noise from any resistor: v_{n} = √(4kTRB) rms.",
+      "Shot noise from DC current crossing a junction: i_{n} = √(2qIB) rms.",
+      "Uncorrelated noise sources add in power (root-sum-square)."
+    ]},
+    {"h": "Thermal properties", "p": [
+      "Linear expansion ΔL = αLΔT.",
+      "Junction temperature T_{J} = T_{A} + P·θ_{JA}; thermal resistances in series add.",
+      "Heat conduction q = kAΔT/L (k = thermal conductivity)."
+    ]}
+  ],
+  "formulas": [
+    {"n": "Resistance", "f": "R = ρL / A"},
+    {"n": "Temperature coefficient", "f": "R = R_{0}[1 + α(T − T_{0})]"},
+    {"n": "Parallel-plate capacitor", "f": "C = εA / d = ε_{r}ε_{0}A / d", "v": "ε_{0} = 8.854 × 10^{−12} F/m"},
+    {"n": "Permeability of free space", "f": "μ_{0} = 4π × 10^{−7} H/m"},
+    {"n": "Semiconductor conductivity", "f": "σ = q(nμ_{n} + pμ_{p})", "v": "q = 1.602 × 10^{−19} C"},
+    {"n": "Mass-action law", "f": "n·p = n_{i}²"},
+    {"n": "Einstein relation", "f": "D_{n}/μ_{n} = D_{p}/μ_{p} = kT/q"},
+    {"n": "Built-in potential", "f": "V_{bi} = (kT/q) ln(N_{A}N_{D} / n_{i}²)"},
+    {"n": "Thermal noise voltage", "f": "v_{n} = √(4kTRB)", "v": "k = 1.381 × 10^{−23} J/K"},
+    {"n": "Shot noise current", "f": "i_{n} = √(2qIB)"},
+    {"n": "Skin depth", "f": "δ = 1 / √(πfμσ)"},
+    {"n": "Thermal expansion", "f": "ΔL = αLΔT"},
+    {"n": "Junction temperature", "f": "T_{J} = T_{A} + P·θ_{JA}"},
+    {"n": "Heat conduction", "f": "q = kA(T_{1} − T_{2}) / L"}
+  ],
+  "cards": [
+    {"q": "Resistivity of copper (20 °C)", "a": "≈ 1.72 × 10^{−8} Ω·m"},
+    {"q": "Temperature coefficient of copper", "a": "≈ 0.00393 per °C (at 20 °C)"},
+    {"q": "Dopant type that makes n-type silicon", "a": "Donors — group V (phosphorus, arsenic, antimony)"},
+    {"q": "Dopant type that makes p-type silicon", "a": "Acceptors — group III (boron, aluminum, gallium)"},
+    {"q": "Mass-action law", "a": "n·p = n_{i}²"},
+    {"q": "Band gaps of Ge, Si, GaAs", "a": "0.66, 1.12, 1.42 eV"},
+    {"q": "Thermal voltage kT/q at 300 K", "a": "≈ 25.9 mV"},
+    {"q": "What happens to an intrinsic semiconductor's resistivity as temperature rises?", "a": "It decreases (more carriers are generated)"},
+    {"q": "Thermal noise formula", "a": "v_{n} = √(4kTRB)"},
+    {"q": "Drift vs diffusion current", "a": "Drift: driven by an electric field. Diffusion: driven by a carrier concentration gradient."},
+    {"q": "ε₀ and μ₀", "a": "8.854 × 10^{−12} F/m and 4π × 10^{−7} H/m"}
+  ],
+  "questions": [
+    {"s": "Electrical properties", "d": 1, "t": "num", "q": "A copper wire is 100 m long with a cross-sectional area of 1 mm². With ρ = 1.72 × 10^{−8} Ω·m, find its resistance.", "n": 1.72, "tol": 0.01, "u": "Ω", "e": "R = ρL/A = (1.72 × 10^{−8})(100)/(1 × 10^{−6}) = 1.72 Ω. Convert mm² to m² (× 10^{−6})."},
+    {"s": "Electrical properties", "d": 1, "t": "num", "q": "A copper winding measures 10 Ω at 20 °C. Using α = 0.00393 /°C, find its resistance at 75 °C.", "n": 12.16, "tol": 0.01, "u": "Ω", "e": "R = 10[1 + 0.00393(75 − 20)] = 10 × 1.216 = 12.16 Ω."},
+    {"s": "Semiconductor materials", "d": 2, "q": "Silicon is doped with N_{D} = 10^{16} cm^{−3}. With n_{i} = 10^{10} cm^{−3}, the hole concentration is approximately:", "c": ["10^{4} cm^{−3}", "10^{6} cm^{−3}", "10^{16} cm^{−3}", "10^{10} cm^{−3}"], "a": 0, "e": "n ≈ N_{D} = 10^{16}. p = n_{i}²/n = 10^{20}/10^{16} = 10^{4} cm^{−3}."},
+    {"s": "Semiconductor materials", "d": 1, "q": "Which dopant produces p-type silicon?", "c": ["Boron", "Phosphorus", "Arsenic", "Antimony"], "a": 0, "e": "Boron (group III) has three valence electrons and acts as an acceptor. P, As, Sb are group V donors."},
+    {"s": "Electrical properties", "d": 1, "t": "num", "q": "A parallel-plate capacitor has A = 0.01 m², d = 1 mm, and a dielectric with ε_{r} = 4. Find C in picofarads.", "n": 354.2, "tol": 0.01, "u": "pF", "e": "C = ε_{r}ε_{0}A/d = 4(8.854 × 10^{−12})(0.01)/(0.001) = 3.54 × 10^{−10} F = 354 pF."},
+    {"s": "Electrical properties", "d": 2, "t": "num", "q": "Find the rms thermal noise voltage of a 10 kΩ resistor at 300 K over a 10 kHz bandwidth, in microvolts.", "n": 1.287, "tol": 0.02, "u": "μV", "e": "v = √(4kTRB) = √(4 × 1.381 × 10^{−23} × 300 × 10^{4} × 10^{4}) = √(1.657 × 10^{−12}) = 1.29 μV."},
+    {"s": "Thermal properties", "d": 1, "t": "num", "q": "A device dissipates 5 W with θ_{JA} = 12 °C/W in a 40 °C ambient. Find the junction temperature.", "n": 100, "u": "°C", "e": "T_{J} = T_{A} + Pθ_{JA} = 40 + 5 × 12 = 100 °C."},
+    {"s": "Semiconductor materials", "d": 1, "q": "Which material has the largest band gap?", "c": ["Germanium", "Silicon", "Gallium arsenide", "Copper"], "a": 2, "e": "GaAs ≈ 1.42 eV, Si ≈ 1.12 eV, Ge ≈ 0.66 eV. Copper is a metal with overlapping bands (no gap)."},
+    {"s": "Thermal properties", "d": 1, "t": "num", "q": "A 2 m aluminum bus bar (α = 23 × 10^{−6} /°C) warms by 50 °C. Find its change in length in mm.", "n": 2.3, "tol": 0.01, "u": "mm", "e": "ΔL = αLΔT = 23 × 10^{−6} × 2 × 50 = 2.3 × 10^{−3} m = 2.3 mm."},
+    {"s": "Semiconductor materials", "d": 2, "t": "multi", "q": "As the temperature of intrinsic silicon increases, which statements are true? (Select all that apply.)", "c": ["The intrinsic carrier concentration increases", "The resistivity decreases", "The band gap increases", "The conductivity decreases"], "m": [0, 1], "e": "More thermal energy frees more electron–hole pairs, so n_{i} rises and resistivity falls. The band gap actually shrinks slightly."},
+    {"s": "Semiconductor materials", "d": 2, "t": "num", "q": "n-type silicon has n = 10^{16} cm^{−3} and μ_{n} = 1350 cm²/V·s. Neglecting holes, find the resistivity in Ω·cm.", "n": 0.4624, "tol": 0.02, "u": "Ω·cm", "e": "σ = qnμ_{n} = 1.602 × 10^{−19} × 10^{16} × 1350 = 2.16 S/cm. ρ = 1/σ = 0.463 Ω·cm."},
+    {"s": "Electrical properties", "d": 3, "t": "num", "q": "Find the skin depth in copper (σ = 5.8 × 10^{7} S/m, μ_{r} = 1) at 60 Hz, in mm.", "n": 8.53, "tol": 0.02, "u": "mm", "e": "δ = 1/√(πfμσ) = 1/√(π × 60 × 4π × 10^{−7} × 5.8 × 10^{7}) = 1/117.2 = 8.53 mm."}
+  ]
+}

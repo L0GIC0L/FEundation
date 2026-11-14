@@ -1,0 +1,82 @@
+{
+  "id": "networks",
+  "number": 14,
+  "title": "Computer Networks",
+  "short": "Networks",
+  "min": 4,
+  "max": 6,
+  "subtopics": ["Routing & switching", "Network topologies", "Network types", "Network models", "Intrusion detection & prevention", "Security"],
+  "summary": "OSI/TCP-IP layers and which devices/protocols live where, subnetting arithmetic, topologies, routing protocols, firewalls/IDS/IPS, the CIA triad, and security testing terms.",
+  "notes": [
+    {"h": "Network models", "p": [
+      "OSI (7 → 1): Application, Presentation, Session, Transport, Network, Data Link, Physical. ('All People Seem To Need Data Processing.')",
+      "TCP/IP: Application, Transport, Internet, Link (Network Access).",
+      "Devices: hub/repeater = Physical (L1); switch/bridge = Data Link (L2, MAC addresses); router = Network (L3, IP addresses).",
+      "TCP: connection-oriented, reliable, ordered, 3-way handshake (SYN, SYN-ACK, ACK). UDP: connectionless, low overhead (DNS, streaming, VoIP).",
+      "Well-known ports: FTP 20/21, SSH 22, Telnet 23, SMTP 25, DNS 53, DHCP 67/68, HTTP 80, HTTPS 443.",
+      "ARP resolves IP → MAC. DNS resolves names → IP. DHCP assigns IP addresses."
+    ]},
+    {"h": "Addressing & performance", "p": [
+      "IPv4 = 32 bits; IPv6 = 128 bits; MAC = 48 bits.",
+      "A /n prefix leaves 32 − n host bits: usable hosts = 2^{32−n} − 2 (network and broadcast addresses are reserved).",
+      "Private ranges: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16.",
+      "Transmission delay = L/R (bits ÷ bit rate). Propagation delay = distance ÷ signal speed."
+    ]},
+    {"h": "Topologies & types", "p": [
+      "Star: everything through a central node (easy to manage; central single point of failure).",
+      "Ring: each node connects to two neighbors; a break can disrupt the ring unless dual. Bus: shared medium.",
+      "Mesh: redundant paths. Full mesh of n nodes needs n(n − 1)/2 links.",
+      "PAN < LAN < MAN < WAN; the Internet is a network of networks. Client–server vs peer-to-peer."
+    ]},
+    {"h": "Routing & switching", "p": [
+      "Static routes are configured manually; dynamic protocols adapt.",
+      "Distance-vector (RIP: hop count, max 15) shares tables with neighbors. Link-state (OSPF) floods link info and runs Dijkstra's shortest path. BGP routes between autonomous systems.",
+      "Packet switching shares links (Internet); circuit switching reserves a path (classic telephony).",
+      "VLANs logically segment a switched network."
+    ]},
+    {"h": "Security", "p": [
+      "CIA triad: Confidentiality (encryption, access control), Integrity (hashing, signatures), Availability (redundancy, DoS protection).",
+      "Firewalls: packet filtering, stateful inspection, application/proxy. A DMZ hosts public-facing servers.",
+      "IDS monitors and alerts (passive); IPS sits inline and blocks (active). Detection: signature-based (known patterns) or anomaly-based (deviations from baseline).",
+      "Endpoint detection and response (EDR) watches hosts; network detection watches traffic.",
+      "Port scanning finds open services; vulnerability scanning finds known weaknesses; penetration testing is an **authorized** attempt to exploit them. Web tests look for SQL injection, XSS, etc.",
+      "Symmetric encryption (AES) is fast with a shared key; asymmetric (RSA, ECC) uses public/private keys. Hashes (SHA-256) verify integrity.",
+      "Defense in depth and least privilege."
+    ]}
+  ],
+  "formulas": [
+    {"n": "Usable hosts in a subnet", "f": "hosts = 2^{32 − prefix} − 2"},
+    {"n": "Full-mesh links", "f": "links = n(n − 1)/2"},
+    {"n": "Transmission delay", "f": "d_{trans} = L / R"},
+    {"n": "Propagation delay", "f": "d_{prop} = distance / speed"},
+    {"n": "Throughput–delay (pipe)", "f": "bits in flight = R × RTT"}
+  ],
+  "cards": [
+    {"q": "OSI layers, top to bottom", "a": "Application, Presentation, Session, Transport, Network, Data Link, Physical"},
+    {"q": "Layer of switches and of routers", "a": "Switch: Data Link (L2). Router: Network (L3)."},
+    {"q": "TCP vs UDP", "a": "TCP: connection-oriented, reliable. UDP: connectionless, best effort."},
+    {"q": "Protocol that maps IP to MAC", "a": "ARP"},
+    {"q": "Usable hosts in a /24", "a": "254"},
+    {"q": "IDS vs IPS", "a": "IDS detects and alerts; IPS sits inline and blocks"},
+    {"q": "CIA triad", "a": "Confidentiality, Integrity, Availability"},
+    {"q": "Which CIA element does DDoS attack?", "a": "Availability"},
+    {"q": "Link-state routing protocol using Dijkstra", "a": "OSPF"},
+    {"q": "Ports: SSH, DNS, HTTPS", "a": "22, 53, 443"},
+    {"q": "Penetration test", "a": "An authorized, simulated attack that tries to exploit vulnerabilities"},
+    {"q": "Full mesh links for n nodes", "a": "n(n − 1)/2"}
+  ],
+  "questions": [
+    {"s": "Network models", "d": 1, "q": "Routers forward packets based on IP addresses. At which OSI layer do they operate?", "c": ["Network (Layer 3)", "Data Link (Layer 2)", "Transport (Layer 4)", "Physical (Layer 1)"], "a": 0, "e": "IP addressing and routing are Layer 3 functions. Switches use MAC addresses at Layer 2."},
+    {"s": "Network types", "d": 1, "t": "num", "q": "How many usable host addresses does a /26 IPv4 subnet provide?", "n": 62, "e": "32 − 26 = 6 host bits → 2^{6} − 2 = 62."},
+    {"s": "Network topologies", "d": 1, "t": "num", "q": "How many point-to-point links are needed to fully mesh 6 nodes?", "n": 15, "e": "n(n − 1)/2 = 6 × 5/2 = 15."},
+    {"s": "Network models", "d": 1, "q": "Which protocol resolves an IPv4 address to a MAC address on a local network?", "c": ["ARP", "DNS", "DHCP", "ICMP"], "a": 0, "e": "Address Resolution Protocol. DNS maps names to IPs; DHCP assigns IPs."},
+    {"s": "Security", "d": 1, "q": "A distributed denial-of-service attack primarily compromises which element of the CIA triad?", "c": ["Availability", "Confidentiality", "Integrity", "Authentication"], "a": 0, "e": "DDoS floods a service so legitimate users cannot reach it."},
+    {"s": "Intrusion detection & prevention", "d": 1, "q": "Which device sits inline with traffic and can actively drop malicious packets?", "c": ["Intrusion prevention system (IPS)", "Intrusion detection system (IDS)", "Network tap", "Hub"], "a": 0, "e": "An IDS observes a copy of traffic and alerts; an IPS is inline and can block."},
+    {"s": "Routing & switching", "d": 2, "t": "num", "q": "Find the transmission delay to push a 1500-byte packet onto a 100 Mbps link, in μs.", "n": 120, "u": "μs", "e": "L/R = (1500 × 8 bits)/(100 × 10^{6} b/s) = 120 μs."},
+    {"s": "Network models", "d": 1, "q": "Which protocol establishes a connection with a three-way handshake?", "c": ["TCP", "UDP", "IP", "ARP"], "a": 0, "e": "TCP uses SYN, SYN-ACK, ACK before data flows. UDP is connectionless."},
+    {"s": "Network topologies", "d": 1, "q": "Which topology fails completely if its central device fails?", "c": ["Star", "Full mesh", "Dual ring", "Partial mesh"], "a": 0, "e": "All star traffic passes through the hub/switch — a single point of failure."},
+    {"s": "Network models", "d": 1, "t": "multi", "q": "Which belong to the OSI Transport layer? (Select all that apply.)", "c": ["TCP", "UDP", "Segmentation and end-to-end error recovery", "MAC addressing"], "m": [0, 1, 2], "e": "MAC addressing is a Data Link (Layer 2) function."},
+    {"s": "Security", "d": 1, "q": "A penetration test is best described as:", "c": ["An authorized simulated attack that attempts to exploit vulnerabilities", "An automated scan that only lists open ports", "An unauthorized attack by a criminal", "A review of firewall logs"], "a": 0, "e": "Authorization is what distinguishes pen testing from an attack. Port scans only enumerate services."},
+    {"s": "Routing & switching", "d": 1, "q": "Which routing protocol is link-state and uses Dijkstra's algorithm?", "c": ["OSPF", "RIP", "BGP", "ARP"], "a": 0, "e": "OSPF floods link-state advertisements and computes shortest paths. RIP is distance-vector; BGP is path-vector between autonomous systems."}
+  ]
+}

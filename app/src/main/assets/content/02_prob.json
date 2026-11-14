@@ -1,0 +1,77 @@
+{
+  "id": "prob",
+  "number": 2,
+  "title": "Probability and Statistics",
+  "short": "Prob & Stats",
+  "min": 4,
+  "max": 6,
+  "subtopics": ["Central tendency & dispersion", "Probability distributions", "Expected value"],
+  "summary": "Short, formula-driven questions: mean/standard deviation, binomial and normal probabilities, conditional probability, reliability, and expected value. Know where the unit normal table sits in the handbook.",
+  "notes": [
+    {"h": "Central tendency & dispersion", "p": [
+      "Mean x̄ = Σx/n. Median = middle value of sorted data (average the two middle values if n is even). Mode = most frequent value.",
+      "Sample variance s² = Σ(x − x̄)²/(n − 1); population variance σ² = Σ(x − μ)²/N. Standard deviation is the square root.",
+      "Use n − 1 for a **sample**, N for an entire **population** — the FE often tests this distinction.",
+      "Coefficient of variation CV = s/x̄."
+    ]},
+    {"h": "Probability rules", "p": [
+      "P(A ∪ B) = P(A) + P(B) − P(A ∩ B). Mutually exclusive: P(A ∩ B) = 0.",
+      "Independent events: P(A ∩ B) = P(A)P(B).",
+      "Conditional: P(A|B) = P(A ∩ B)/P(B). Bayes: P(A|B) = P(B|A)P(A)/P(B).",
+      "Total probability: P(B) = Σ P(B|A_{i})P(A_{i})."
+    ]},
+    {"h": "Distributions", "p": [
+      "Binomial (n trials, success prob p): P(x) = C(n,x)p^{x}(1 − p)^{n−x}; mean np, variance np(1 − p).",
+      "Poisson (rate λ): P(x) = λ^{x}e^{−λ}/x!; mean = variance = λ.",
+      "Normal: standardize with Z = (x − μ)/σ then use the unit normal table. 68–95–99.7% within ±1, 2, 3σ.",
+      "Exponential (constant failure rate λ): R(t) = e^{−λt}, MTTF = 1/λ.",
+      "Confidence interval on a mean (σ known): x̄ ± Z_{α/2}·σ/√n."
+    ]},
+    {"h": "Expected value & reliability", "p": [
+      "E[X] = Σ x·p(x) — a probability-weighted average. E[aX + b] = aE[X] + b; Var(aX + b) = a²Var(X).",
+      "Var(X) = E[X²] − (E[X])².",
+      "Series system reliability: R = R_{1}R_{2}…R_{n}. Parallel (redundant): R = 1 − (1 − R_{1})(1 − R_{2})…"
+    ]}
+  ],
+  "formulas": [
+    {"n": "Sample mean", "f": "x̄ = (1/n) Σ x_{i}"},
+    {"n": "Sample standard deviation", "f": "s = √[Σ(x_{i} − x̄)² / (n − 1)]"},
+    {"n": "Population standard deviation", "f": "σ = √[Σ(x_{i} − μ)² / N]"},
+    {"n": "Union of events", "f": "P(A ∪ B) = P(A) + P(B) − P(A ∩ B)"},
+    {"n": "Conditional probability", "f": "P(A|B) = P(A ∩ B) / P(B)"},
+    {"n": "Bayes' theorem", "f": "P(A|B) = P(B|A)P(A) / Σ P(B|A_{i})P(A_{i})"},
+    {"n": "Binomial", "f": "P(x) = C(n,x) p^{x}(1 − p)^{n−x};  μ = np, σ² = np(1 − p)"},
+    {"n": "Poisson", "f": "P(x) = λ^{x}e^{−λ} / x!;  μ = σ² = λ"},
+    {"n": "Standard normal", "f": "Z = (x − μ) / σ"},
+    {"n": "Exponential reliability", "f": "R(t) = e^{−λt},  MTTF = 1/λ"},
+    {"n": "Expected value", "f": "E[X] = Σ x_{i}p(x_{i});  Var(X) = E[X²] − (E[X])²"},
+    {"n": "Reliability (series / parallel)", "f": "R_{s} = ΠR_{i};  R_{p} = 1 − Π(1 − R_{i})"},
+    {"n": "Confidence interval (σ known)", "f": "x̄ ± Z_{α/2} σ/√n", "v": "Z = 1.96 for 95%"}
+  ],
+  "cards": [
+    {"q": "Sample vs population variance — which denominator?", "a": "Sample: n − 1. Population: N."},
+    {"q": "Mean and variance of a binomial distribution", "a": "μ = np, σ² = np(1 − p)"},
+    {"q": "Mean and variance of a Poisson distribution", "a": "Both equal λ"},
+    {"q": "Percent of a normal population within ±1σ, ±2σ, ±3σ", "a": "≈ 68%, 95%, 99.7%"},
+    {"q": "P(A ∩ B) for independent events", "a": "P(A)·P(B)"},
+    {"q": "Reliability of two parallel components, each R", "a": "1 − (1 − R)²"},
+    {"q": "Exponential distribution: reliability and MTTF", "a": "R(t) = e^{−λt}; MTTF = 1/λ"},
+    {"q": "Z-value for a 95% two-sided confidence interval", "a": "1.96"},
+    {"q": "Var(aX + b)", "a": "a²·Var(X) — adding a constant does not change spread"},
+    {"q": "Median of an even-sized data set", "a": "Average of the two middle values after sorting"}
+  ],
+  "questions": [
+    {"s": "Central tendency & dispersion", "d": 1, "t": "num", "q": "Find the sample standard deviation of: 4, 8, 6, 5, 7.", "n": 1.581, "tol": 0.01, "e": "Mean = 6. Squared deviations: 4, 4, 0, 1, 1 → sum 10. s² = 10/(5 − 1) = 2.5, s = 1.58."},
+    {"s": "Probability distributions", "d": 1, "q": "Two fair dice are rolled. What is the probability that the sum is 7?", "c": ["1/6", "1/12", "7/36", "1/36"], "a": 0, "e": "Six of 36 outcomes sum to 7: (1,6), (2,5), (3,4), (4,3), (5,2), (6,1). 6/36 = 1/6."},
+    {"s": "Probability distributions", "d": 2, "t": "num", "q": "A process has a 5% defect rate. In a random sample of 10 parts, what is the probability of exactly 1 defective part?", "n": 0.3151, "tol": 0.01, "e": "Binomial: C(10,1)(0.05)(0.95)^{9} = 10 × 0.05 × 0.6302 = 0.315."},
+    {"s": "Probability distributions", "d": 2, "q": "A normally distributed variable has μ = 100 and σ = 15. What is P(X > 130)?", "c": ["0.0228", "0.0456", "0.1587", "0.9772"], "a": 0, "e": "Z = (130 − 100)/15 = 2.0. From the table, P(Z < 2) = 0.9772, so P(Z > 2) = 0.0228."},
+    {"s": "Expected value", "d": 1, "q": "A game costs $8 to play. It pays $50 with probability 0.1, $10 with probability 0.3, and nothing otherwise. What is the expected net gain per play?", "c": ["$0", "$8", "−$8", "$5"], "a": 0, "e": "E[payout] = 0.1(50) + 0.3(10) = 5 + 3 = $8. Net = 8 − 8 = $0."},
+    {"s": "Probability distributions", "d": 3, "t": "num", "q": "2% of units are faulty. A test flags 95% of faulty units, but also falsely flags 10% of good units. If a unit is flagged, what is the probability it is actually faulty?", "n": 0.1624, "tol": 0.02, "e": "Bayes: (0.02 × 0.95)/(0.02 × 0.95 + 0.98 × 0.10) = 0.019/0.117 = 0.162. Most flags are false alarms when the fault is rare."},
+    {"s": "Probability distributions", "d": 2, "t": "num", "q": "Calls arrive at an average of 3 per hour (Poisson). What is the probability of receiving no calls in a given hour?", "n": 0.0498, "tol": 0.02, "e": "P(0) = λ^{0}e^{−λ}/0! = e^{−3} = 0.0498."},
+    {"s": "Probability distributions", "d": 2, "t": "num", "q": "Two components, each with reliability 0.9, are in parallel. That pair is in series with a third component of reliability 0.95. Find the system reliability.", "n": 0.9405, "tol": 0.003, "e": "Parallel pair: 1 − (0.1)² = 0.99. Series with 0.95: 0.99 × 0.95 = 0.9405."},
+    {"s": "Probability distributions", "d": 1, "q": "Independent events A and B have P(A) = 0.4 and P(B) = 0.5. Find P(A ∪ B).", "c": ["0.7", "0.9", "0.2", "0.5"], "a": 0, "e": "P(A ∩ B) = 0.4 × 0.5 = 0.2. P(A ∪ B) = 0.4 + 0.5 − 0.2 = 0.7."},
+    {"s": "Probability distributions", "d": 2, "q": "A component has a constant failure rate of 0.002 failures/hour. What is the probability it survives 500 hours?", "c": ["0.368", "0.632", "0.500", "0.135"], "a": 0, "e": "R(t) = e^{−λt} = e^{−0.002 × 500} = e^{−1} = 0.368."},
+    {"s": "Probability distributions", "d": 1, "t": "multi", "q": "Which statements about the normal distribution are true? (Select all that apply.)", "c": ["Mean, median, and mode are equal", "About 95% of values lie within ±2σ of the mean", "It is skewed to the right", "The total area under the curve equals 1"], "m": [0, 1, 3], "e": "The normal curve is symmetric (not skewed), so mean = median = mode. ≈95.4% lies within ±2σ, and any PDF integrates to 1."},
+    {"s": "Central tendency & dispersion", "d": 1, "t": "num", "q": "Find the median of 3, 9, 1, 7, 5, 11.", "n": 6, "e": "Sorted: 1, 3, 5, 7, 9, 11. Even count, so median = (5 + 7)/2 = 6."}
+  ]
+}

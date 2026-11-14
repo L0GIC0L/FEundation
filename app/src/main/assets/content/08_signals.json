@@ -1,0 +1,73 @@
+{
+  "id": "signals",
+  "number": 8,
+  "title": "Signal Processing",
+  "short": "Signals",
+  "min": 5,
+  "max": 8,
+  "subtopics": ["Sampling", "Analog filters", "Digital filters"],
+  "summary": "Nyquist and aliasing, ADC resolution, first-order filter cutoffs and roll-off, Butterworth/Chebyshev basics, difference equations, Z-transforms, FIR vs IIR, and FFT resolution.",
+  "notes": [
+    {"h": "Sampling", "p": [
+      "Nyquist: sample at f_{s} > 2f_{max} to avoid aliasing. 2f_{max} is the Nyquist rate; f_{s}/2 is the folding (Nyquist) frequency.",
+      "A tone at f appears at |f − k·f_{s}| for the integer k that puts it within 0…f_{s}/2.",
+      "Use an analog anti-aliasing low-pass filter before the ADC.",
+      "N-bit ADC: 2^{N} levels; resolution (LSB) = V_{FS}/2^{N}. Ideal SQNR ≈ 6.02N + 1.76 dB.",
+      "DFT/FFT bin spacing Δf = f_{s}/N."
+    ]},
+    {"h": "Analog filters", "p": [
+      "RC low-pass H(s) = 1/(1 + sRC); high-pass H(s) = sRC/(1 + sRC). Cutoff f_{c} = 1/(2πRC), where the gain is −3 dB (0.707).",
+      "Each pole adds −20 dB/decade (−6 dB/octave) of roll-off; an nth-order filter rolls off at 20n dB/decade.",
+      "Butterworth: maximally flat passband. Chebyshev: ripple in passband but steeper transition. Bessel: best (linear) phase/group delay.",
+      "Band-pass center ω_{0} = √(ω_{1}ω_{2}); Q = ω_{0}/BW."
+    ]},
+    {"h": "Digital filters & Z-transforms", "p": [
+      "Difference equation: y[n] = Σb_{k}x[n − k] − Σa_{k}y[n − k].",
+      "Delay x[n − k] ↔ z^{−k}X(z). Transfer function H(z) = Y(z)/X(z).",
+      "FIR: output depends only on inputs (no feedback); always stable; can have exactly linear phase.",
+      "IIR: uses feedback of past outputs; poles can be anywhere; stable only if all poles are inside the unit circle |z| < 1.",
+      "Pairs: δ[n] ↔ 1, u[n] ↔ z/(z − 1), a^{n}u[n] ↔ z/(z − a) for |z| > |a|.",
+      "Convolution sum: y[n] = Σ x[k]h[n − k]."
+    ]}
+  ],
+  "formulas": [
+    {"n": "Nyquist criterion", "f": "f_{s} > 2f_{max}"},
+    {"n": "Alias frequency", "f": "f_{alias} = |f − k·f_{s}|", "v": "choose integer k so the result is ≤ f_{s}/2"},
+    {"n": "ADC resolution", "f": "Δ = V_{FS} / 2^{N}"},
+    {"n": "Quantization SNR", "f": "SQNR ≈ 6.02N + 1.76 dB"},
+    {"n": "RC cutoff frequency", "f": "f_{c} = 1/(2πRC)"},
+    {"n": "First-order low-pass", "f": "H(jω) = 1/(1 + jω/ω_{c});  |H| = 1/√(1 + (ω/ω_{c})²)"},
+    {"n": "Roll-off", "f": "−20n dB/decade for an nth-order low-pass"},
+    {"n": "Decibels", "f": "dB = 20 log_{10}|H|"},
+    {"n": "Z-transform delay", "f": "x[n − k] ↔ z^{−k}X(z)"},
+    {"n": "Geometric sequence", "f": "a^{n}u[n] ↔ z/(z − a)"},
+    {"n": "FFT resolution", "f": "Δf = f_{s}/N"},
+    {"n": "Convolution sum", "f": "y[n] = Σ_{k} x[k] h[n − k]"}
+  ],
+  "cards": [
+    {"q": "Minimum sampling rate for a signal band-limited to f_{max}", "a": "2f_{max} (the Nyquist rate); in practice sample faster"},
+    {"q": "Where does a 7 kHz tone appear when sampled at 10 kHz?", "a": "3 kHz (|7 − 10|)"},
+    {"q": "Gain at the cutoff of a first-order filter", "a": "−3 dB (0.707)"},
+    {"q": "Roll-off of a 3rd-order low-pass", "a": "−60 dB/decade"},
+    {"q": "Butterworth vs Chebyshev", "a": "Butterworth: flat passband. Chebyshev: passband ripple but steeper roll-off."},
+    {"q": "FIR filter stability", "a": "Always stable (no feedback poles)"},
+    {"q": "IIR stability condition", "a": "All poles strictly inside the unit circle"},
+    {"q": "Z-transform of a^{n}u[n]", "a": "z/(z − a), ROC |z| > |a|"},
+    {"q": "Ideal SQNR of an N-bit ADC", "a": "≈ 6.02N + 1.76 dB"},
+    {"q": "FFT frequency resolution", "a": "f_{s}/N"}
+  ],
+  "questions": [
+    {"s": "Sampling", "d": 1, "t": "num", "q": "A signal contains frequencies up to 4 kHz. What is the minimum sampling rate that avoids aliasing, in kHz?", "n": 8, "u": "kHz", "e": "Nyquist rate = 2f_{max} = 8 kHz (strictly, sample faster than this)."},
+    {"s": "Sampling", "d": 1, "t": "num", "q": "A 7 kHz tone is sampled at 10 kHz. At what frequency does it appear in the sampled data, in kHz?", "n": 3, "u": "kHz", "e": "7 kHz is above f_{s}/2 = 5 kHz, so it folds: |7 − 10| = 3 kHz."},
+    {"s": "Analog filters", "d": 1, "t": "num", "q": "An RC low-pass filter has R = 1 kΩ and C = 0.1 μF. Find the cutoff frequency in Hz.", "n": 1591.5, "tol": 0.01, "u": "Hz", "e": "f_{c} = 1/(2πRC) = 1/(2π × 10^{3} × 10^{−7}) = 1592 Hz."},
+    {"s": "Analog filters", "d": 1, "q": "A first-order low-pass filter's gain at ten times its cutoff frequency is approximately:", "c": ["−3 dB", "−20 dB", "−40 dB", "−6 dB"], "a": 1, "e": "One pole rolls off at −20 dB/decade. Exactly: 20 log(1/√101) = −20.04 dB."},
+    {"s": "Digital filters", "d": 2, "q": "For y[n] = 0.5y[n − 1] + x[n], the transfer function and stability are:", "c": ["H(z) = z/(z − 0.5), stable", "H(z) = z/(z + 0.5), stable", "H(z) = (z − 0.5)/z, FIR", "H(z) = z/(z − 0.5), unstable"], "a": 0, "e": "Y(z)(1 − 0.5z^{−1}) = X(z) → H = 1/(1 − 0.5z^{−1}) = z/(z − 0.5). Pole at 0.5 is inside the unit circle → stable IIR."},
+    {"s": "Digital filters", "d": 2, "t": "num", "q": "For y[n] = 0.5y[n − 1] + x[n] with an impulse input and zero initial conditions, find h[3].", "n": 0.125, "e": "h[n] = 0.5^{n}u[n]: h[0] = 1, h[1] = 0.5, h[2] = 0.25, h[3] = 0.125."},
+    {"s": "Digital filters", "d": 1, "t": "num", "q": "A filter computes y[n] = (x[n] + x[n − 1] + x[n − 2])/3. The input is x[0] = 3, x[1] = 6, x[2] = 9 (zero before n = 0). Find y[2].", "n": 6, "e": "y[2] = (9 + 6 + 3)/3 = 6. This 3-point moving average is an FIR filter."},
+    {"s": "Sampling", "d": 1, "t": "num", "q": "A 12-bit ADC has a 0–5 V input range. Find its resolution (1 LSB) in mV.", "n": 1.2207, "tol": 0.01, "u": "mV", "e": "Δ = 5/2^{12} = 5/4096 = 1.22 mV."},
+    {"s": "Digital filters", "d": 1, "t": "num", "q": "A 1024-point FFT is computed on data sampled at 8 kHz. Find the frequency resolution in Hz.", "n": 7.8125, "tol": 0.01, "u": "Hz", "e": "Δf = f_{s}/N = 8000/1024 = 7.81 Hz."},
+    {"s": "Digital filters", "d": 2, "t": "multi", "q": "Which are characteristics of FIR filters? (Select all that apply.)", "c": ["Always stable", "Can have exactly linear phase", "Require feedback of past outputs", "Usually need more coefficients than an IIR for the same sharp cutoff"], "m": [0, 1, 3], "e": "FIR filters have no feedback (that is IIR), so they are always stable and can be symmetric (linear phase), at the cost of a higher order."},
+    {"s": "Digital filters", "d": 1, "q": "The Z-transform of x[n] = (0.8)^{n}u[n] is:", "c": ["z/(z − 0.8), |z| > 0.8", "z/(z + 0.8), |z| > 0.8", "1/(z − 0.8), |z| < 0.8", "0.8z/(z − 1), |z| > 1"], "a": 0, "e": "Table pair a^{n}u[n] ↔ z/(z − a) with region of convergence |z| > |a|."},
+    {"s": "Analog filters", "d": 1, "t": "num", "q": "What is the high-frequency roll-off of a 3rd-order Butterworth low-pass filter, in dB/decade (magnitude)?", "n": 60, "u": "dB/decade", "e": "20n = 20 × 3 = 60 dB/decade."}
+  ]
+}
