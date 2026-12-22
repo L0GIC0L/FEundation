@@ -1,0 +1,89 @@
+{
+  "id": "em",
+  "number": 11,
+  "title": "Electromagnetics",
+  "short": "EM",
+  "min": 4,
+  "max": 6,
+  "subtopics": ["Electrostatics/magnetostatics", "Electrodynamics", "Transmission lines"],
+  "summary": "Coulomb and Gauss, fields of wires and solenoids, forces on charges and conductors, Faraday's law, Maxwell's equations, plane-wave velocity and impedance, and transmission-line reflection, VSWR, and quarter-wave matching.",
+  "notes": [
+    {"h": "Electrostatics", "p": [
+      "Coulomb: F = q_{1}q_{2}/(4πεr²); 1/(4πε_{0}) ≈ 8.99 × 10^{9} N·m²/C².",
+      "Point charge E = q/(4πεr²). Line charge E = ρ_{L}/(2πεr). Infinite sheet E = ρ_{s}/(2ε).",
+      "E = −∇V. Work to move charge W = qΔV. Gauss: ∮D·dA = Q_{enc}.",
+      "Energy density w_{e} = ½εE²."
+    ]},
+    {"h": "Magnetostatics", "p": [
+      "Long straight wire: B = μI/(2πr). Solenoid: B = μNI/ℓ. Toroid: B = μNI/(2πr).",
+      "Ampère: ∮H·dl = I_{enc}. Force on a conductor F = IL × B; on a charge F = q(E + v × B).",
+      "Two parallel wires attract when currents flow in the same direction; force per length F/ℓ = μI_{1}I_{2}/(2πd).",
+      "Inductance L = NΦ/I; magnetic circuit reluctance ℛ = ℓ/(μA), Φ = NI/ℛ."
+    ]},
+    {"h": "Electrodynamics", "p": [
+      "Faraday: emf = −N dΦ/dt (Lenz: induced current opposes the change). Motional emf = BLv.",
+      "Maxwell: ∇·D = ρ_{v}; ∇·B = 0; ∇×E = −∂B/∂t; ∇×H = J + ∂D/∂t.",
+      "Plane wave velocity v = 1/√(με) = c/√(μ_{r}ε_{r}). Intrinsic impedance η = √(μ/ε); free space η_{0} ≈ 377 Ω (120π).",
+      "λ = v/f. Poynting vector S = E × H gives power density direction."
+    ]},
+    {"h": "Transmission lines", "p": [
+      "Lossless line: Z_{0} = √(L/C), v_{p} = 1/√(LC), β = 2π/λ.",
+      "Reflection coefficient Γ = (Z_{L} − Z_{0})/(Z_{L} + Z_{0}). Matched (Z_{L} = Z_{0}) → Γ = 0. Open → Γ = +1, short → Γ = −1.",
+      "VSWR = (1 + |Γ|)/(1 − |Γ|), ranges 1 to ∞.",
+      "Input impedance Z_{in} = Z_{0}(Z_{L} + jZ_{0} tan βℓ)/(Z_{0} + jZ_{L} tan βℓ).",
+      "Quarter-wave line: Z_{in} = Z_{0}²/Z_{L}. Quarter-wave matching transformer: Z_{0} = √(Z_{in}Z_{L}). A shorted λ/4 stub looks open; an open λ/4 stub looks shorted.",
+      "Half-wave line repeats the load: Z_{in} = Z_{L}."
+    ]}
+  ],
+  "formulas": [
+    {"n": "Coulomb's law", "f": "F = q_{1}q_{2} / (4πεr²)"},
+    {"n": "Field of a line charge", "f": "E = ρ_{L} / (2πεr)"},
+    {"n": "Long straight wire", "f": "B = μI / (2πr)"},
+    {"n": "Solenoid", "f": "B = μNI / ℓ"},
+    {"n": "Lorentz force", "f": "F = q(E + v × B);  F = IL × B"},
+    {"n": "Faraday's law", "f": "emf = −N dΦ/dt"},
+    {"n": "Maxwell's equations", "f": "∇·D = ρ_{v};  ∇·B = 0;  ∇×E = −∂B/∂t;  ∇×H = J + ∂D/∂t"},
+    {"n": "Wave velocity", "f": "v = 1/√(με) = c/√(μ_{r}ε_{r})"},
+    {"n": "Intrinsic impedance", "f": "η = √(μ/ε);  η_{0} ≈ 377 Ω"},
+    {"n": "Characteristic impedance", "f": "Z_{0} = √(L/C)  (lossless)"},
+    {"n": "Reflection coefficient", "f": "Γ = (Z_{L} − Z_{0}) / (Z_{L} + Z_{0})"},
+    {"n": "VSWR", "f": "VSWR = (1 + |Γ|) / (1 − |Γ|)"},
+    {"n": "Line input impedance", "f": "Z_{in} = Z_{0}(Z_{L} + jZ_{0} tan βℓ) / (Z_{0} + jZ_{L} tan βℓ)"},
+    {"n": "Quarter-wave transformer", "f": "Z_{0} = √(Z_{in} Z_{L})"}
+  ],
+  "cards": [
+    {"q": "B field around a long straight wire", "a": "μI/(2πr)"},
+    {"q": "Intrinsic impedance of free space", "a": "≈ 377 Ω (120π)"},
+    {"q": "Speed of a wave in a dielectric with ε_{r}", "a": "c/√ε_{r} (non-magnetic)"},
+    {"q": "Reflection coefficient of a short and an open", "a": "Short: −1. Open: +1."},
+    {"q": "VSWR for a matched load", "a": "1"},
+    {"q": "Input impedance of a quarter-wave line", "a": "Z_{0}²/Z_{L}"},
+    {"q": "A shorted λ/4 stub looks like…", "a": "An open circuit"},
+    {"q": "What does ∇·B = 0 mean?", "a": "No magnetic monopoles; flux lines close on themselves"},
+    {"q": "Faraday's law", "a": "emf = −N dΦ/dt"},
+    {"q": "Force between parallel wires with currents in the same direction", "a": "Attractive"},
+    {"q": "Lossless line Z₀ and velocity", "a": "Z₀ = √(L/C); v = 1/√(LC)"}
+  ],
+  "questions": [
+    {"s": "Electrostatics/magnetostatics", "d": 1, "t": "num", "q": "Find the force between point charges of 1 μC and 2 μC separated by 0.1 m in free space.", "n": 1.798, "tol": 0.01, "u": "N", "e": "F = (8.99 × 10^{9})(10^{−6})(2 × 10^{−6})/(0.1)² = 1.80 N (repulsive)."},
+    {"s": "Electrostatics/magnetostatics", "d": 1, "t": "num", "q": "Find the magnetic flux density 5 cm from a long straight wire carrying 10 A in air, in μT.", "n": 40, "u": "μT", "e": "B = μ_{0}I/(2πr) = (4π × 10^{−7})(10)/(2π × 0.05) = 4 × 10^{−5} T = 40 μT."},
+    {"s": "Electrodynamics", "d": 1, "q": "A plane wave travels in a lossless, non-magnetic dielectric with ε_{r} = 4. Its velocity is:", "c": ["1.5 × 10^{8} m/s", "0.75 × 10^{8} m/s", "3 × 10^{8} m/s", "6 × 10^{8} m/s"], "a": 0, "e": "v = c/√ε_{r} = 3 × 10^{8}/2 = 1.5 × 10^{8} m/s."},
+    {"s": "Electrodynamics", "d": 1, "q": "The intrinsic impedance of free space is approximately:", "c": ["377 Ω", "50 Ω", "75 Ω", "120 Ω"], "a": 0, "e": "η_{0} = √(μ_{0}/ε_{0}) = 120π ≈ 377 Ω."},
+    {"s": "Transmission lines", "d": 2, "q": "A 50 Ω line is terminated in a 100 Ω resistive load. The reflection coefficient and VSWR are:", "c": ["Γ = 0.333, VSWR = 2", "Γ = 0.5, VSWR = 3", "Γ = −0.333, VSWR = 2", "Γ = 0.333, VSWR = 1.5"], "a": 0, "e": "Γ = (100 − 50)/(100 + 50) = 1/3. VSWR = (1 + 1/3)/(1 − 1/3) = 2. (For a resistive load, VSWR = Z_{L}/Z_{0} when Z_{L} > Z_{0}.)"},
+    {"s": "Transmission lines", "d": 2, "t": "num", "q": "What characteristic impedance must a quarter-wave section have to match a 100 Ω load to a 50 Ω line?", "n": 70.71, "tol": 0.01, "u": "Ω", "e": "Z_{0} = √(50 × 100) = 70.7 Ω."},
+    {"s": "Electrodynamics", "d": 1, "t": "num", "q": "The flux through a 100-turn coil rises uniformly from 0 to 5 mWb in 10 ms. Find the magnitude of the induced emf.", "n": 50, "u": "V", "e": "|emf| = N ΔΦ/Δt = 100 × 0.005/0.01 = 50 V."},
+    {"s": "Electrodynamics", "d": 1, "t": "num", "q": "Find the free-space wavelength of a 300 MHz signal, in meters.", "n": 1, "u": "m", "e": "λ = c/f = 3 × 10^{8}/3 × 10^{8} = 1 m."},
+    {"s": "Transmission lines", "d": 2, "q": "A lossless line has L = 250 nH/m and C = 100 pF/m. Find Z_{0} and the phase velocity.", "c": ["50 Ω and 2 × 10^{8} m/s", "50 Ω and 3 × 10^{8} m/s", "2500 Ω and 2 × 10^{8} m/s", "0.02 Ω and 5 × 10^{−9} m/s"], "a": 0, "e": "Z_{0} = √(250n/100p) = √2500 = 50 Ω. v = 1/√(LC) = 1/√(2.5 × 10^{−17}) = 2 × 10^{8} m/s."},
+    {"s": "Transmission lines", "d": 2, "q": "The input impedance of a lossless, short-circuited quarter-wavelength line is:", "c": ["Infinite (open circuit)", "Zero (short circuit)", "Z_{0}", "jZ_{0}"], "a": 0, "e": "Z_{in} = Z_{0}²/Z_{L}; with Z_{L} = 0 this is infinite. A λ/4 line inverts the load."},
+    {"s": "Electrostatics/magnetostatics", "d": 1, "t": "num", "q": "A 0.5 m conductor carrying 20 A lies perpendicular to a uniform 0.2 T field. Find the force on it.", "n": 2, "u": "N", "e": "F = BIL sin 90° = 0.2 × 20 × 0.5 = 2 N."},
+    {"s": "Electrodynamics", "d": 2, "t": "multi", "q": "Which statements about Maxwell's equations are correct? (Select all that apply.)", "c": ["∇·B = 0 means there are no magnetic monopoles", "A time-varying magnetic field induces an electric field", "∇·D = ρ_{v} is Gauss's law", "Static charges produce a magnetic field"], "m": [0, 1, 2], "e": "Faraday's law (∇×E = −∂B/∂t) links changing B to E. Magnetic fields come from currents (moving charges) and changing E fields, not static charges."},
+    {"s": "Electrostatics/magnetostatics", "d": 1, "t": "num", "q": "Find the electric field 0.5 m from a 10 nC point charge in free space, in V/m.", "n": 359.5, "tol": 0.01, "u": "V/m", "e": "E = kq/r² = 8.99 × 10^{9} × 10^{−8}/0.25 = 360 V/m."},
+    {"s": "Electrostatics/magnetostatics", "d": 1, "t": "num", "q": "Find the flux density inside an air-core solenoid of 1000 turns, 0.5 m long, carrying 2 A, in mT.", "n": 5.0265, "tol": 0.01, "u": "mT", "e": "B = μ₀NI/ℓ = 4π × 10^{−7} × 1000 × 2/0.5 = 5.03 mT."},
+    {"s": "Electrostatics/magnetostatics", "d": 2, "t": "num", "q": "Two long parallel wires 1 cm apart each carry 10 A. Find the force per meter between them, in mN/m.", "n": 2, "u": "mN/m", "e": "F/ℓ = μ₀I₁I₂/(2πd) = 2 × 10^{−7} × 100/0.01 = 2 × 10^{−3} N/m."},
+    {"s": "Electrodynamics", "d": 1, "t": "num", "q": "A 0.5 m rod moves at 10 m/s perpendicular to a 0.4 T field. Find the induced emf.", "n": 2, "u": "V", "e": "Motional emf = BLv = 0.4 × 0.5 × 10 = 2 V."},
+    {"s": "Electrodynamics", "d": 2, "t": "num", "q": "Find the wavelength of a 2.4 GHz wave in a non-magnetic dielectric with ε_{r} = 4, in cm.", "n": 6.25, "u": "cm", "e": "v = c/√ε_{r} = 1.5 × 10^{8} m/s. λ = v/f = 0.0625 m = 6.25 cm."},
+    {"s": "Transmission lines", "d": 2, "q": "A 25 Ω resistive load terminates a 50 Ω line. The reflection coefficient and VSWR are:", "c": ["Γ = −0.333, VSWR = 2", "Γ = 0.333, VSWR = 2", "Γ = −0.5, VSWR = 3", "Γ = 0.5, VSWR = 1.5"], "a": 0, "e": "Γ = (25 − 50)/(25 + 50) = −1/3. VSWR depends on |Γ|: (1 + 1/3)/(1 − 1/3) = 2."},
+    {"s": "Transmission lines", "d": 2, "t": "num", "q": "A load has |Γ| = 0.2. Find the return loss in dB.", "n": 13.98, "tol": 0.01, "u": "dB", "e": "RL = −20 log|Γ| = −20 log 0.2 = 14.0 dB. Higher return loss means a better match."},
+    {"s": "Transmission lines", "d": 2, "q": "A lossless half-wavelength line is terminated in 100 Ω. Its input impedance is:", "c": ["100 Ω", "Z₀²/100", "0 Ω", "Infinite"], "a": 0, "e": "A λ/2 line repeats its load impedance: Z_{in} = Z_{L}."}
+]
+}

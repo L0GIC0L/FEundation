@@ -1,0 +1,123 @@
+{
+  "id": "digital",
+  "number": 15,
+  "title": "Digital Systems",
+  "short": "Digital",
+  "min": 8,
+  "max": 12,
+  "subtopics": ["Number systems", "Boolean logic", "Logic gates & circuits", "Logic minimization", "Flip-flops & counters", "Programmable logic", "State machines", "Timing"],
+  "summary": "High-yield and fast: base conversions, two's complement, Boolean simplification, K-maps, adders/muxes, flip-flop behavior, counters, PLD types, Moore vs Mealy, and timing/hazards.",
+  "notes": [
+    {"h": "Number systems", "p": [
+      "Binary ↔ hex: group 4 bits. Binary ↔ octal: group 3 bits (from the binary point).",
+      "Two's complement of N: invert all bits, add 1. N-bit range: −2^{N−1} to 2^{N−1} − 1 (8-bit: −128…127).",
+      "Overflow: adding two numbers of the same sign gives a result of the opposite sign.",
+      "BCD encodes each decimal digit in 4 bits (1010–1111 unused). Gray code changes one bit between successive values: g_{i} = b_{i+1} ⊕ b_{i}, MSB unchanged.",
+      "One's complement and sign-magnitude both have two zeros (+0 and −0)."
+    ]},
+    {"h": "Boolean algebra", "p": [
+      "A + A′ = 1, A·A′ = 0, A + 1 = 1, A·0 = 0, A + A = A.",
+      "Absorption: A + AB = A, A(A + B) = A. Also A + A′B = A + B.",
+      "DeMorgan: (AB)′ = A′ + B′ and (A + B)′ = A′B′.",
+      "XOR: A ⊕ B = A′B + AB′ (1 when inputs differ). XNOR is its complement (equality).",
+      "Consensus: AB + A′C + BC = AB + A′C."
+    ]},
+    {"h": "Gates & combinational circuits", "p": [
+      "NAND and NOR are each universal — any function can be built from just one of them.",
+      "Half adder: S = A ⊕ B, C = AB. Full adder: S = A ⊕ B ⊕ C_{in}, C_{out} = AB + C_{in}(A ⊕ B).",
+      "A 2^{n}-to-1 multiplexer needs n select lines. An n-to-2^{n} decoder activates one output per input code.",
+      "SOP = sum of minterms Σm(…); POS = product of maxterms ΠM(…)."
+    ]},
+    {"h": "K-maps", "p": [
+      "Use Gray-code ordering (00, 01, 11, 10) on each axis; edges wrap around.",
+      "Group 1s in rectangles of 1, 2, 4, 8… cells; make groups as large as possible and as few as possible.",
+      "Don't-cares (X) may be included in a group if they help, but need not be covered.",
+      "A group of 2^{k} cells eliminates k variables."
+    ]},
+    {"h": "Sequential logic", "p": [
+      "SR: S = R = 1 not allowed. D: Q⁺ = D. JK: Q⁺ = JQ′ + K′Q (J = K = 1 toggles). T: Q⁺ = T ⊕ Q.",
+      "A mod-N counter needs ⌈log₂N⌉ flip-flops. Each toggle flip-flop stage divides frequency by 2.",
+      "Ripple (asynchronous) counters chain clocks — simple but delays accumulate. Synchronous counters clock all FFs together.",
+      "Ring counter: N states with N flip-flops. Johnson (twisted ring): 2N states.",
+      "Moore machine: outputs depend only on the present state. Mealy: outputs depend on state and inputs (often fewer states, can react within the same cycle).",
+      "Number of state flip-flops = ⌈log₂(number of states)⌉."
+    ]},
+    {"h": "Programmable logic & timing", "p": [
+      "PROM: fixed AND, programmable OR. PAL: programmable AND, fixed OR. PLA: both programmable. CPLD: several PAL-like blocks. FPGA: lookup tables (LUTs) + flip-flops + programmable interconnect.",
+      "f_{max} = 1/(t_{clk→Q} + t_{logic,max} + t_{setup}). Hold time must also be met: t_{clk→Q} + t_{logic,min} ≥ t_{hold}.",
+      "Static-1 hazard: output momentarily glitches to 0; fix with the redundant consensus term.",
+      "Asynchronous inputs can cause metastability; pass them through a two-flip-flop synchronizer. Debounce mechanical switches.",
+      "Race condition: result depends on which of two signals changes first."
+    ]}
+  ],
+  "formulas": [
+    {"n": "Two's complement range", "f": "−2^{N−1} … 2^{N−1} − 1"},
+    {"n": "Two's complement negate", "f": "−X = X′ + 1"},
+    {"n": "DeMorgan", "f": "(AB)′ = A′ + B′;  (A + B)′ = A′B′"},
+    {"n": "Absorption", "f": "A + AB = A;  A + A′B = A + B"},
+    {"n": "XOR", "f": "A ⊕ B = A′B + AB′"},
+    {"n": "Consensus theorem", "f": "AB + A′C + BC = AB + A′C"},
+    {"n": "Full adder", "f": "S = A ⊕ B ⊕ C_{in};  C_{out} = AB + C_{in}(A ⊕ B)"},
+    {"n": "JK flip-flop", "f": "Q⁺ = JQ′ + K′Q"},
+    {"n": "T flip-flop", "f": "Q⁺ = T ⊕ Q"},
+    {"n": "Flip-flops needed", "f": "n = ⌈log_{2}(states)⌉"},
+    {"n": "Maximum clock frequency", "f": "f_{max} = 1 / (t_{clk→Q} + t_{logic} + t_{setup})"},
+    {"n": "Binary → Gray", "f": "g_{MSB} = b_{MSB};  g_{i} = b_{i+1} ⊕ b_{i}"}
+  ],
+  "cards": [
+    {"q": "8-bit two's complement range", "a": "−128 to +127"},
+    {"q": "How to negate in two's complement", "a": "Invert every bit and add 1"},
+    {"q": "Universal gates", "a": "NAND and NOR"},
+    {"q": "A + A′B simplifies to", "a": "A + B"},
+    {"q": "DeMorgan for (A + B)′", "a": "A′B′"},
+    {"q": "JK flip-flop with J = K = 1", "a": "Toggles"},
+    {"q": "D flip-flop next state", "a": "Q⁺ = D"},
+    {"q": "Moore vs Mealy", "a": "Moore: outputs from state only. Mealy: outputs from state and inputs."},
+    {"q": "PAL vs PLA", "a": "PAL: programmable AND, fixed OR. PLA: both programmable."},
+    {"q": "Select lines for a 16-to-1 mux", "a": "4"},
+    {"q": "States in a 4-FF Johnson counter", "a": "8 (2N)"},
+    {"q": "Fix for a static-1 hazard", "a": "Add the redundant consensus term"},
+    {"q": "Handling an asynchronous input", "a": "Two flip-flop synchronizer (reduces metastability risk)"},
+    {"q": "Overflow rule for signed addition", "a": "Two same-sign operands give an opposite-sign result"}
+  ],
+  "questions": [
+    {"s": "Number systems", "d": 1, "t": "num", "q": "Convert hexadecimal B7 to decimal.", "n": 183, "e": "B7 = 11 × 16 + 7 = 183."},
+    {"s": "Number systems", "d": 1, "q": "Decimal 45 in binary is:", "c": ["101101", "110101", "101011", "100101"], "a": 0, "e": "45 = 32 + 8 + 4 + 1 → 101101."},
+    {"s": "Number systems", "d": 2, "q": "The 8-bit two's complement representation of −20 is:", "c": ["11101100", "11101011", "10010100", "00010100"], "a": 0, "e": "+20 = 00010100. Invert → 11101011. Add 1 → 11101100. (10010100 is sign-magnitude.)"},
+    {"s": "Number systems", "d": 1, "q": "The range of an 8-bit two's complement integer is:", "c": ["−128 to +127", "−127 to +127", "0 to 255", "−128 to +128"], "a": 0, "e": "−2^{7} to 2^{7} − 1."},
+    {"s": "Boolean logic", "d": 1, "q": "Simplify A + A′B.", "c": ["A + B", "AB", "A", "A′ + B"], "a": 0, "e": "A + A′B = (A + A′)(A + B) = A + B."},
+    {"s": "Boolean logic", "d": 1, "q": "(A + B)′ equals:", "c": ["A′B′", "A′ + B′", "AB", "(AB)′"], "a": 0, "e": "DeMorgan: the complement of a sum is the product of complements."},
+    {"s": "Logic minimization", "d": 2, "q": "Minimize F(A,B,C) = Σm(0, 2, 4, 6).", "c": ["C′", "A′C′", "B′C′", "A′ + C′"], "a": 0, "e": "Minterms 000, 010, 100, 110 all have C = 0 and cover every A, B combination — a group of four → F = C′."},
+    {"s": "Logic minimization", "d": 2, "q": "Minimize F(A,B,C,D) = Σm(0, 1, 2, 3, 8, 9, 10, 11).", "c": ["B′", "A′B′", "AB′", "A′"], "a": 0, "e": "m0–3 have AB = 00 and m8–11 have AB = 10. All eight have B = 0, A and C, D free → F = B′."},
+    {"s": "Logic gates & circuits", "d": 1, "q": "A full adder has A = 1, B = 1, C_{in} = 1. The outputs are:", "c": ["S = 1, C_{out} = 1", "S = 0, C_{out} = 1", "S = 1, C_{out} = 0", "S = 0, C_{out} = 0"], "a": 0, "e": "1 + 1 + 1 = 3 = binary 11 → sum 1, carry 1."},
+    {"s": "Flip-flops & counters", "d": 1, "t": "num", "q": "How many flip-flops are needed for a mod-12 counter?", "n": 4, "e": "⌈log₂12⌉ = 4 (3 FFs give only 8 states)."},
+    {"s": "Flip-flops & counters", "d": 1, "q": "A JK flip-flop with J = 1 and K = 1 will, on the active clock edge:", "c": ["Toggle", "Set", "Reset", "Hold"], "a": 0, "e": "Q⁺ = JQ′ + K′Q = Q′ when J = K = 1."},
+    {"s": "Timing", "d": 2, "t": "num", "q": "A register-to-register path has t_{clk→Q} = 2 ns, 6 ns of logic delay, and t_{setup} = 2 ns. Find the maximum clock frequency in MHz.", "n": 100, "u": "MHz", "e": "Minimum period = 2 + 6 + 2 = 10 ns → f_{max} = 100 MHz."},
+    {"s": "State machines", "d": 1, "q": "A state machine whose outputs depend only on the present state is a:", "c": ["Moore machine", "Mealy machine", "Combinational circuit", "Ripple counter"], "a": 0, "e": "Mealy outputs also depend on the current inputs."},
+    {"s": "Logic gates & circuits", "d": 1, "t": "num", "q": "How many select lines does a 16-to-1 multiplexer need?", "n": 4, "e": "2^{4} = 16."},
+    {"s": "Programmable logic", "d": 1, "q": "Which device has both a programmable AND array and a programmable OR array?", "c": ["PLA", "PAL", "PROM", "SRAM"], "a": 0, "e": "PLA = both programmable. PAL = programmable AND, fixed OR. PROM = fixed AND (full decoder), programmable OR."},
+    {"s": "Timing", "d": 3, "q": "F = AB + A′C has a static-1 hazard when B = C = 1 and A changes. The standard fix is to:", "c": ["Add the consensus term BC", "Add the term A′B′", "Remove the term A′C", "Replace the OR gate with XOR"], "a": 0, "e": "BC stays 1 while A switches, holding F high. It is logically redundant (consensus theorem) but removes the glitch."},
+    {"s": "Number systems", "d": 2, "q": "Convert binary 0110 to Gray code.", "c": ["0101", "0110", "0111", "1010"], "a": 0, "e": "g₃ = 0; g₂ = 0 ⊕ 1 = 1; g₁ = 1 ⊕ 1 = 0; g₀ = 1 ⊕ 0 = 1 → 0101."},
+    {"s": "Timing", "d": 2, "q": "The standard way to bring an asynchronous input into a clocked system is:", "c": ["A two-flip-flop synchronizer", "A longer clock period only", "An extra combinational gate", "A larger pull-up resistor"], "a": 0, "e": "The first FF may go metastable; the second gives it a full clock cycle to resolve, drastically reducing failure probability."},
+    {"s": "Logic gates & circuits", "d": 1, "t": "multi", "q": "Which gates are universal (can implement any Boolean function alone)? (Select all that apply.)", "c": ["NAND", "NOR", "XOR", "AND"], "m": [0, 1], "e": "NAND and NOR can each form NOT, AND, and OR. XOR and AND alone cannot."},
+    {"s": "Flip-flops & counters", "d": 2, "t": "num", "q": "How many distinct states does a Johnson counter built from 4 flip-flops cycle through?", "n": 8, "e": "Johnson (twisted-ring) counter: 2N = 8 states. A 4-FF ring counter has only 4."},
+    {"s": "Flip-flops & counters", "d": 1, "t": "num", "q": "An 8 MHz clock drives a 3-bit ripple counter. What is the frequency at the most significant bit, in MHz?", "n": 1, "u": "MHz", "e": "Each stage divides by 2: 8 → 4 → 2 → 1 MHz."},
+    {"s": "Number systems", "d": 1, "q": "Compute 0x3F + 0x2A.", "c": ["0x69", "0x59", "0x6A", "0x79"], "a": 0, "e": "63 + 42 = 105 = 6 × 16 + 9 = 0x69."},
+    {"s": "Number systems", "d": 1, "q": "Binary 11011011 in hexadecimal is:", "c": ["DB", "BD", "D9", "CB"], "a": 0, "e": "Group in fours from the right: 1101 1011 = D B."},
+    {"s": "Number systems", "d": 1, "t": "num", "q": "Convert octal 375 to decimal.", "n": 253, "e": "3 × 64 + 7 × 8 + 5 = 192 + 56 + 5 = 253."},
+    {"s": "Number systems", "d": 2, "t": "num", "q": "What decimal value does the 8-bit two's complement pattern 10110100 represent?", "n": -76, "e": "MSB is 1 → negative. Unsigned value 180; 180 − 256 = −76. (Or invert and add 1: 01001100 = 76.)"},
+    {"s": "Number systems", "d": 2, "q": "Two 8-bit signed numbers, +100 and +50, are added. The result is:", "c": ["Overflow — the result reads as −106", "No overflow — the result is +150", "Overflow — the result reads as −150", "No overflow — the result reads as −106"], "a": 0, "e": "150 exceeds +127. The bit pattern 10010110 is read as 150 − 256 = −106. Two positives giving a negative is the overflow signature."},
+    {"s": "Boolean logic", "d": 1, "q": "Simplify AB + AB′.", "c": ["A", "B", "AB", "A + B"], "a": 0, "e": "A(B + B′) = A · 1 = A."},
+    {"s": "Boolean logic", "d": 2, "q": "Simplify (A + B)(A + C).", "c": ["A + BC", "AB + C", "A + B + C", "ABC"], "a": 0, "e": "Distributive law (the OR-over-AND form): (A + B)(A + C) = A + BC. Expanding: A + AC + AB + BC = A + BC by absorption."},
+    {"s": "Logic gates & circuits", "d": 2, "t": "num", "q": "What is the minimum number of 2-input NAND gates needed to build a 2-input OR gate?", "n": 3, "e": "A + B = (A′B′)′. Two NANDs used as inverters make A′ and B′; a third NAND gives (A′B′)′."},
+    {"s": "Logic minimization", "d": 2, "q": "Minimize F(A,B,C) = Σm(0, 1, 2, 3, 7).", "c": ["A′ + BC", "A′ + ABC", "A′B′ + BC", "A + BC"], "a": 0, "e": "m0–m3 (A = 0) form A′. m7 (111) pairs with m3 (011) to give BC. F = A′ + BC."},
+    {"s": "Logic minimization", "d": 2, "q": "Minimize F(A,B,C,D) = Σm(0, 2, 8, 10).", "c": ["B′D′", "A′B′", "B′C′D′", "BD"], "a": 0, "e": "These are the four corners of the K-map, which wrap around into one group. All have B = 0 and D = 0 → B′D′."},
+    {"s": "Logic minimization", "d": 2, "q": "Minimize F(A,B,C) = Σm(0, 4, 5, 6, 7).", "c": ["A + B′C′", "A + B′", "AB′C′ + A", "A′ + BC"], "a": 0, "e": "m4–m7 (A = 1) give A. m0 (000) pairs with m4 (100) to give B′C′. F = A + B′C′."},
+    {"s": "Flip-flops & counters", "d": 1, "t": "num", "q": "What is the highest count a 6-bit binary up-counter reaches before rolling over?", "n": 63, "e": "2^{6} − 1 = 63."},
+    {"s": "Programmable logic", "d": 1, "q": "In an FPGA, combinational logic is mainly implemented with:", "c": ["Look-up tables (LUTs)", "A fixed AND array with a programmable OR array", "Discrete TTL gates", "Mask-programmed ROM only"], "a": 0, "e": "Each logic element holds a small LUT (a tiny SRAM truth table) plus a flip-flop, joined by programmable routing."},
+    {"s": "State machines", "d": 2, "q": "A state machine has 5 states. How many flip-flops are needed with binary encoding and with one-hot encoding?", "c": ["3 and 5", "5 and 3", "3 and 3", "2 and 5"], "a": 0, "e": "Binary: ⌈log₂5⌉ = 3. One-hot uses one flip-flop per state = 5 (more FFs, simpler next-state logic)."},
+    {"s": "State machines", "d": 1, "q": "For the same behavior, which type of state machine usually needs fewer states?", "c": ["Mealy", "Moore", "They always need the same number", "Neither — it depends only on the clock"], "a": 0, "e": "Mealy outputs can depend on inputs directly, so some states that a Moore machine needs only to produce an output can be merged."},
+    {"s": "Timing", "d": 2, "t": "num", "q": "A path has t_{clk→Q} = 1 ns, 5 ns of logic and t_{setup} = 1.5 ns, with an 8 ns clock period. Find the setup slack in ns.", "n": 0.5, "u": "ns", "e": "Required ≤ 8 ns; used = 1 + 5 + 1.5 = 7.5 ns. Slack = 0.5 ns (positive, so timing is met)."},
+    {"s": "Timing", "d": 2, "t": "num", "q": "A 4-bit ripple counter uses flip-flops with 10 ns clock-to-output delay. What is the worst-case time for the output to settle after a clock edge, in ns?", "n": 40, "u": "ns", "e": "In a ripple counter each stage clocks the next, so delays add: 4 × 10 = 40 ns (e.g. 0111 → 1000)."}
+]
+}

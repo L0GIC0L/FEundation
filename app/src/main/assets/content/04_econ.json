@@ -1,0 +1,91 @@
+{
+  "id": "econ",
+  "number": 4,
+  "title": "Engineering Economics",
+  "short": "Econ",
+  "min": 5,
+  "max": 8,
+  "subtopics": ["Time value of money", "Cost estimation", "Risk identification", "Analysis"],
+  "summary": "Almost entirely the compound-interest factor table plus a few definitions. Draw a cash-flow diagram, pick the factor, and plug in. Know the factor names (P/F, A/P, …) cold.",
+  "notes": [
+    {"h": "Time value of money", "p": [
+      "Factor notation (X/Y, i, n) means 'find X given Y'. Example: P = F(P/F, i, n).",
+      "Single payment: F = P(1 + i)^{n}. Uniform series: A occurs at the **end** of each period 1…n; P is at time 0.",
+      "Effective annual rate from nominal r compounded m times: i_{e} = (1 + r/m)^{m} − 1. Continuous: i_{e} = e^{r} − 1.",
+      "Perpetuity (capitalized cost): P = A/i."
+    ]},
+    {"h": "Comparing alternatives", "p": [
+      "Present worth (PW), annual worth (AW/EUAC), future worth, and rate of return give the same decision if done correctly.",
+      "For unequal lives use annual worth (assumes repeatability) or a common multiple of lives for PW.",
+      "Benefit/cost ratio B/C = PW(benefits)/PW(costs); accept if ≥ 1. For mutually exclusive projects, use incremental analysis.",
+      "Rate of return (IRR) is the i at which PW = 0. Accept if IRR ≥ MARR.",
+      "Payback period ignores the time value of money (simple payback) and cash flows after payback."
+    ]},
+    {"h": "Depreciation & cost", "p": [
+      "Straight line: D = (C − S)/n each year. Book value BV = C − ΣD.",
+      "MACRS uses table percentages applied to the full cost basis (salvage ignored).",
+      "Break-even quantity Q = Fixed cost / (Price − Variable cost per unit).",
+      "Cost-capacity scaling: C_{2} = C_{1}(Q_{2}/Q_{1})^{x}, exponent x often ≈ 0.6.",
+      "Sunk costs are irrelevant to future decisions."
+    ]},
+    {"h": "Risk", "p": [
+      "Expected value: probability-weight each outcome, then sum.",
+      "Sensitivity analysis varies one input to see if the decision changes; break-even analysis finds the input value where alternatives tie.",
+      "Inflation: combined rate d = i + f + i·f."
+    ]}
+  ],
+  "formulas": [
+    {"n": "F/P — single payment compound amount", "f": "F = P(1 + i)^{n}"},
+    {"n": "P/F — present worth", "f": "P = F(1 + i)^{−n}"},
+    {"n": "P/A — uniform series present worth", "f": "P = A[(1 + i)^{n} − 1] / [i(1 + i)^{n}]"},
+    {"n": "A/P — capital recovery", "f": "A = P[i(1 + i)^{n}] / [(1 + i)^{n} − 1]"},
+    {"n": "F/A — uniform series compound amount", "f": "F = A[(1 + i)^{n} − 1] / i"},
+    {"n": "A/F — sinking fund", "f": "A = F·i / [(1 + i)^{n} − 1]"},
+    {"n": "P/G — uniform gradient present worth", "f": "P = G{[(1 + i)^{n} − 1]/[i²(1 + i)^{n}] − n/[i(1 + i)^{n}]}"},
+    {"n": "Effective annual interest", "f": "i_{e} = (1 + r/m)^{m} − 1;  continuous: e^{r} − 1"},
+    {"n": "Capitalized cost (perpetuity)", "f": "P = A / i"},
+    {"n": "Straight-line depreciation", "f": "D = (C − S) / n;  BV_{k} = C − kD"},
+    {"n": "Break-even quantity", "f": "Q = FC / (P − VC)"},
+    {"n": "Benefit–cost ratio", "f": "B/C = PW_{benefits} / PW_{costs}"},
+    {"n": "Inflation-adjusted rate", "f": "d = i + f + i·f"},
+    {"n": "Cost-capacity scaling", "f": "C_{2} = C_{1}(Q_{2}/Q_{1})^{x}"}
+  ],
+  "cards": [
+    {"q": "(A/P, i, n) is called the…", "a": "Capital recovery factor"},
+    {"q": "(A/F, i, n) is called the…", "a": "Sinking fund factor"},
+    {"q": "Where do uniform series payments A occur?", "a": "At the end of periods 1 through n (P is at time 0)"},
+    {"q": "Effective rate of 12% compounded monthly", "a": "(1.01)^{12} − 1 = 12.68%"},
+    {"q": "Capitalized cost of a perpetual annual cost A", "a": "P = A/i"},
+    {"q": "Accept a project if B/C is…", "a": "≥ 1.0"},
+    {"q": "Definition of IRR", "a": "The interest rate that makes net present worth = 0"},
+    {"q": "Straight-line depreciation per year", "a": "(Cost − Salvage) / Life"},
+    {"q": "Break-even units", "a": "Fixed costs ÷ (price − variable cost per unit)"},
+    {"q": "Are sunk costs relevant to a decision?", "a": "No — only future, differing cash flows matter"},
+    {"q": "Best method for alternatives with unequal lives", "a": "Equivalent uniform annual worth/cost (EUAW/EUAC)"}
+  ],
+  "questions": [
+    {"s": "Time value of money", "d": 1, "t": "num", "q": "$10,000 is invested at 6% compounded annually. What is it worth after 10 years?", "n": 17908, "tol": 0.005, "u": "$", "e": "F = 10,000(1.06)^{10} = 10,000 × 1.7908 = $17,908."},
+    {"s": "Time value of money", "d": 1, "t": "num", "q": "What is the present worth of $5,000 received 8 years from now at 5% interest?", "n": 3384.2, "tol": 0.005, "u": "$", "e": "P = 5,000/(1.05)^{8} = 5,000/1.4775 = $3,384."},
+    {"s": "Time value of money", "d": 2, "t": "num", "q": "A $20,000 loan is repaid in 5 equal annual end-of-year payments at 8%. Find the payment.", "n": 5009.1, "tol": 0.005, "u": "$", "e": "A = P(A/P, 8%, 5) = 20,000 × [0.08(1.08)^{5}]/[(1.08)^{5} − 1] = 20,000 × 0.25046 = $5,009."},
+    {"s": "Time value of money", "d": 2, "q": "A nominal annual rate of 12% compounded monthly corresponds to an effective annual rate of:", "c": ["12.00%", "12.36%", "12.68%", "12.75%"], "a": 2, "e": "(1 + 0.12/12)^{12} − 1 = 1.01^{12} − 1 = 12.68%. (12.36% is semiannual compounding; 12.75% is continuous.)"},
+    {"s": "Cost estimation", "d": 1, "t": "num", "q": "Equipment costs $50,000, has a $5,000 salvage value and a 9-year life. Using straight-line depreciation, what is its book value after 4 years?", "n": 30000, "u": "$", "e": "D = (50,000 − 5,000)/9 = $5,000/yr. BV₄ = 50,000 − 4(5,000) = $30,000."},
+    {"s": "Analysis", "d": 1, "t": "num", "q": "Fixed costs are $120,000/yr. Each unit sells for $50 and costs $35 to make. How many units must be sold per year to break even?", "n": 8000, "u": "units", "e": "Q = 120,000/(50 − 35) = 8,000 units."},
+    {"s": "Analysis", "d": 1, "q": "A project has a present worth of benefits of $450,000 and a present worth of costs of $360,000. The B/C ratio and decision are:", "c": ["1.25 — justified", "0.80 — not justified", "1.25 — not justified", "0.25 — justified"], "a": 0, "e": "B/C = 450/360 = 1.25 ≥ 1, so the project is economically justified."},
+    {"s": "Time value of money", "d": 2, "t": "num", "q": "How much must be deposited at the end of each year at 7% to accumulate $100,000 after 10 years?", "n": 7237.8, "tol": 0.005, "u": "$", "e": "A = F(A/F, 7%, 10) = 100,000 × 0.07/[(1.07)^{10} − 1] = 100,000 × 0.07/0.9672 = $7,238."},
+    {"s": "Time value of money", "d": 1, "t": "num", "q": "What amount invested today at 5% will fund a $40,000 annual maintenance cost forever?", "n": 800000, "u": "$", "e": "Capitalized cost P = A/i = 40,000/0.05 = $800,000."},
+    {"s": "Analysis", "d": 3, "q": "At 10% interest, compare Machine A (first cost $10,000, annual cost $2,000) and Machine B (first cost $15,000, annual cost $1,000). Both last 5 years with no salvage. Which has the lower equivalent uniform annual cost?", "c": ["A, about $4,640/yr", "B, about $4,960/yr", "A, about $4,960/yr", "B, about $4,640/yr"], "a": 0, "e": "(A/P, 10%, 5) = 0.2638. EUAC_{A} = 10,000(0.2638) + 2,000 = $4,638. EUAC_{B} = 15,000(0.2638) + 1,000 = $4,957. A is cheaper."},
+    {"s": "Risk identification", "d": 1, "t": "num", "q": "A project has a 60% chance of a $200,000 net present worth and a 40% chance of a −$100,000 net present worth. What is its expected present worth?", "n": 80000, "u": "$", "e": "E = 0.6(200,000) + 0.4(−100,000) = 120,000 − 40,000 = $80,000."},
+    {"s": "Cost estimation", "d": 2, "t": "num", "q": "A 100 kW plant cost $500,000. Using a cost-capacity exponent of 0.6, estimate the cost of a 200 kW plant.", "n": 757858, "tol": 0.01, "u": "$", "e": "C₂ = 500,000(200/100)^{0.6} = 500,000 × 1.516 = ≈ $758,000. Doubling capacity costs far less than double."},
+    {"s": "Analysis", "d": 1, "t": "num", "q": "An upgrade costs $30,000 and saves $8,000 per year. What is the simple payback period?", "n": 3.75, "u": "years", "e": "30,000/8,000 = 3.75 years. Simple payback ignores interest."},
+    {"s": "Time value of money", "d": 1, "t": "num", "q": "$500 is deposited at the end of each year for 10 years at 6%. How much is in the account after the last deposit?", "n": 6590.4, "tol": 0.005, "u": "$", "e": "F = A(F/A, 6%, 10) = 500 × [(1.06)^{10} − 1]/0.06 = 500 × 13.181 = $6,590."},
+    {"s": "Time value of money", "d": 1, "t": "num", "q": "Find the present worth of $2,000 per year for 15 years at 7%.", "n": 18215.8, "tol": 0.005, "u": "$", "e": "P = A(P/A, 7%, 15) = 2,000 × 9.108 = $18,216."},
+    {"s": "Time value of money", "d": 2, "t": "num", "q": "$1,000 is invested at a nominal 5% compounded continuously. Find its value after 10 years.", "n": 1648.72, "tol": 0.005, "u": "$", "e": "F = Pe^{rn} = 1000e^{0.5} = $1,648.72."},
+    {"s": "Time value of money", "d": 3, "t": "num", "q": "Costs rise by a uniform gradient of $1,000 per year (0 in year 1, $1,000 in year 2, … $4,000 in year 5). At 8%, find the present worth of the gradient.", "n": 7372.4, "tol": 0.005, "u": "$", "e": "P = G(P/G, 8%, 5) = 1,000 × 7.372 = $7,372. Note that the gradient series starts at zero in year 1."},
+    {"s": "Analysis", "d": 1, "t": "num", "q": "An investment of $1,000 returns $1,150 one year later. Find the rate of return in percent.", "n": 15, "u": "%", "e": "Solve 1000 = 1150/(1 + i) → i = 15%."},
+    {"s": "Analysis", "d": 2, "t": "num", "q": "A $50,000 project yields $12,000 per year for 6 years. At 10%, find its net present worth.", "n": 2263.1, "tol": 0.01, "u": "$", "e": "NPW = −50,000 + 12,000(P/A, 10%, 6) = −50,000 + 12,000 × 4.3553 = +$2,263 → acceptable."},
+    {"s": "Analysis", "d": 1, "t": "num", "q": "Machine A costs $10,000 fixed plus $5 per unit; Machine B costs $4,000 fixed plus $8 per unit. At what annual volume do they cost the same?", "n": 2000, "u": "units", "e": "10,000 + 5Q = 4,000 + 8Q → Q = 2,000 units. Above that, A is cheaper."},
+    {"s": "Cost estimation", "d": 2, "t": "num", "q": "Equipment costing $100,000 is 5-year MACRS property (rates 20%, 32%, 19.2%, 11.52%, 11.52%, 5.76%). Find the year-2 depreciation.", "n": 32000, "u": "$", "e": "MACRS applies the table rate to the full cost basis, ignoring salvage: 0.32 × 100,000 = $32,000."},
+    {"s": "Risk identification", "d": 1, "t": "num", "q": "Annual maintenance will cost $5,000 (probability 0.7), $20,000 (0.2) or $50,000 (0.1). Find the expected annual cost.", "n": 12500, "u": "$", "e": "E = 0.7(5,000) + 0.2(20,000) + 0.1(50,000) = 3,500 + 4,000 + 5,000 = $12,500."},
+    {"s": "Time value of money", "d": 2, "t": "num", "q": "The real interest rate is 5% and inflation is 3%. Find the market (inflation-adjusted) interest rate in percent.", "n": 8.15, "u": "%", "e": "d = i + f + if = 0.05 + 0.03 + 0.0015 = 8.15%."}
+]
+}

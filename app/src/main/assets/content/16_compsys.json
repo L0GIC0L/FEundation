@@ -1,0 +1,87 @@
+{
+  "id": "compsys",
+  "number": 16,
+  "title": "Computer Systems",
+  "short": "Comp Sys",
+  "min": 5,
+  "max": 8,
+  "subtopics": ["Microprocessors", "Memory technology & systems", "Interfacing"],
+  "summary": "CPU organization and performance equations, pipelining, Amdahl's law, memory types and addressing, cache and AMAT, endianness, and I/O methods and serial buses.",
+  "notes": [
+    {"h": "Microprocessors", "p": [
+      "Core parts: ALU, control unit, registers (program counter, instruction register, stack pointer, status flags).",
+      "Fetch → decode → execute cycle. Interrupts save context and jump to a service routine.",
+      "CPU time = instruction count × CPI × clock period = IC × CPI / f_{clk}. MIPS = f_{clk}/(CPI × 10^{6}).",
+      "Pipelining overlaps instruction stages: ideal time for N instructions on a k-stage pipe = k + (N − 1) cycles. Hazards: structural, data (RAW), control (branches).",
+      "RISC: simple fixed-length instructions, load/store, many registers. CISC: complex, variable-length instructions.",
+      "Von Neumann: one memory/bus for code and data. Harvard: separate instruction and data memories (common in DSPs and microcontrollers).",
+      "Amdahl's law: speedup = 1/[(1 − f) + f/S], where f is the fraction that is sped up by S."
+    ]},
+    {"h": "Memory", "p": [
+      "SRAM: flip-flop cells, fast, no refresh, used for cache. DRAM: one transistor + capacitor per bit, dense, needs periodic refresh.",
+      "Non-volatile: ROM, PROM, EPROM (UV erase), EEPROM (electrically erasable bytes), Flash (block erase).",
+      "n address lines → 2^{n} locations. Capacity = 2^{n} × word width.",
+      "Hierarchy: registers → L1/L2/L3 cache → main memory → SSD/disk. Exploits temporal and spatial locality.",
+      "AMAT = hit time + miss rate × miss penalty.",
+      "Cache mapping: direct-mapped, set-associative, fully associative. Write-through vs write-back.",
+      "Virtual memory: pages mapped by a page table; the TLB caches translations; a page fault loads from disk.",
+      "Endianness: little-endian stores the least significant byte at the lowest address; big-endian stores the most significant byte first."
+    ]},
+    {"h": "Interfacing", "p": [
+      "Memory-mapped I/O: devices share the memory address space. Isolated (port-mapped) I/O: separate I/O instructions.",
+      "Polling: CPU repeatedly checks status (simple, wasteful). Interrupts: device signals the CPU. DMA: a controller moves blocks between memory and a device without the CPU handling each word.",
+      "UART: asynchronous, start bit + data bits + optional parity + stop bit(s). 8N1 = 10 bits per byte on the wire.",
+      "SPI: synchronous, full-duplex, 4 wires (SCLK, MOSI, MISO, SS), one chip-select per slave. I²C: 2 wires (SDA, SCL), addressed, multi-drop. USB: differential serial with host control.",
+      "Bus bandwidth = width × transfer rate."
+    ]}
+  ],
+  "formulas": [
+    {"n": "CPU time", "f": "T = IC × CPI / f_{clk}"},
+    {"n": "MIPS", "f": "MIPS = f_{clk} / (CPI × 10^{6})"},
+    {"n": "Pipeline cycles", "f": "cycles = k + (N − 1)", "v": "k stages, N instructions, no stalls"},
+    {"n": "Amdahl's law", "f": "Speedup = 1 / [(1 − f) + f/S]"},
+    {"n": "Memory capacity", "f": "capacity = 2^{n} × word size"},
+    {"n": "Average memory access time", "f": "AMAT = t_{hit} + (miss rate)(miss penalty)"},
+    {"n": "UART throughput", "f": "bytes/s = baud / bits per frame", "v": "8N1 → 10 bits/frame"},
+    {"n": "Bus bandwidth", "f": "BW = bus width × transfers per second"}
+  ],
+  "cards": [
+    {"q": "SRAM vs DRAM", "a": "SRAM: fast, flip-flop cells, no refresh (cache). DRAM: dense, capacitor cells, needs refresh (main memory)."},
+    {"q": "Address lines for 1 MB (byte-addressable)", "a": "20 (2^{20} = 1,048,576)"},
+    {"q": "AMAT formula", "a": "Hit time + miss rate × miss penalty"},
+    {"q": "CPU time equation", "a": "IC × CPI / clock rate"},
+    {"q": "Amdahl's law", "a": "Speedup = 1/[(1 − f) + f/S]"},
+    {"q": "Harvard architecture", "a": "Separate instruction and data memories/buses"},
+    {"q": "Purpose of DMA", "a": "Move data between memory and peripherals without the CPU handling each transfer"},
+    {"q": "Little-endian", "a": "Least significant byte stored at the lowest address"},
+    {"q": "Bits per byte on a UART 8N1 link", "a": "10 (start + 8 data + stop)"},
+    {"q": "I²C wires", "a": "2: SDA (data) and SCL (clock)"},
+    {"q": "SPI signals", "a": "SCLK, MOSI, MISO, SS (chip select)"},
+    {"q": "Pipeline cycles for N instructions, k stages", "a": "k + N − 1"}
+  ],
+  "questions": [
+    {"s": "Memory technology & systems", "d": 1, "q": "A memory has 16 address lines and an 8-bit data bus. Its capacity is:", "c": ["64 KB", "16 KB", "128 KB", "65 MB"], "a": 0, "e": "2^{16} = 65,536 locations × 1 byte = 64 KB."},
+    {"s": "Memory technology & systems", "d": 1, "t": "num", "q": "How many address lines are needed for 1 MB of byte-addressable memory?", "n": 20, "e": "2^{20} = 1,048,576 bytes."},
+    {"s": "Memory technology & systems", "d": 1, "t": "num", "q": "A cache has a 1 ns hit time, a 5% miss rate, and a 100 ns miss penalty. Find the average memory access time in ns.", "n": 6, "u": "ns", "e": "AMAT = 1 + 0.05 × 100 = 6 ns."},
+    {"s": "Microprocessors", "d": 1, "t": "num", "q": "A program executes 2 × 10^{9} instructions with an average CPI of 1.5 on a 3 GHz processor. Find the execution time in seconds.", "n": 1, "u": "s", "e": "T = IC × CPI/f = (2 × 10^{9})(1.5)/(3 × 10^{9}) = 1 s."},
+    {"s": "Microprocessors", "d": 2, "t": "num", "q": "80% of a program can be parallelized. What is the maximum speedup on 4 processors?", "n": 2.5, "e": "Amdahl: 1/[(1 − 0.8) + 0.8/4] = 1/(0.2 + 0.2) = 2.5."},
+    {"s": "Memory technology & systems", "d": 1, "q": "Which memory type requires periodic refresh?", "c": ["DRAM", "SRAM", "Flash", "EEPROM"], "a": 0, "e": "DRAM stores charge on a capacitor that leaks, so rows must be refreshed every few milliseconds."},
+    {"s": "Interfacing", "d": 1, "t": "num", "q": "A UART runs at 9600 baud using 8 data bits, no parity, and 1 stop bit. What is the maximum throughput in bytes per second?", "n": 960, "u": "B/s", "e": "8N1 = 1 start + 8 data + 1 stop = 10 bits per byte. 9600/10 = 960 bytes/s."},
+    {"s": "Interfacing", "d": 1, "q": "The main benefit of direct memory access (DMA) is that it:", "c": ["Transfers blocks of data between memory and a peripheral without the CPU moving each word", "Increases the CPU clock rate", "Eliminates the need for interrupts entirely", "Converts serial data to parallel"], "a": 0, "e": "The CPU sets up the transfer; the DMA controller does the copying and usually interrupts when finished."},
+    {"s": "Microprocessors", "d": 1, "q": "A Harvard architecture is characterized by:", "c": ["Separate instruction and data memories and buses", "A single shared memory for code and data", "No pipeline", "Only complex (CISC) instructions"], "a": 0, "e": "Separate paths let an instruction fetch and data access occur simultaneously."},
+    {"s": "Memory technology & systems", "d": 2, "q": "The 32-bit value 0x12345678 is stored at address 0x100 on a little-endian machine. The byte at address 0x100 is:", "c": ["0x78", "0x12", "0x34", "0x56"], "a": 0, "e": "Little-endian puts the least significant byte (0x78) at the lowest address."},
+    {"s": "Memory technology & systems", "d": 1, "t": "multi", "q": "Which memory types are non-volatile? (Select all that apply.)", "c": ["Flash", "EEPROM", "Mask ROM", "DRAM"], "m": [0, 1, 2], "e": "DRAM (and SRAM) lose data when power is removed."},
+    {"s": "Interfacing", "d": 1, "t": "num", "q": "How many signal lines does an I²C bus use (excluding power and ground)?", "n": 2, "e": "SDA (data) and SCL (clock)."},
+    {"s": "Microprocessors", "d": 2, "t": "num", "q": "An ideal 5-stage pipeline executes 100 instructions with no stalls. How many clock cycles are required?", "n": 104, "u": "cycles", "e": "k + (N − 1) = 5 + 99 = 104 cycles (vs 500 unpipelined)."},
+    {"s": "Microprocessors", "d": 1, "t": "num", "q": "A 2 GHz processor averages a CPI of 2. Find its MIPS rating.", "n": 1000, "u": "MIPS", "e": "MIPS = f/(CPI × 10^{6}) = 2 × 10^{9}/(2 × 10^{6}) = 1000."},
+    {"s": "Microprocessors", "d": 2, "q": "Machine A runs a 10^{9}-instruction program at CPI 1.2 and 2 GHz. Machine B runs it at CPI 0.9 and 1.5 GHz. Which is faster?", "c": ["Neither — both take 0.6 s", "A, by 0.2 s", "B, by 0.2 s", "A, because its clock is faster"], "a": 0, "e": "A: 1.2 × 10^{9}/2 × 10^{9} = 0.6 s. B: 0.9 × 10^{9}/1.5 × 10^{9} = 0.6 s. Clock rate alone doesn't decide performance."},
+    {"s": "Microprocessors", "d": 2, "t": "num", "q": "Half of a program's run time is sped up by a factor of 10. Find the overall speedup.", "n": 1.818, "tol": 0.01, "e": "Amdahl: 1/(0.5 + 0.5/10) = 1/0.55 = 1.82 — the untouched half limits the gain."},
+    {"s": "Memory technology & systems", "d": 1, "t": "num", "q": "How many 32K × 8 memory chips are needed for 256 KB of byte-wide memory?", "n": 8, "u": "chips", "e": "256 KB/32 KB = 8 chips, selected by the upper address bits through a decoder."},
+    {"s": "Memory technology & systems", "d": 1, "t": "num", "q": "How many address bits are needed for 4 GB of byte-addressable memory?", "n": 32, "e": "4 GB = 2^{32} bytes."},
+    {"s": "Memory technology & systems", "d": 2, "t": "num", "q": "A direct-mapped 64 KB cache uses 64-byte blocks. How many index bits are needed?", "n": 10, "e": "64 KB/64 B = 1024 lines = 2^{10} → 10 index bits (and 6 offset bits)."},
+    {"s": "Memory technology & systems", "d": 3, "t": "num", "q": "L1: 1 ns hit, 10% miss rate. L2: 10 ns hit, 5% local miss rate. Main memory: 100 ns. Find the average memory access time in ns.", "n": 2.5, "u": "ns", "e": "AMAT = 1 + 0.10 × (10 + 0.05 × 100) = 1 + 0.10 × 15 = 2.5 ns."},
+    {"s": "Memory technology & systems", "d": 2, "t": "num", "q": "A 32-bit virtual address uses 4 KB pages. How many bits form the virtual page number?", "n": 20, "e": "Page offset = log₂4096 = 12 bits; page number = 32 − 12 = 20 bits."},
+    {"s": "Interfacing", "d": 1, "q": "Which serial bus selects each peripheral with its own chip-select line rather than an address?", "c": ["SPI", "I²C", "UART", "USB"], "a": 0, "e": "SPI uses SCLK/MOSI/MISO plus one SS line per device. I²C sends a device address on its two wires."},
+    {"s": "Interfacing", "d": 2, "t": "num", "q": "A UART at 115,200 baud sends 8 data bits, even parity and 2 stop bits. Find the maximum characters per second.", "n": 9600, "u": "chars/s", "e": "1 start + 8 data + 1 parity + 2 stop = 12 bits per character. 115,200/12 = 9,600."}
+]
+}

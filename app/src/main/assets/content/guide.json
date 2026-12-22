@@ -1,0 +1,66 @@
+{
+  "sections": [
+    {
+      "id": "format",
+      "title": "Exam at a glance",
+      "items": [
+        {"h": "Format", "b": "Computer-based test (CBT) at a Pearson VUE center. 110 questions. Closed book — you get a searchable electronic copy of the NCEES FE Reference Handbook on screen."},
+        {"h": "Time", "b": "6-hour appointment: a short nondisclosure agreement and tutorial, about 5 h 20 min of exam time, and an optional scheduled break partway through. That works out to roughly 2.9 minutes per question."},
+        {"h": "Question types", "b": "Mostly multiple choice, plus alternative item types: multiple correct (select all), point-and-click, drag-and-drop, and fill-in-the-blank numeric entry. This app practices multiple choice, select-all, and numeric entry."},
+        {"h": "Scoring", "b": "Pass/fail on a scaled score. There is no penalty for guessing — never leave a question blank."},
+        {"h": "Units", "b": "Questions use both SI and U.S. Customary units. Watch prefixes (k, M, μ, n, p) — most wrong answers on the FE are unit slips, not concept gaps."},
+        {"h": "Spec", "b": "The Electrical and Computer specification (effective July 2020) has 17 knowledge areas. Question ranges for each area are shown on every topic in this app. Always confirm the current spec, fee, and policies at ncees.org before you register."}
+      ]
+    },
+    {
+      "id": "calculators",
+      "title": "Approved calculators",
+      "items": [
+        {"h": "NCEES policy", "b": "Only specific models are allowed in the exam room. Check ncees.org for the current list before exam day."},
+        {"h": "Casio", "b": "Models with fx-115 or fx-991 in the name (e.g., fx-115ES PLUS, fx-991EX ClassWiz)."},
+        {"h": "Texas Instruments", "b": "Models with TI-30X or TI-36X in the name (e.g., TI-36X Pro)."},
+        {"h": "Hewlett-Packard", "b": "HP 33s and HP 35s."},
+        {"h": "Pick one and drill it", "b": "The TI-36X Pro and Casio fx-991EX are the most popular for E&C because they handle complex numbers, matrices, equation solving, numeric integration, and base-n conversions. Use the same calculator for all of your practice."}
+      ]
+    },
+    {
+      "id": "calc-skills",
+      "title": "Calculator skills to master",
+      "items": [
+        {"h": "Angle mode", "b": "Check degrees vs radians before every trig or phasor problem. Make it a habit to glance at the indicator."},
+        {"h": "Complex numbers & phasors", "b": "Learn to enter numbers in polar form (r∠θ), switch the result between rectangular and polar, and take the conjugate. Practice (3 + j4)(1 − j2) and 120∠0° ÷ (30 + j40) until it takes seconds."},
+        {"h": "Systems of equations", "b": "Use the built-in linear system solver (2×2 and 3×3) for nodal and mesh analysis instead of solving by hand. Many models accept complex coefficients in complex mode — useful for AC mesh/nodal problems."},
+        {"h": "Polynomial roots", "b": "Use the polynomial solver to find characteristic-equation roots (poles) directly — quadratic and cubic."},
+        {"h": "Numeric solver", "b": "The equation solver finds an unknown in any formula, e.g., solve 0.25 = e^{−x} or find n in an economics factor."},
+        {"h": "Integrals and derivatives", "b": "Numeric ∫ and d/dx functions check calculus answers and compute RMS values: V_{rms} = √[(1/T)∫v² dt]."},
+        {"h": "Base-n and logic", "b": "Convert between decimal, binary, octal, and hex, and use AND/OR/XOR/NOT for digital questions. Mind the bit width for negative numbers."},
+        {"h": "Memory variables", "b": "Store intermediate results (A, B, C…) instead of retyping rounded values. Rounding early causes answers that miss the choices."},
+        {"h": "Engineering notation", "b": "Use ENG display so results show as 10^{3} multiples, matching k, M, μ, n prefixes."}
+      ]
+    },
+    {
+      "id": "strategy",
+      "title": "Test-taking strategy",
+      "items": [
+        {"h": "Two-pass approach", "b": "First pass: answer everything you can do in under ~2 minutes and flag the rest. Second pass: work the flagged questions. Never get stuck on one item."},
+        {"h": "Search the handbook smartly", "b": "Use Ctrl+F with distinctive words (e.g., 'Carson', 'slip', 'Routh', 'sinking fund') rather than generic ones. Learn the handbook's section order so you can jump close and scroll."},
+        {"h": "Work backward from choices", "b": "Plug choices into the equation, check limits, and eliminate choices with wrong units or impossible magnitudes."},
+        {"h": "Read the last line first", "b": "Know exactly what is being asked (rms vs peak, line vs phase, per-unit vs actual) before you start calculating."},
+        {"h": "Answer every question", "b": "Guess and flag rather than leaving anything blank."},
+        {"h": "Use the break", "b": "Eat, hydrate, stretch. The second half decides many results."}
+      ]
+    },
+    {
+      "id": "study",
+      "title": "How to study with this app",
+      "items": [
+        {"h": "Weight your time", "b": "Circuits and Math are each up to 17 questions; Power and Digital up to 12. The Progress tab ranks topics by exam weight × weakness so you know where the next hour is best spent."},
+        {"h": "Retrieval beats rereading", "b": "Do practice questions and flashcards before rereading notes. Getting it wrong first, then reading the explanation, is what makes it stick."},
+        {"h": "Spaced repetition", "b": "Review due flashcards daily — even 10 minutes. The scheduler shows each card right before you would forget it."},
+        {"h": "Re-work your mistakes", "b": "The Mistakes set collects every question you last missed. Clear it weekly."},
+        {"h": "Simulate the exam", "b": "Take at least one full timed mock with the reference pane open, so pacing and handbook searching feel routine on exam day."},
+        {"h": "Use the handbook while studying", "b": "Download the free FE Reference Handbook from NCEES and look up every formula you use, so you know where it lives."}
+      ]
+    }
+  ]
+}

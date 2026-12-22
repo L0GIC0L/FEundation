@@ -1,0 +1,90 @@
+{
+  "id": "linsys",
+  "number": 7,
+  "title": "Linear Systems",
+  "short": "Linear Sys",
+  "min": 5,
+  "max": 8,
+  "subtopics": ["Frequency/transient response", "Resonance", "Laplace transforms", "Transfer functions"],
+  "summary": "Laplace transform pairs, partial fractions, final/initial value theorems, poles and stability, second-order damping, frequency response, and RLC resonance (ω₀, Q, bandwidth).",
+  "notes": [
+    {"h": "Laplace transforms", "p": [
+      "Key pairs: δ(t) ↔ 1, u(t) ↔ 1/s, t ↔ 1/s², e^{−at} ↔ 1/(s + a), te^{−at} ↔ 1/(s + a)².",
+      "sin ωt ↔ ω/(s² + ω²), cos ωt ↔ s/(s² + ω²), e^{−at} sin ωt ↔ ω/[(s + a)² + ω²].",
+      "Derivative ↔ sF(s) − f(0⁻). Integral ↔ F(s)/s. Time delay f(t − T)u(t − T) ↔ e^{−sT}F(s).",
+      "Final value theorem: f(∞) = lim_{s→0} sF(s) — valid only if all poles of sF(s) are in the left half-plane.",
+      "Initial value theorem: f(0⁺) = lim_{s→∞} sF(s).",
+      "Inverse transforms: use partial fractions, then match table pairs."
+    ]},
+    {"h": "Transfer functions & stability", "p": [
+      "H(s) = Y(s)/X(s) with zero initial conditions. Impulse response h(t) = L^{−1}{H(s)}; output y = h ∗ x (convolution) ↔ Y = HX.",
+      "Poles = roots of the denominator; zeros = roots of the numerator.",
+      "Stable (BIBO) if every pole has a negative real part. Poles on the jω axis → marginally stable; any pole in the right half-plane → unstable.",
+      "Sinusoidal steady state: input A cos ωt → output A|H(jω)| cos(ωt + ∠H(jω))."
+    ]},
+    {"h": "Second-order systems", "p": [
+      "Standard form H(s) = ω_{n}²/(s² + 2ζω_{n}s + ω_{n}²).",
+      "ζ < 1 underdamped (oscillatory), ζ = 1 critically damped, ζ > 1 overdamped.",
+      "Damped frequency ω_{d} = ω_{n}√(1 − ζ²)."
+    ]},
+    {"h": "Resonance", "p": [
+      "Series and parallel RLC both resonate at ω_{0} = 1/√(LC).",
+      "Series RLC: Z = R (minimum) at resonance, current maximum. Q = ω_{0}L/R = (1/R)√(L/C). BW = R/L rad/s.",
+      "Parallel RLC: Z = R (maximum) at resonance. Q = ω_{0}RC = R√(C/L). BW = 1/(RC) rad/s.",
+      "Bandwidth = ω_{0}/Q; half-power (−3 dB) frequencies are ω_{0} ± BW/2 for high Q.",
+      "At series resonance, the voltage across L (or C) is Q times the source voltage."
+    ]}
+  ],
+  "formulas": [
+    {"n": "Exponential", "f": "e^{−at}u(t) ↔ 1/(s + a)"},
+    {"n": "Step and ramp", "f": "u(t) ↔ 1/s;  t·u(t) ↔ 1/s²"},
+    {"n": "Sine and cosine", "f": "sin ωt ↔ ω/(s² + ω²);  cos ωt ↔ s/(s² + ω²)"},
+    {"n": "Damped sine", "f": "e^{−at} sin ωt ↔ ω/[(s + a)² + ω²]"},
+    {"n": "Derivative", "f": "df/dt ↔ sF(s) − f(0)"},
+    {"n": "Time shift", "f": "f(t − T)u(t − T) ↔ e^{−sT}F(s)"},
+    {"n": "Final value theorem", "f": "lim_{t→∞} f(t) = lim_{s→0} sF(s)"},
+    {"n": "Initial value theorem", "f": "f(0⁺) = lim_{s→∞} sF(s)"},
+    {"n": "Second-order standard form", "f": "H(s) = ω_{n}² / (s² + 2ζω_{n}s + ω_{n}²)"},
+    {"n": "Resonant frequency", "f": "ω_{0} = 1/√(LC);  f_{0} = 1/(2π√(LC))"},
+    {"n": "Series RLC quality factor", "f": "Q = ω_{0}L/R = (1/R)√(L/C);  BW = R/L"},
+    {"n": "Parallel RLC quality factor", "f": "Q = ω_{0}RC = R√(C/L);  BW = 1/(RC)"},
+    {"n": "Bandwidth", "f": "BW = ω_{0}/Q"}
+  ],
+  "cards": [
+    {"q": "L{e^{−at}}", "a": "1/(s + a)"},
+    {"q": "L{sin ωt}", "a": "ω/(s² + ω²)"},
+    {"q": "L{cos ωt}", "a": "s/(s² + ω²)"},
+    {"q": "Final value theorem and its condition", "a": "f(∞) = lim_{s→0} sF(s), only if sF(s) has all poles in the left half-plane"},
+    {"q": "BIBO stability condition", "a": "All poles have negative real parts (left half-plane)"},
+    {"q": "Damping ratio ranges", "a": "ζ < 1 underdamped, ζ = 1 critical, ζ > 1 overdamped"},
+    {"q": "Series RLC impedance at resonance", "a": "Minimum, equal to R (purely resistive)"},
+    {"q": "Parallel RLC impedance at resonance", "a": "Maximum, equal to R"},
+    {"q": "Q of a series RLC", "a": "ω_{0}L/R = (1/R)√(L/C)"},
+    {"q": "Relationship between bandwidth and Q", "a": "BW = ω_{0}/Q"},
+    {"q": "Time-delay property", "a": "Delay by T ↔ multiply by e^{−sT}"}
+  ],
+  "questions": [
+    {"s": "Laplace transforms", "d": 1, "q": "The Laplace transform of e^{−2t}u(t) is:", "c": ["1/(s + 2)", "1/(s − 2)", "2/(s + 2)", "s/(s + 2)"], "a": 0, "e": "Table pair: e^{−at} ↔ 1/(s + a) with a = 2."},
+    {"s": "Laplace transforms", "d": 2, "q": "Find the inverse Laplace transform of F(s) = 5/[s(s + 5)].", "c": ["1 − e^{−5t}", "5 − 5e^{−5t}", "e^{−5t}", "5e^{−5t}"], "a": 0, "e": "Partial fractions: 5/[s(s + 5)] = 1/s − 1/(s + 5) → 1 − e^{−5t}."},
+    {"s": "Laplace transforms", "d": 2, "t": "num", "q": "Find the final value of f(t) given F(s) = 10(s + 2)/[s(s² + 4s + 5)].", "n": 4, "e": "Poles of s² + 4s + 5 are −2 ± j1 (stable), so the FVT applies: lim_{s→0} sF(s) = 10(2)/5 = 4."},
+    {"s": "Resonance", "d": 1, "t": "num", "q": "A series RLC circuit has L = 10 mH and C = 1 μF. Find the resonant frequency in Hz.", "n": 1591.5, "tol": 0.01, "u": "Hz", "e": "ω₀ = 1/√(LC) = 1/√(10^{−8}) = 10^{4} rad/s. f₀ = 10^{4}/2π = 1592 Hz."},
+    {"s": "Resonance", "d": 2, "q": "A series RLC circuit has R = 10 Ω, L = 10 mH, C = 1 μF. Find Q and the bandwidth.", "c": ["Q = 10, BW = 1000 rad/s", "Q = 100, BW = 100 rad/s", "Q = 10, BW = 100 rad/s", "Q = 0.1, BW = 10^{5} rad/s"], "a": 0, "e": "ω₀ = 10^{4} rad/s. Q = ω₀L/R = (10^{4})(0.01)/10 = 10. BW = ω₀/Q = R/L = 1000 rad/s."},
+    {"s": "Transfer functions", "d": 2, "q": "H(s) = (s + 1)/(s² − s + 6) is:", "c": ["Unstable — poles in the right half-plane", "Stable — poles in the left half-plane", "Marginally stable — poles on the jω axis", "Stable because the zero is at s = −1"], "a": 0, "e": "Poles: s = [1 ± √(1 − 24)]/2 = 0.5 ± j2.4. Positive real part → unstable. Zeros do not determine stability."},
+    {"s": "Frequency/transient response", "d": 2, "q": "H(s) = 25/(s² + 6s + 25) has:", "c": ["ω_{n} = 5 rad/s, ζ = 0.6, underdamped", "ω_{n} = 25 rad/s, ζ = 0.12, underdamped", "ω_{n} = 5 rad/s, ζ = 1.2, overdamped", "ω_{n} = 5 rad/s, ζ = 0.6, overdamped"], "a": 0, "e": "ω_{n}² = 25 → ω_{n} = 5. 2ζω_{n} = 6 → ζ = 0.6 < 1 → underdamped."},
+    {"s": "Frequency/transient response", "d": 2, "q": "The input cos(t) is applied to H(s) = 1/(s + 1). The steady-state output is:", "c": ["0.707 cos(t − 45°)", "cos(t − 45°)", "0.707 cos(t + 45°)", "0.5 cos(t − 90°)"], "a": 0, "e": "H(j1) = 1/(1 + j1) = 0.707∠−45°. Scale the amplitude by 0.707 and shift the phase by −45°."},
+    {"s": "Frequency/transient response", "d": 1, "t": "num", "q": "An RC circuit has R = 1 kΩ and C = 1 μF. Approximately how long does it take to reach steady state (5τ) after a step? Answer in ms.", "n": 5, "u": "ms", "e": "τ = RC = 1 ms. 5τ = 5 ms (≈ 99.3% of final value)."},
+    {"s": "Transfer functions", "d": 1, "q": "The impulse response of H(s) = 3/(s + 4) is:", "c": ["3e^{−4t}u(t)", "4e^{−3t}u(t)", "(3/4)(1 − e^{−4t})u(t)", "3e^{4t}u(t)"], "a": 0, "e": "h(t) = L^{−1}{H(s)} = 3e^{−4t}u(t). (The third choice is the step response.)"},
+    {"s": "Resonance", "d": 2, "t": "num", "q": "A parallel RLC circuit has R = 1 kΩ, L = 1 mH, C = 1 μF. Find Q.", "n": 31.62, "tol": 0.01, "e": "Q = R√(C/L) = 1000 × √(10^{−6}/10^{−3}) = 1000 × 0.0316 = 31.6."},
+    {"s": "Resonance", "d": 2, "t": "multi", "q": "At the resonant frequency of a series RLC circuit, which statements are true? (Select all that apply.)", "c": ["The impedance is purely resistive", "The current is maximum for a given source voltage", "The impedance is at its maximum", "The voltage across L or C can exceed the source voltage"], "m": [0, 1, 3], "e": "X_{L} and X_{C} cancel, so Z = R (minimum) and current peaks. V_{L} = V_{C} = Q × V_{source}, which exceeds the source voltage when Q > 1."},
+    {"s": "Laplace transforms", "d": 1, "q": "The Laplace transform of te^{−3t}u(t) is:", "c": ["1/(s + 3)²", "1/(s + 3)", "1/(s − 3)²", "3/(s + 3)²"], "a": 0, "e": "t ↔ 1/s², and multiplying by e^{−3t} shifts s → s + 3."},
+    {"s": "Laplace transforms", "d": 1, "q": "The inverse Laplace transform of 2/(s² + 4) is:", "c": ["sin 2t", "2 sin 2t", "cos 2t", "2 cos 2t"], "a": 0, "e": "ω/(s² + ω²) ↔ sin ωt with ω = 2."},
+    {"s": "Laplace transforms", "d": 2, "t": "num", "q": "Find f(0⁺) for F(s) = (3s + 2)/(s² + 5s + 6).", "n": 3, "e": "Initial value theorem: lim_{s→∞} sF(s) = lim (3s² + 2s)/(s² + 5s + 6) = 3."},
+    {"s": "Laplace transforms", "d": 2, "q": "The inverse Laplace transform of (s + 3)/[(s + 1)(s + 2)] is:", "c": ["2e^{−t} − e^{−2t}", "e^{−t} + 2e^{−2t}", "2e^{−t} + e^{−2t}", "e^{−t} − 2e^{−2t}"], "a": 0, "e": "Residues: at s = −1, (−1 + 3)/(−1 + 2) = 2; at s = −2, (−2 + 3)/(−2 + 1) = −1."},
+    {"s": "Transfer functions", "d": 1, "t": "num", "q": "Find the DC gain of H(s) = 50/(s² + 10s + 25).", "n": 2, "e": "Set s = 0: 50/25 = 2."},
+    {"s": "Transfer functions", "d": 1, "q": "H(s) = (s + 2)/(s² + 4s + 3) has:", "c": ["A zero at −2 and poles at −1 and −3", "A zero at 2 and poles at 1 and 3", "Poles at −2 and a zero at −1", "No zeros and poles at −1 and −3"], "a": 0, "e": "Numerator root −2; denominator (s + 1)(s + 3)."},
+    {"s": "Frequency/transient response", "d": 1, "t": "num", "q": "Find |H(jω)| for H(s) = 10/(s + 10) at ω = 10 rad/s.", "n": 0.7071, "tol": 0.01, "e": "|10/(10 + j10)| = 10/14.14 = 0.707 — the −3 dB point, since 10 rad/s is the corner."},
+    {"s": "Frequency/transient response", "d": 1, "t": "num", "q": "Find the time constant of H(s) = 4/(s + 2), in seconds.", "n": 0.5, "u": "s", "e": "Pole at −2 → τ = 1/2 = 0.5 s."},
+    {"s": "Resonance", "d": 2, "t": "num", "q": "What inductance resonates with 0.1 μF at 10 kHz? Answer in mH.", "n": 2.533, "tol": 0.01, "u": "mH", "e": "L = 1/[(2πf)²C] = 1/[(62,832)² × 10^{−7}] = 2.53 mH."},
+    {"s": "Resonance", "d": 2, "q": "A resonant circuit has f₀ = 1 kHz and Q = 20. Its approximate half-power frequencies are:", "c": ["975 Hz and 1025 Hz", "950 Hz and 1050 Hz", "980 Hz and 1020 Hz", "500 Hz and 1500 Hz"], "a": 0, "e": "BW = f₀/Q = 50 Hz, centered (approximately, for high Q) on f₀: 1000 ± 25 Hz."}
+]
+}

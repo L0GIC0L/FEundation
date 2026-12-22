@@ -1,0 +1,98 @@
+{
+  "id": "comms",
+  "number": 13,
+  "title": "Communications",
+  "short": "Comms",
+  "min": 5,
+  "max": 8,
+  "subtopics": ["Modulation/demodulation", "Fourier transforms/series", "Multiplexing", "Digital communications"],
+  "summary": "AM power and bandwidth, FM deviation and Carson's rule, PCM bit rates, Fourier series symmetry, transform pairs, FDM/TDM/CDMA, Shannon capacity, symbol rates, and dB/dBm.",
+  "notes": [
+    {"h": "Amplitude modulation", "p": [
+      "s(t) = A_{c}[1 + m cos ω_{m}t] cos ω_{c}t, modulation index m = A_{m}/A_{c} (≤ 1 to avoid envelope distortion).",
+      "DSB-AM bandwidth = 2f_{m}; SSB bandwidth = f_{m}.",
+      "Total power P_{t} = P_{c}(1 + m²/2). Power efficiency (sidebands/total) = m²/(2 + m²) — at most 33% for m = 1.",
+      "Envelope detector demodulates standard AM; DSB-SC needs coherent detection."
+    ]},
+    {"h": "Angle modulation", "p": [
+      "FM index β = Δf/f_{m} (peak deviation over message frequency).",
+      "Carson's rule: BW ≈ 2(Δf + f_{m}) = 2(β + 1)f_{m}.",
+      "FM has a constant envelope and better noise immunity than AM, at the cost of bandwidth.",
+      "Broadcast FM: Δf = 75 kHz; channel spacing 200 kHz."
+    ]},
+    {"h": "Fourier analysis", "p": [
+      "Fourier series: f(t) = a_{0} + Σ[a_{n} cos nω_{0}t + b_{n} sin nω_{0}t].",
+      "Even function → cosine terms only (b_{n} = 0). Odd function → sine terms only. Half-wave symmetry → odd harmonics only.",
+      "Square wave of amplitude A: odd harmonics with amplitudes 4A/(nπ).",
+      "Transform pairs: rectangular pulse (width τ) ↔ τ·sinc (first null at 1/τ). Time shift ↔ phase shift e^{−jωt₀}. Multiplying by cos ω_{c}t shifts the spectrum to ±f_{c} (modulation).",
+      "Narrow in time ↔ wide in frequency."
+    ]},
+    {"h": "PCM & digital communications", "p": [
+      "PCM: sample (≥ 2f_{max}), quantize (2^{n} levels), encode (n bits). Bit rate R_{b} = n·f_{s}.",
+      "SQNR ≈ 6.02n + 1.76 dB for a full-scale sine.",
+      "Symbol (baud) rate R_{s} = R_{b}/log_{2}M for M-ary signaling (16-QAM carries 4 bits/symbol).",
+      "Shannon capacity C = B log_{2}(1 + S/N) — S/N as a ratio, not dB.",
+      "Nyquist (noiseless): C = 2B log_{2}M. Raised-cosine baseband bandwidth = (1 + α)R_{s}/2.",
+      "BPSK/QPSK are more noise-robust per bit than higher-order QAM; higher-order QAM is more bandwidth-efficient."
+    ]},
+    {"h": "Multiplexing & decibels", "p": [
+      "FDM: users get different frequency bands. TDM: users take turns in time slots. CDMA: users share band and time with unique spreading codes. WDM: wavelengths on fiber. OFDM: many orthogonal subcarriers.",
+      "dB = 10 log(P_{2}/P_{1}) = 20 log(V_{2}/V_{1}). dBm = 10 log(P/1 mW). +3 dB ≈ double power; +10 dB = ×10.",
+      "Friis noise: F_{total} = F_{1} + (F_{2} − 1)/G_{1} + … — the first stage dominates."
+    ]}
+  ],
+  "formulas": [
+    {"n": "AM total power", "f": "P_{t} = P_{c}(1 + m²/2)"},
+    {"n": "AM bandwidth", "f": "BW = 2f_{m}  (DSB);  f_{m}  (SSB)"},
+    {"n": "FM modulation index", "f": "β = Δf / f_{m}"},
+    {"n": "Carson's rule", "f": "BW ≈ 2(Δf + f_{m}) = 2(β + 1)f_{m}"},
+    {"n": "PCM bit rate", "f": "R_{b} = n f_{s}"},
+    {"n": "Quantization SNR", "f": "SQNR ≈ 6.02n + 1.76 dB"},
+    {"n": "Shannon capacity", "f": "C = B log_{2}(1 + S/N)"},
+    {"n": "Nyquist capacity", "f": "C = 2B log_{2}M"},
+    {"n": "Symbol rate", "f": "R_{s} = R_{b} / log_{2}M"},
+    {"n": "Decibels", "f": "dB = 10 log(P_{2}/P_{1}) = 20 log(V_{2}/V_{1});  dBm = 10 log(P/1 mW)"},
+    {"n": "Square-wave harmonics", "f": "b_{n} = 4A/(nπ), n odd"},
+    {"n": "Rect ↔ sinc", "f": "rect(t/τ) ↔ τ sinc(fτ)"},
+    {"n": "Friis noise figure", "f": "F = F_{1} + (F_{2} − 1)/G_{1} + (F_{3} − 1)/(G_{1}G_{2}) + …"}
+  ],
+  "cards": [
+    {"q": "AM total power with index m", "a": "P_{c}(1 + m²/2)"},
+    {"q": "Bandwidth of DSB-AM", "a": "2f_{m}"},
+    {"q": "Carson's rule", "a": "BW ≈ 2(Δf + f_{m})"},
+    {"q": "FM modulation index", "a": "β = Δf/f_{m}"},
+    {"q": "PCM bit rate", "a": "bits per sample × sampling rate"},
+    {"q": "Shannon capacity", "a": "C = B log₂(1 + S/N), with S/N as a linear ratio"},
+    {"q": "Bits per symbol for 16-QAM", "a": "4"},
+    {"q": "Harmonics in a symmetric square wave", "a": "Odd harmonics only, amplitude ∝ 1/n"},
+    {"q": "Even function Fourier series", "a": "Cosine terms (plus DC) only"},
+    {"q": "CDMA in one sentence", "a": "All users share time and frequency; each has a unique spreading code"},
+    {"q": "1 W in dBm", "a": "30 dBm"},
+    {"q": "+3 dB in power ratio", "a": "≈ ×2"}
+  ],
+  "questions": [
+    {"s": "Modulation/demodulation", "d": 1, "t": "num", "q": "An AM transmitter has a carrier power of 1000 W and modulation index 0.5. Find the total transmitted power.", "n": 1125, "u": "W", "e": "P_{t} = P_{c}(1 + m²/2) = 1000(1 + 0.125) = 1125 W."},
+    {"s": "Modulation/demodulation", "d": 1, "t": "num", "q": "A 5 kHz tone amplitude-modulates a carrier (standard DSB-AM). Find the transmission bandwidth in kHz.", "n": 10, "u": "kHz", "e": "BW = 2f_{m} = 10 kHz."},
+    {"s": "Modulation/demodulation", "d": 1, "t": "num", "q": "An FM signal has a peak deviation of 75 kHz and a 15 kHz maximum modulating frequency. Estimate its bandwidth in kHz using Carson's rule.", "n": 180, "u": "kHz", "e": "BW ≈ 2(Δf + f_{m}) = 2(75 + 15) = 180 kHz."},
+    {"s": "Modulation/demodulation", "d": 1, "t": "num", "q": "Find the FM modulation index for a 75 kHz peak deviation and a 15 kHz modulating tone.", "n": 5, "e": "β = Δf/f_{m} = 75/15 = 5."},
+    {"s": "Digital communications", "d": 1, "t": "num", "q": "Voice band-limited to 4 kHz is sampled at the Nyquist rate and encoded with 8 bits per sample. Find the bit rate in kbps.", "n": 64, "u": "kbps", "e": "f_{s} = 8 kHz; R_{b} = 8 bits × 8000 samples/s = 64 kbps."},
+    {"s": "Digital communications", "d": 2, "t": "num", "q": "A 3 kHz channel has an SNR of 30 dB. Find the Shannon capacity in kbps.", "n": 29.90, "tol": 0.01, "u": "kbps", "e": "S/N = 10^{3} = 1000. C = 3000 log₂(1001) = 3000 × 9.967 = 29.9 kbps."},
+    {"s": "Digital communications", "d": 1, "t": "num", "q": "Find the ideal quantization SNR of a 10-bit PCM system (full-scale sine), in dB.", "n": 61.96, "tol": 0.01, "u": "dB", "e": "SQNR ≈ 6.02(10) + 1.76 = 62.0 dB."},
+    {"s": "Digital communications", "d": 1, "t": "num", "q": "A 16-QAM link carries 40 Mbps. Find the symbol rate in Mbaud.", "n": 10, "u": "Mbaud", "e": "log₂16 = 4 bits/symbol. R_{s} = 40/4 = 10 Mbaud."},
+    {"s": "Fourier transforms/series", "d": 1, "q": "The Fourier series of a symmetric square wave (zero average) contains:", "c": ["Only odd harmonics", "Only even harmonics", "All harmonics with equal amplitude", "Only the fundamental"], "a": 0, "e": "Half-wave symmetry eliminates even harmonics; odd harmonic amplitudes fall as 1/n (4A/nπ)."},
+    {"s": "Digital communications", "d": 1, "t": "num", "q": "Express 50 mW in dBm.", "n": 16.99, "tol": 0.01, "u": "dBm", "e": "10 log(50 mW/1 mW) = 10 log 50 = 17.0 dBm."},
+    {"s": "Multiplexing", "d": 1, "q": "In which scheme do all users transmit simultaneously over the same band, separated by unique spreading codes?", "c": ["CDMA", "TDMA", "FDMA", "WDM"], "a": 0, "e": "Code-division multiple access separates users by orthogonal (or near-orthogonal) codes."},
+    {"s": "Modulation/demodulation", "d": 1, "t": "multi", "q": "Compared with AM, which statements about FM are true? (Select all that apply.)", "c": ["FM typically requires more bandwidth", "An FM signal has a constant amplitude envelope", "FM is less affected by amplitude noise", "FM bandwidth always equals 2f_{m}"], "m": [0, 1, 2], "e": "FM bandwidth is ≈ 2(Δf + f_{m}) — wider than AM's 2f_{m} unless β is very small."},
+    {"s": "Fourier transforms/series", "d": 2, "q": "A rectangular pulse of width τ in time has a spectrum that is:", "c": ["A sinc function with its first null at f = 1/τ", "A rectangle of width 1/τ", "A single impulse at f = 1/τ", "A sinc function with its first null at f = τ"], "a": 0, "e": "rect(t/τ) ↔ τ sinc(fτ); nulls at multiples of 1/τ. Shorter pulses need more bandwidth."},
+    {"s": "Modulation/demodulation", "d": 1, "t": "num", "q": "An AM envelope swings between 15 V maximum and 5 V minimum. Find the modulation index.", "n": 0.5, "e": "m = (V_{max} − V_{min})/(V_{max} + V_{min}) = 10/20 = 0.5."},
+    {"s": "Modulation/demodulation", "d": 1, "t": "num", "q": "An AM signal has 500 W of carrier power and m = 0.8. Find the total sideband power.", "n": 160, "u": "W", "e": "P_{SB} = P_{c}m²/2 = 500 × 0.64/2 = 160 W (80 W in each sideband)."},
+    {"s": "Modulation/demodulation", "d": 1, "t": "num", "q": "An FM signal with β = 2 is modulated by a 10 kHz tone. Estimate its bandwidth in kHz with Carson's rule.", "n": 60, "u": "kHz", "e": "Δf = βf_{m} = 20 kHz. BW ≈ 2(Δf + f_{m}) = 2(30) = 60 kHz."},
+    {"s": "Fourier transforms/series", "d": 2, "t": "num", "q": "Find the DC (average) term of a half-wave rectified sine with a 10 V peak.", "n": 3.183, "tol": 0.01, "u": "V", "e": "a₀ = V_{m}/π = 3.18 V."},
+    {"s": "Fourier transforms/series", "d": 2, "t": "num", "q": "A square wave alternates between +5 V and −5 V. Find the amplitude of its third harmonic.", "n": 2.122, "tol": 0.01, "u": "V", "e": "b_{n} = 4A/(nπ) = 20/(3π) = 2.12 V."},
+    {"s": "Fourier transforms/series", "d": 2, "q": "Delaying a signal by t₀ changes its Fourier transform by:", "c": ["Multiplying it by e^{−jωt₀} — magnitude unchanged, linear phase added", "Scaling its magnitude by t₀", "Shifting it in frequency by t₀", "Nothing at all"], "a": 0, "e": "Time-shift property: x(t − t₀) ↔ X(ω)e^{−jωt₀}."},
+    {"s": "Multiplexing", "d": 2, "t": "num", "q": "A TDM frame carries 24 channels of 8 bits plus 1 framing bit, at 8,000 frames per second. Find the line rate in Mbps.", "n": 1.544, "u": "Mbps", "e": "(24 × 8 + 1) × 8000 = 193 × 8000 = 1.544 Mbps — the T1 rate."},
+    {"s": "Multiplexing", "d": 1, "t": "num", "q": "Ten 4 kHz voice channels are frequency-division multiplexed with 0.5 kHz guard bands between adjacent channels. Find the total bandwidth in kHz.", "n": 44.5, "u": "kHz", "e": "10 × 4 + 9 × 0.5 = 44.5 kHz."},
+    {"s": "Digital communications", "d": 1, "t": "num", "q": "A noiseless 4 kHz channel carries 8-level signaling. Find its Nyquist capacity in kbps.", "n": 24, "u": "kbps", "e": "C = 2B log₂M = 2 × 4000 × 3 = 24 kbps."},
+    {"s": "Digital communications", "d": 2, "t": "multi", "q": "For a given channel, which typically lower the bit error rate? (Select all that apply.)", "c": ["Increasing E_{b}/N₀", "Using a lower-order modulation (QPSK instead of 64-QAM)", "Adding forward error correction", "Signaling faster than the channel bandwidth allows"], "m": [0, 1, 2], "e": "Exceeding the channel bandwidth causes intersymbol interference and more errors."}
+]
+}

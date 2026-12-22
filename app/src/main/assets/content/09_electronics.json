@@ -1,0 +1,117 @@
+{
+  "id": "electronics",
+  "number": 9,
+  "title": "Electronics",
+  "short": "Electronics",
+  "min": 7,
+  "max": 11,
+  "subtopics": ["Discrete devices", "Amplifiers", "Operational amplifiers", "Instrumentation", "Power electronics"],
+  "summary": "Diode and Zener circuits, BJT/MOSFET bias and small-signal gain, ideal op-amp configurations and their real-world limits (GBW, slew rate), bridges and sensors, rectifiers, and DC–DC converters.",
+  "notes": [
+    {"h": "Diodes & thyristors", "p": [
+      "Shockley: I = I_{s}(e^{V/(ηV_{T})} − 1), V_{T} = kT/q ≈ 25.9 mV at 300 K.",
+      "Constant-drop model: silicon ≈ 0.7 V when forward biased. Check your assumed state afterwards.",
+      "Zener regulator: I_{Z} = I_{source} − I_{load}; the Zener must stay above its minimum current.",
+      "SCR: latches on with a gate pulse; turns off only when anode current drops below the holding current. TRIAC conducts both directions."
+    ]},
+    {"h": "BJT", "p": [
+      "I_{C} = βI_{B}, I_{E} = (β + 1)I_{B}, α = β/(β + 1).",
+      "Active region: V_{BE} ≈ 0.7 V and V_{CE} > V_{CE(sat)} ≈ 0.2 V.",
+      "Small signal: g_{m} = I_{C}/V_{T}, r_{π} = β/g_{m}, r_{e} = V_{T}/I_{E}.",
+      "Common emitter: A_{v} ≈ −g_{m}R_{C} (bypassed R_{E}) or ≈ −R_{C}/(r_{e} + R_{E}) (unbypassed). Common collector (emitter follower): A_{v} ≈ 1, high input and low output impedance. Common base: low input impedance, non-inverting gain."
+    ]},
+    {"h": "MOSFET & JFET", "p": [
+      "Enhancement NMOS: cutoff if V_{GS} < V_{t}. Saturation if V_{DS} ≥ V_{GS} − V_{t}: I_{D} = K(V_{GS} − V_{t})² (K = ½μ_{n}C_{ox}W/L).",
+      "Triode (ohmic): I_{D} = K[2(V_{GS} − V_{t})V_{DS} − V_{DS}²].",
+      "g_{m} = 2K(V_{GS} − V_{t}) = 2√(K·I_{D}).",
+      "JFET / depletion MOSFET: I_{D} = I_{DSS}(1 − V_{GS}/V_{P})²."
+    ]},
+    {"h": "Op amps", "p": [
+      "Ideal (with negative feedback): V₊ = V₋ (virtual short), zero input current, infinite gain, zero output impedance.",
+      "Inverting gain −R_{f}/R_{in}. Non-inverting gain 1 + R_{f}/R_{1}. Voltage follower gain 1.",
+      "Summing amp: v_{o} = −R_{f}(v_{1}/R_{1} + v_{2}/R_{2} + …). Integrator: v_{o} = −(1/RC)∫v_{in}dt. Differentiator: v_{o} = −RC dv_{in}/dt.",
+      "Gain–bandwidth product is constant: f_{−3dB} = GBW/|A_{CL,noninverting}|.",
+      "Slew-rate limit: full-power bandwidth f_{max} = SR/(2πV_{p}).",
+      "Differential amplifier: CMRR = |A_{d}/A_{cm}|; in dB, 20 log CMRR."
+    ]},
+    {"h": "Instrumentation", "p": [
+      "Wheatstone bridge (R₁ over R₂ on one side, R₃ over R₄ on the other) is balanced when R₁/R₂ = R₃/R₄.",
+      "Strain gauge: GF = (ΔR/R)/ε → ΔR = GF·ε·R.",
+      "RTD: R = R_{0}(1 + αΔT). Thermocouples produce a small voltage proportional to the junction temperature difference.",
+      "Meter loading: a voltmeter's input resistance in parallel with the measured element lowers the reading. Accuracy = closeness to truth; precision = repeatability.",
+      "4–20 mA current loops are immune to wire resistance and detect breaks (0 mA)."
+    ]},
+    {"h": "Power electronics", "p": [
+      "Half-wave rectifier V_{dc} = V_{m}/π. Full-wave V_{dc} = 2V_{m}/π. Three-phase full bridge V_{dc} = 3√2V_{LL}/π ≈ 1.35V_{LL}.",
+      "Buck V_{o} = DV_{in}. Boost V_{o} = V_{in}/(1 − D). Buck-boost V_{o} = −DV_{in}/(1 − D). (Continuous conduction, ideal.)",
+      "Inverters convert DC to AC using switching (PWM) to synthesize a sine wave."
+    ]}
+  ],
+  "formulas": [
+    {"n": "Diode equation", "f": "I = I_{s}(e^{V/(ηV_{T})} − 1),  V_{T} = kT/q"},
+    {"n": "BJT currents", "f": "I_{C} = βI_{B};  I_{E} = (β + 1)I_{B};  α = β/(β + 1)"},
+    {"n": "BJT small signal", "f": "g_{m} = I_{C}/V_{T};  r_{π} = β/g_{m};  r_{e} = V_{T}/I_{E}"},
+    {"n": "Common-emitter gain", "f": "A_{v} = −g_{m}R_{C}  (≈ −R_{C}/(r_{e} + R_{E}) unbypassed)"},
+    {"n": "MOSFET saturation", "f": "I_{D} = K(V_{GS} − V_{t})²,  V_{DS} ≥ V_{GS} − V_{t}"},
+    {"n": "MOSFET transconductance", "f": "g_{m} = 2K(V_{GS} − V_{t}) = 2√(K I_{D})"},
+    {"n": "JFET", "f": "I_{D} = I_{DSS}(1 − V_{GS}/V_{P})²"},
+    {"n": "Inverting amplifier", "f": "A_{v} = −R_{f}/R_{in}"},
+    {"n": "Non-inverting amplifier", "f": "A_{v} = 1 + R_{f}/R_{1}"},
+    {"n": "Summing amplifier", "f": "v_{o} = −R_{f}(v_{1}/R_{1} + v_{2}/R_{2} + …)"},
+    {"n": "Integrator", "f": "v_{o} = −(1/RC)∫v_{in} dt"},
+    {"n": "Gain–bandwidth", "f": "f_{−3dB} = GBW / A_{CL}"},
+    {"n": "Slew-rate limit", "f": "f_{max} = SR / (2πV_{p})"},
+    {"n": "CMRR", "f": "CMRR = A_{d}/A_{cm};  CMRR_{dB} = 20 log(A_{d}/A_{cm})"},
+    {"n": "Strain gauge", "f": "GF = (ΔR/R)/ε"},
+    {"n": "Rectifier DC output", "f": "Half-wave V_{m}/π;  full-wave 2V_{m}/π;  3φ bridge 1.35V_{LL}"},
+    {"n": "DC–DC converters", "f": "Buck DV_{in};  boost V_{in}/(1 − D);  buck-boost −DV_{in}/(1 − D)"}
+  ],
+  "cards": [
+    {"q": "Ideal op-amp rules with negative feedback", "a": "V₊ = V₋ and no current into the inputs"},
+    {"q": "Non-inverting amplifier gain", "a": "1 + R_{f}/R_{1}"},
+    {"q": "Inverting amplifier gain", "a": "−R_{f}/R_{in}"},
+    {"q": "BJT transconductance", "a": "g_{m} = I_{C}/V_{T} (≈ 40 mS per mA at room temp)"},
+    {"q": "NMOS saturation condition", "a": "V_{GS} > V_{t} and V_{DS} ≥ V_{GS} − V_{t}"},
+    {"q": "Emitter follower gain and impedances", "a": "Gain ≈ 1, high input impedance, low output impedance"},
+    {"q": "How does an SCR turn off?", "a": "Anode current must fall below the holding current"},
+    {"q": "Buck and boost conversion ratios", "a": "Buck: V_{o} = DV_{in}. Boost: V_{o} = V_{in}/(1 − D)."},
+    {"q": "Full-power bandwidth from slew rate", "a": "f_{max} = SR/(2πV_{p})"},
+    {"q": "Closed-loop bandwidth of a non-inverting amp", "a": "GBW / closed-loop gain"},
+    {"q": "Strain gauge resistance change", "a": "ΔR = GF · ε · R"},
+    {"q": "DC output of a full-wave rectifier", "a": "2V_{m}/π ≈ 0.637V_{m}"}
+  ],
+  "questions": [
+    {"s": "Discrete devices", "d": 1, "q": "A BJT with β = 100 has I_{B} = 20 μA in the active region. Find I_{C} and I_{E}.", "c": ["2 mA and 2.02 mA", "2 mA and 1.98 mA", "0.2 mA and 0.22 mA", "20 mA and 20.2 mA"], "a": 0, "e": "I_{C} = βI_{B} = 2 mA. I_{E} = I_{C} + I_{B} = 2.02 mA."},
+    {"s": "Amplifiers", "d": 1, "t": "num", "q": "A BJT stage has V_{CC} = 12 V, R_{C} = 2 kΩ, I_{C} = 3 mA, and the emitter grounded. Find V_{CE}.", "n": 6, "u": "V", "e": "V_{CE} = V_{CC} − I_{C}R_{C} = 12 − (0.003)(2000) = 6 V (active, since > 0.2 V)."},
+    {"s": "Operational amplifiers", "d": 1, "t": "num", "q": "An inverting amplifier has R_{in} = 10 kΩ and R_{f} = 47 kΩ. For v_{in} = 0.2 V, find v_{o}.", "n": -0.94, "tol": 0.01, "u": "V", "e": "v_{o} = −(47/10)(0.2) = −0.94 V."},
+    {"s": "Operational amplifiers", "d": 1, "t": "num", "q": "A non-inverting amplifier has R_{f} = 90 kΩ and R_{1} = 10 kΩ. Find the voltage gain.", "n": 10, "u": "V/V", "e": "A_{v} = 1 + R_{f}/R_{1} = 1 + 9 = 10."},
+    {"s": "Operational amplifiers", "d": 2, "t": "num", "q": "A summing amplifier has R_{f} = 20 kΩ, R_{1} = 10 kΩ, R_{2} = 20 kΩ, v_{1} = 1 V, and v_{2} = 2 V. Find v_{o}.", "n": -4, "u": "V", "e": "v_{o} = −R_{f}(v_{1}/R_{1} + v_{2}/R_{2}) = −20k(1/10k + 2/20k) = −(2 + 2) = −4 V."},
+    {"s": "Operational amplifiers", "d": 2, "t": "num", "q": "An op amp with a 1 MHz gain–bandwidth product is used as a non-inverting amplifier with a gain of 20. Find the closed-loop bandwidth in kHz.", "n": 50, "u": "kHz", "e": "f_{−3dB} = GBW/A = 1 MHz/20 = 50 kHz."},
+    {"s": "Operational amplifiers", "d": 2, "t": "num", "q": "An op amp has a slew rate of 0.5 V/μs. What is the highest frequency at which it can output an undistorted 10 V peak sine wave, in kHz?", "n": 7.958, "tol": 0.01, "u": "kHz", "e": "f_{max} = SR/(2πV_{p}) = (0.5 × 10^{6})/(2π × 10) = 7.96 kHz."},
+    {"s": "Discrete devices", "d": 2, "t": "num", "q": "An enhancement NMOS has K = 0.5 mA/V² and V_{t} = 1 V. With V_{GS} = 3 V and V_{DS} = 5 V, find I_{D} in mA.", "n": 2, "u": "mA", "e": "V_{DS} = 5 V ≥ V_{GS} − V_{t} = 2 V, so it is saturated: I_{D} = K(V_{GS} − V_{t})² = 0.5 × 4 = 2 mA."},
+    {"s": "Discrete devices", "d": 1, "t": "num", "q": "A silicon diode (0.7 V drop) is in series with a 1 kΩ resistor across 5 V, forward biased. Find the current in mA.", "n": 4.3, "u": "mA", "e": "I = (5 − 0.7)/1000 = 4.3 mA."},
+    {"s": "Discrete devices", "d": 2, "t": "num", "q": "A Zener regulator has V_{in} = 15 V, series R_{s} = 200 Ω, V_{Z} = 9 V, and a 600 Ω load. Find the Zener current in mA.", "n": 15, "u": "mA", "e": "I_{s} = (15 − 9)/200 = 30 mA. I_{L} = 9/600 = 15 mA. I_{Z} = 30 − 15 = 15 mA."},
+    {"s": "Power electronics", "d": 1, "t": "num", "q": "An ideal buck converter operates from 48 V at a duty cycle of 0.25. Find the output voltage.", "n": 12, "u": "V", "e": "V_{o} = DV_{in} = 0.25 × 48 = 12 V."},
+    {"s": "Power electronics", "d": 1, "t": "num", "q": "An ideal boost converter operates from 12 V at a duty cycle of 0.6. Find the output voltage.", "n": 30, "u": "V", "e": "V_{o} = V_{in}/(1 − D) = 12/0.4 = 30 V."},
+    {"s": "Power electronics", "d": 2, "t": "num", "q": "An ideal full-wave bridge rectifier is fed from 120 V rms. Find the average (DC) output voltage with a resistive load.", "n": 108.0, "tol": 0.01, "u": "V", "e": "V_{m} = 120√2 = 169.7 V. V_{dc} = 2V_{m}/π = 108 V."},
+    {"s": "Instrumentation", "d": 1, "t": "num", "q": "A 120 Ω strain gauge with a gauge factor of 2 experiences 500 microstrain. Find ΔR in ohms.", "n": 0.12, "u": "Ω", "e": "ΔR = GF·ε·R = 2 × 500 × 10^{−6} × 120 = 0.12 Ω."},
+    {"s": "Amplifiers", "d": 1, "t": "num", "q": "A differential amplifier has A_{d} = 1000 and A_{cm} = 0.01. Find the CMRR in dB.", "n": 100, "u": "dB", "e": "CMRR = 1000/0.01 = 10^{5}; 20 log(10^{5}) = 100 dB."},
+    {"s": "Operational amplifiers", "d": 1, "t": "multi", "q": "Which are ideal op-amp assumptions? (Select all that apply.)", "c": ["Infinite input impedance", "Zero output impedance", "Infinite open-loop gain", "Gain–bandwidth product of 1 MHz"], "m": [0, 1, 2], "e": "An ideal op amp has infinite bandwidth as well; a finite GBW is a non-ideal property."},
+    {"s": "Discrete devices", "d": 1, "q": "Once triggered, an SCR turns off when:", "c": ["The anode current falls below the holding current", "The gate current is removed", "A negative gate pulse is applied (for a standard SCR)", "The anode voltage exceeds the breakover voltage"], "a": 0, "e": "An SCR latches; removing the gate signal does not turn it off. Commutation requires dropping the anode current below I_{H}."},
+    {"s": "Amplifiers", "d": 2, "t": "num", "q": "A common-emitter stage is biased at I_{C} = 1 mA (V_{T} = 25 mV) with R_{C} = 5 kΩ and a fully bypassed emitter. Find the small-signal voltage gain (unloaded).", "n": -200, "u": "V/V", "e": "g_{m} = I_{C}/V_{T} = 40 mS. A_{v} = −g_{m}R_{C} = −0.04 × 5000 = −200."},
+    {"s": "Discrete devices", "d": 2, "t": "num", "q": "A diode has I_{s} = 10^{−14} A and η = 1. Find its current at V = 0.65 V and V_{T} = 25.85 mV, in mA.", "n": 0.8304, "tol": 0.02, "u": "mA", "e": "I = I_{s}e^{V/V_{T}} = 10^{−14} × e^{25.15} ≈ 0.83 mA. Every 60 mV more multiplies the current by about 10."},
+    {"s": "Discrete devices", "d": 2, "q": "A BJT has β = 100, I_{B} = 0.2 mA, V_{CC} = 10 V and R_{C} = 1 kΩ. Its state and collector current are:", "c": ["Saturated, I_{C} ≈ 9.8 mA", "Active, I_{C} = 20 mA", "Cutoff, I_{C} = 0", "Active, I_{C} = 9.8 mA"], "a": 0, "e": "βI_{B} = 20 mA, but R_{C} limits I_{C} to (10 − 0.2)/1k = 9.8 mA. Since βI_{B} > I_{C(sat)}, the transistor is saturated."},
+    {"s": "Discrete devices", "d": 2, "t": "num", "q": "A BJT voltage-divider bias has R₁ = 40 kΩ (top), R₂ = 10 kΩ, V_{CC} = 15 V and R_{E} = 1 kΩ. With large β and V_{BE} = 0.7 V, find I_{E} in mA.", "n": 2.3, "u": "mA", "e": "V_{B} = 15 × 10/50 = 3 V. V_{E} = 2.3 V. I_{E} = 2.3/1k = 2.3 mA."},
+    {"s": "Discrete devices", "d": 1, "t": "num", "q": "A JFET has I_{DSS} = 10 mA and V_{P} = −4 V. Find I_{D} at V_{GS} = −2 V, in mA.", "n": 2.5, "u": "mA", "e": "I_{D} = I_{DSS}(1 − V_{GS}/V_{P})² = 10(1 − 0.5)² = 2.5 mA."},
+    {"s": "Amplifiers", "d": 1, "t": "num", "q": "A common-emitter stage has R_{C} = 4.7 kΩ and an unbypassed R_{E} = 470 Ω. Neglecting r_{e}, estimate the voltage gain.", "n": -10, "u": "V/V", "e": "A_{v} ≈ −R_{C}/R_{E} = −4700/470 = −10. Emitter degeneration trades gain for stability."},
+    {"s": "Amplifiers", "d": 1, "t": "num", "q": "Two cascaded stages have voltage gains of 10 and 20. Find the overall gain in dB.", "n": 46.02, "tol": 0.01, "u": "dB", "e": "Total = 200 V/V = 20 log 200 = 46 dB (equivalently 20 dB + 26 dB)."},
+    {"s": "Amplifiers", "d": 1, "t": "multi", "q": "Which are characteristics of a common-collector (emitter follower) amplifier? (Select all that apply.)", "c": ["Voltage gain slightly less than 1", "High input impedance", "Low output impedance", "180° phase inversion"], "m": [0, 1, 2], "e": "The emitter follower is a buffer: non-inverting, gain ≈ 1. The common-emitter stage is the one that inverts."},
+    {"s": "Operational amplifiers", "d": 2, "t": "num", "q": "A difference amplifier has R₁ = R₃ = 10 kΩ and R₂ = R₄ = 50 kΩ, so v_{o} = 5(v₂ − v₁). Find v_{o} for v₂ = 1.2 V and v₁ = 1.0 V.", "n": 1, "u": "V", "e": "v_{o} = (R₂/R₁)(v₂ − v₁) = 5 × 0.2 = 1.0 V. The 1 V common-mode part is rejected."},
+    {"s": "Operational amplifiers", "d": 2, "t": "num", "q": "An inverting integrator has R = 10 kΩ and C = 1 μF, starting at 0 V. A constant 1 V input is applied for 5 ms. Find v_{o}.", "n": -0.5, "u": "V", "e": "v_{o} = −(1/RC)∫v_{in} dt = −(1/0.01)(1 V)(0.005 s) = −0.5 V — a ramp of −100 V/s."},
+    {"s": "Instrumentation", "d": 1, "t": "num", "q": "A Wheatstone bridge has R₁ = 100 Ω, R₂ = 200 Ω and R₃ = 150 Ω. For balance with R₁/R₂ = R₃/R₄, find R₄.", "n": 300, "u": "Ω", "e": "R₄ = R₃R₂/R₁ = 150 × 200/100 = 300 Ω."},
+    {"s": "Instrumentation", "d": 2, "t": "num", "q": "Two 100 kΩ resistors in series sit across 10 V. A voltmeter with 100 kΩ input resistance is placed across one of them. What does it read?", "n": 3.333, "tol": 0.01, "u": "V", "e": "Meter loading: 100k∥100k = 50 kΩ. Reading = 10 × 50/150 = 3.33 V instead of the true 5 V."},
+    {"s": "Instrumentation", "d": 1, "t": "num", "q": "A Pt100 RTD (100 Ω at 0 °C, α = 0.00385 /°C) is at 100 °C. Find its resistance.", "n": 138.5, "u": "Ω", "e": "R = 100(1 + 0.00385 × 100) = 138.5 Ω."},
+    {"s": "Power electronics", "d": 1, "t": "num", "q": "An ideal half-wave rectifier is fed a 50 V peak sine wave. Find the average output voltage.", "n": 15.915, "tol": 0.01, "u": "V", "e": "V_{dc} = V_{m}/π = 50/π = 15.9 V."},
+    {"s": "Power electronics", "d": 2, "t": "num", "q": "An ideal buck-boost converter operates from 12 V at D = 0.6. Find the output voltage.", "n": -18, "u": "V", "e": "V_{o} = −DV_{in}/(1 − D) = −0.6 × 12/0.4 = −18 V (inverted polarity)."}
+]
+}

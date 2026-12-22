@@ -1,0 +1,82 @@
+{
+  "id": "software",
+  "number": 17,
+  "title": "Software Engineering",
+  "short": "Software",
+  "min": 4,
+  "max": 6,
+  "subtopics": ["Algorithms", "Data structures", "Software implementation"],
+  "summary": "Big-O for common searches and sorts, stacks/queues/trees/hash tables, tracing pseudocode loops and recursion, and testing terminology.",
+  "notes": [
+    {"h": "Complexity & algorithms", "p": [
+      "Growth order: O(1) < O(log n) < O(n) < O(n log n) < O(n²) < O(2^{n}) < O(n!).",
+      "Linear search O(n). Binary search O(log n) — requires sorted data.",
+      "Bubble, selection, insertion sort: O(n²) worst case. Insertion sort is O(n) on already-sorted data.",
+      "Merge sort: O(n log n) always, stable, needs O(n) extra memory. Heap sort: O(n log n), in place.",
+      "Quicksort: O(n log n) average, O(n²) worst case (bad pivots, e.g. already-sorted input with first-element pivot).",
+      "Nested loops over n items → O(n²). Halving the problem each step → O(log n)."
+    ]},
+    {"h": "Data structures", "p": [
+      "Array: O(1) indexed access, O(n) insert/delete in the middle. Linked list: O(1) insert at a known node, O(n) search.",
+      "Stack: LIFO (push/pop) — function calls, undo, expression evaluation. Queue: FIFO (enqueue/dequeue) — buffers, scheduling.",
+      "Hash table: O(1) average lookup/insert; O(n) worst case with many collisions.",
+      "Binary search tree: O(log n) average search, O(n) if it degenerates into a list. Balanced trees (AVL, red-black) guarantee O(log n).",
+      "Tree traversals: preorder (root, left, right), inorder (left, root, right — gives sorted order for a BST), postorder (left, right, root).",
+      "Heap: complete binary tree; priority queue with O(log n) insert/remove-max.",
+      "Graphs: adjacency matrix (O(V²) space) or adjacency list (O(V + E)). BFS uses a queue; DFS uses a stack/recursion."
+    ]},
+    {"h": "Implementation & testing", "p": [
+      "Trace pseudocode carefully: write a table of variable values for each loop iteration.",
+      "Recursion needs a base case; each call uses stack space (deep recursion can overflow).",
+      "Integer division truncates (17 / 5 = 3); modulo gives the remainder (17 mod 5 = 2).",
+      "Pass by value copies; pass by reference lets the function modify the caller's variable.",
+      "Testing levels: unit → integration → system → acceptance. Regression testing re-runs tests after changes.",
+      "Black-box testing uses specs only; white-box testing uses knowledge of the code (e.g., branch coverage).",
+      "Life cycles: waterfall (sequential phases), V-model (test phase per design phase), agile/scrum (short iterative sprints)."
+    ]}
+  ],
+  "formulas": [
+    {"n": "Binary search comparisons", "f": "≈ log_{2}n  (worst case ⌊log_{2}n⌋ + 1)"},
+    {"n": "Merge sort recurrence", "f": "T(n) = 2T(n/2) + O(n) = O(n log n)"},
+    {"n": "Nested loops", "f": "Σ_{i=1}^{n} Σ_{j=1}^{n} 1 = n² → O(n²)"},
+    {"n": "Arithmetic series", "f": "1 + 2 + … + n = n(n + 1)/2"},
+    {"n": "Complete binary tree", "f": "height ≈ log_{2}n;  nodes ≤ 2^{h+1} − 1"}
+  ],
+  "cards": [
+    {"q": "Binary search complexity and precondition", "a": "O(log n); data must be sorted"},
+    {"q": "Merge sort complexity", "a": "O(n log n) best, average, and worst"},
+    {"q": "Quicksort worst case", "a": "O(n²)"},
+    {"q": "Stack vs queue", "a": "Stack: LIFO. Queue: FIFO."},
+    {"q": "Hash table average lookup", "a": "O(1)"},
+    {"q": "Inorder traversal of a BST yields…", "a": "Keys in ascending sorted order"},
+    {"q": "Preorder traversal order", "a": "Root, left, right"},
+    {"q": "BFS vs DFS data structure", "a": "BFS: queue. DFS: stack (or recursion)."},
+    {"q": "Unit vs integration testing", "a": "Unit: one module in isolation. Integration: modules working together."},
+    {"q": "Black-box vs white-box testing", "a": "Black-box: from specs only. White-box: uses internal code structure."},
+    {"q": "17 / 5 and 17 mod 5 in integer arithmetic", "a": "3 and 2"},
+    {"q": "Required element of every recursive function", "a": "A base case that stops the recursion"}
+  ],
+  "questions": [
+    {"s": "Algorithms", "d": 1, "q": "What is the time complexity of binary search on a sorted array of n elements?", "c": ["O(log n)", "O(n)", "O(n log n)", "O(1)"], "a": 0, "e": "Each comparison halves the remaining range."},
+    {"s": "Algorithms", "d": 1, "q": "The worst-case time complexity of merge sort is:", "c": ["O(n log n)", "O(n²)", "O(n)", "O(log n)"], "a": 0, "e": "Merge sort always splits in half (log n levels) and merges in O(n) per level."},
+    {"s": "Data structures", "d": 1, "q": "Starting with an empty stack: push 1, push 2, push 3, pop, push 4, pop, pop. The values popped, in order, are:", "c": ["3, 4, 2", "1, 2, 3", "3, 2, 4", "4, 3, 2"], "a": 0, "e": "[1,2,3] pop→3; push 4 → [1,2,4] pop→4; pop→2. Stacks are LIFO."},
+    {"s": "Data structures", "d": 1, "q": "Items A, B, C are enqueued in that order. The first dequeue returns:", "c": ["A", "C", "B", "Nothing — queues are LIFO"], "a": 0, "e": "Queues are FIFO: first in, first out."},
+    {"s": "Data structures", "d": 1, "q": "An inorder traversal of a binary search tree visits the keys in:", "c": ["Ascending sorted order", "Reverse sorted order", "Level-by-level order", "Random order"], "a": 0, "e": "Left subtree (smaller) → root → right subtree (larger)."},
+    {"s": "Software implementation", "d": 1, "t": "num", "q": "Find the final value of x:\nx = 0\nfor i = 1 to 5\n    if i mod 2 = 1 then x = x + i\nend for", "n": 9, "e": "Odd i only: 1 + 3 + 5 = 9."},
+    {"s": "Software implementation", "d": 1, "t": "num", "q": "f(n) = n × f(n − 1) with f(1) = 1. Find f(5).", "n": 120, "e": "This is factorial: 5! = 120."},
+    {"s": "Software implementation", "d": 2, "t": "num", "q": "f(n) = f(n − 1) + f(n − 2) with f(0) = 0 and f(1) = 1. Find f(6).", "n": 8, "e": "Fibonacci: 0, 1, 1, 2, 3, 5, 8 → f(6) = 8."},
+    {"s": "Data structures", "d": 1, "q": "The average-case lookup time in a well-designed hash table is:", "c": ["O(1)", "O(log n)", "O(n)", "O(n log n)"], "a": 0, "e": "A good hash spreads keys evenly; collisions can degrade it to O(n) in the worst case."},
+    {"s": "Software implementation", "d": 1, "q": "Testing a single function in isolation from the rest of the system is called:", "c": ["Unit testing", "Integration testing", "System testing", "Acceptance testing"], "a": 0, "e": "Integration testing checks modules working together; system testing checks the complete product."},
+    {"s": "Algorithms", "d": 1, "q": "Two nested loops, each running from 1 to n, with constant work inside, have complexity:", "c": ["O(n²)", "O(n)", "O(2n)", "O(n log n)"], "a": 0, "e": "The inner body runs n × n times."},
+    {"s": "Algorithms", "d": 2, "t": "multi", "q": "Which sorting algorithms have O(n²) worst-case time? (Select all that apply.)", "c": ["Bubble sort", "Insertion sort", "Quicksort", "Merge sort"], "m": [0, 1, 2], "e": "Quicksort averages O(n log n) but hits O(n²) with consistently poor pivots. Merge sort is always O(n log n)."},
+    {"s": "Software implementation", "d": 1, "q": "In integer arithmetic, 17 / 5 and 17 mod 5 evaluate to:", "c": ["3.4 and 2", "3 and 2", "2 and 3", "3 and 0.4"], "a": 1, "e": "Integer division truncates to 3; the remainder is 17 − 15 = 2."},
+    {"s": "Algorithms", "d": 2, "t": "num", "q": "Binary search (mid = ⌊(lo + hi)/2⌋, 0-indexed) looks for 23 in [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]. How many elements are compared before it is found?", "n": 3, "e": "lo = 0, hi = 9 → mid 4 (16 < 23) → lo = 5; mid 7 (56 > 23) → hi = 6; mid 5 (23) found. Three comparisons."},
+    {"s": "Algorithms", "d": 2, "q": "What is the time complexity of: i = 1; while i < n: i = 2i?", "c": ["O(log n)", "O(n)", "O(n²)", "O(1)"], "a": 0, "e": "i doubles each pass, reaching n after about log₂n iterations."},
+    {"s": "Algorithms", "d": 2, "q": "After one complete pass of bubble sort (ascending), [5, 1, 4, 2, 8] becomes:", "c": ["[1, 4, 2, 5, 8]", "[1, 2, 4, 5, 8]", "[1, 5, 4, 2, 8]", "[5, 1, 4, 2, 8]"], "a": 0, "e": "Swap 5/1, 5/4, 5/2; 5 < 8 no swap. The largest value bubbles to the end each pass."},
+    {"s": "Data structures", "d": 2, "t": "num", "q": "Evaluate the postfix expression 3 4 + 2 * using a stack.", "n": 14, "e": "Push 3, 4; '+' → 7; push 2; '*' → 14."},
+    {"s": "Data structures", "d": 2, "q": "A binary tree has root A with left child B and right child C; B has children D (left) and E (right). The preorder traversal is:", "c": ["A B D E C", "D B E A C", "D E B C A", "A B C D E"], "a": 0, "e": "Preorder visits root, then left subtree, then right subtree. (D B E A C is inorder; D E B C A is postorder.)"},
+    {"s": "Software implementation", "d": 1, "t": "num", "q": "Find the final value of s:\ns = 0\ni = 10\nwhile i > 0\n    s = s + i\n    i = i − 3\nend while", "n": 22, "e": "i takes 10, 7, 4, 1 → s = 22; then i = −2 ends the loop."},
+    {"s": "Software implementation", "d": 2, "t": "num", "q": "g(1) = 0 and g(n) = g(n div 2) + 1 for n > 1. Find g(16).", "n": 4, "e": "16 → 8 → 4 → 2 → 1: four halvings, so g(16) = 4 = log₂16."},
+    {"s": "Software implementation", "d": 1, "q": "Re-running existing tests after a code change to make sure nothing that used to work is now broken is called:", "c": ["Regression testing", "Acceptance testing", "Smoke testing", "Unit testing"], "a": 0, "e": "Regression tests guard previously working behavior against new changes."}
+]
+}
