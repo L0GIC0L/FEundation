@@ -1,17 +1,23 @@
 package com.feundation.app.ui.components
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material3.VerticalDivider
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +31,10 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.feundation.app.ui.adaptive.HingeSplit
+import com.feundation.app.ui.adaptive.LocalScreenSettled
+import com.feundation.app.ui.adaptive.currentFold
+import com.feundation.app.ui.motion.LocalScreenLeft
 
 /** Posture information for foldables such as the Pixel Fold. Hinge bounds are in window pixels. */
 data class FoldState(
@@ -36,7 +46,7 @@ data class FoldState(
 
 @Composable
 fun rememberFoldState(): FoldState {
-    val posture = currentWindowAdaptiveInfo().windowPosture
+    val posture = currentWindowAdaptiveInfoV2().windowPosture
     val hinges = posture.hingeList
     val vertical = hinges.firstOrNull { it.isVertical }
     val horizontal = hinges.firstOrNull { !it.isVertical }
@@ -68,8 +78,10 @@ fun TwoPane(
 ) {
     val fold = rememberFoldState()
     val density = LocalDensity.current
-    var originX by remember { mutableStateOf(0f) }
-    BoxWithConstraints(modifier.fillMaxSize().onGloballyPositioned { originX = it.positionInWindow().x }) {
+    var measuredX by remember { mutableStateOf<Float?>(null) }
+    val settled = LocalScreenSettled.current
+    val originX = measuredX ?: LocalScreenLeft.current
+    BoxWithConstraints(modifier.fillMaxSize().onGloballyPositioned { if (settled) measuredX = it.positionInWindow().x }) {
         if (maxWidth < minWidthForTwo) {
             single()
             return@BoxWithConstraints
@@ -114,3 +126,28 @@ fun TabletopSplit(
         }
     }
 }
+
+/**
+ * Cards in as many columns as the window has room for. On a foldable half open [first] and [second] lie on either side of
+ * the hinge, each scrolling by itself, so that no card runs across it.
+ */
+@Composable
+fun CardGrid(pad: PaddingValues, first: LazyGridScope.() -> Unit, second: LazyGridScope.() -> Unit) {
+    val fold = currentFold()
+    val room = Modifier.padding(top = pad.calculateTopPadding())
+    if (fold.halfOpen) {
+        HingeSplit(fold.book, fold.hinge, room, first = { CardColumns(pad, it, first) }, second = { CardColumns(pad, it, second) })
+    } else {
+        CardColumns(pad, room.fillMaxSize()) { first(); second() }
+    }
+}
+
+@Composable
+private fun CardColumns(pad: PaddingValues, modifier: Modifier, cards: LazyGridScope.() -> Unit) = LazyVerticalGrid(
+    columns = GridCells.Adaptive(minSize = 330.dp),
+    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = pad.calculateBottomPadding() + 24.dp),
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
+    verticalArrangement = Arrangement.spacedBy(12.dp),
+    modifier = modifier,
+    content = cards,
+)

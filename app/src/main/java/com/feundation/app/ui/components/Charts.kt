@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -28,6 +27,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.feundation.app.data.DayLog
+import com.feundation.app.ui.theme.LocalCorners
+import com.feundation.app.ui.theme.corner
 import java.time.LocalDate
 
 /**
@@ -37,6 +38,7 @@ import java.time.LocalDate
 @Composable
 fun ActivityHeatmap(days: Map<Long, DayLog>, today: Long, weeks: Int = 16, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
+    val corners = LocalCorners.current
     // Columns are Sunday-start weeks; the last column is the current week.
     val start = today - LocalDate.ofEpochDay(today).dayOfWeek.value % 7 - (weeks - 1) * 7L
     val activeDays = days.count { it.key in start..today && it.value.active }
@@ -64,7 +66,7 @@ fun ActivityHeatmap(days: Map<Long, DayLog>, today: Long, weeks: Int = 16, modif
                     color = color,
                     topLeft = Offset(w * cell + gap / 2, d * cell + gap / 2),
                     size = Size(cell - gap, cell - gap),
-                    cornerRadius = CornerRadius(cell * 0.2f),
+                    cornerRadius = CornerRadius(cell * 0.2f * corners),
                 )
             }
         }
@@ -74,7 +76,7 @@ fun ActivityHeatmap(days: Map<Long, DayLog>, today: Long, weeks: Int = 16, modif
                 Spacer(Modifier.width(4.dp))
                 Surface(
                     color = if (a == 0f) scheme.surfaceContainerHighest else scheme.primary.copy(alpha = a),
-                    shape = RoundedCornerShape(3.dp),
+                    shape = corner(3.dp),
                     modifier = Modifier.size(12.dp),
                 ) {}
             }

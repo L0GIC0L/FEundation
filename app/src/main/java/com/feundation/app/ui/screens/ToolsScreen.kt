@@ -37,9 +37,6 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -62,6 +59,7 @@ import com.feundation.app.ui.components.BackTopBar
 import com.feundation.app.ui.components.KeyValue
 import com.feundation.app.ui.components.TwoPane
 import com.feundation.app.ui.components.clickableRounded
+import com.feundation.app.ui.expressive.ConnectedChoice
 
 private data class ToolDef(val id: String, val title: String, val subtitle: String, val icon: ImageVector)
 
@@ -161,15 +159,6 @@ private fun ResultCard(content: @Composable () -> Unit) {
     }
 }
 
-@Composable
-private fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        options.forEachIndexed { i, label ->
-            SegmentedButton(selected = selected == i, onClick = { onSelect(i) }, shape = SegmentedButtonDefaults.itemShape(i, options.size)) { Text(label, maxLines = 1) }
-        }
-    }
-}
-
 // ---------- tools ----------
 
 @Composable
@@ -197,13 +186,13 @@ private fun PhasorTool() {
     }
     Text("Enter each number in rectangular (a + jb) or polar (r∠θ) form.", style = MaterialTheme.typography.bodySmall)
     Spacer(Modifier.height(8.dp))
-    Segmented(listOf("A: a + jb", "A: r∠θ"), if (polarA) 1 else 0) { polarA = it == 1 }
+    ConnectedChoice(listOf("A: a + jb", "A: r∠θ"), if (polarA) 1 else 0) { polarA = it == 1 }
     ComplexInput("A", polarA, a1, a2, { a1 = it }, { a2 = it })
     Spacer(Modifier.height(12.dp))
-    Segmented(listOf("B: a + jb", "B: r∠θ"), if (polarB) 1 else 0) { polarB = it == 1 }
+    ConnectedChoice(listOf("B: a + jb", "B: r∠θ"), if (polarB) 1 else 0) { polarB = it == 1 }
     ComplexInput("B", polarB, b1, b2, { b1 = it }, { b2 = it })
     Spacer(Modifier.height(12.dp))
-    Segmented(listOf("A + B", "A − B", "A × B", "A ÷ B"), op) { op = it }
+    ConnectedChoice(listOf("A + B", "A − B", "A × B", "A ÷ B"), op) { op = it }
     val a = build(polarA, a1, a2)
     val b = build(polarB, b1, b2)
     ResultCard {
@@ -229,11 +218,11 @@ private fun BaseTool() {
     var bits by rememberSaveable { mutableIntStateOf(0) }
     val bases = listOf(10, 16, 2, 8)
     val widths = listOf(8, 16, 32)
-    Segmented(listOf("DEC", "HEX", "BIN", "OCT"), base) { base = it }
+    ConnectedChoice(listOf("DEC", "HEX", "BIN", "OCT"), base) { base = it }
     Spacer(Modifier.height(8.dp))
     OutlinedTextField(value = input, onValueChange = { input = it }, label = { Text("Value") }, singleLine = true, modifier = Modifier.fillMaxWidth())
     Spacer(Modifier.height(8.dp))
-    Segmented(widths.map { "$it-bit" }, bits) { bits = it }
+    ConnectedChoice(widths.map { "$it-bit" }, bits) { bits = it }
     val r = Calc.convertBase(input, bases[base], widths[bits])
     ResultCard {
         if (r == null) Text("Not a valid ${listOf("decimal", "hex", "binary", "octal")[base]} number for ${widths[bits]} bits")
@@ -282,7 +271,7 @@ private fun ThreePhaseTool() {
     var i by rememberSaveable { mutableStateOf("50") }
     var pf by rememberSaveable { mutableStateOf("0.9") }
     var wye by rememberSaveable { mutableStateOf(true) }
-    Segmented(listOf("Wye (Y)", "Delta (Δ)"), if (wye) 0 else 1) { wye = it == 0 }
+    ConnectedChoice(listOf("Wye (Y)", "Delta (Δ)"), if (wye) 0 else 1) { wye = it == 0 }
     Spacer(Modifier.height(8.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         NumField("Line voltage", v, { v = it }, Modifier.weight(1f), "V")
@@ -359,7 +348,7 @@ private fun DbTool() {
 private fun CombineTool() {
     var values by rememberSaveable { mutableStateOf("6, 3") }
     var kind by rememberSaveable { mutableIntStateOf(0) }
-    Segmented(listOf("R / L", "C"), kind) { kind = it }
+    ConnectedChoice(listOf("R / L", "C"), kind) { kind = it }
     OutlinedTextField(
         value = values, onValueChange = { values = it }, label = { Text("Values, comma-separated") },
         singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 8.dp),

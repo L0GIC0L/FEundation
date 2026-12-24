@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.outlined.Delete
@@ -34,6 +33,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
+import com.feundation.app.ui.theme.corner
 
 /**
  * Finger/stylus scratch paper — the CBT exam gives you a reusable booklet; this is the on-device
@@ -54,7 +54,7 @@ fun Scratchpad(strokes: SnapshotStateList<List<Offset>>, modifier: Modifier = Mo
             }
         }
         Box(
-            Modifier.fillMaxSize().padding(8.dp).clip(RoundedCornerShape(16.dp))
+            Modifier.fillMaxSize().padding(8.dp).clip(corner(16.dp))
                 .background(scheme.surfaceContainerLow)
                 .pointerInput(strokes) {
                     detectDragGestures(

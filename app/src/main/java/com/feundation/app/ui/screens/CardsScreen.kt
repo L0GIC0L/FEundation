@@ -2,7 +2,7 @@ package com.feundation.app.ui.screens
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -60,6 +60,7 @@ import com.feundation.app.ui.components.RichText
 import com.feundation.app.ui.components.SectionHeader
 import com.feundation.app.ui.components.TopicBadge
 import com.feundation.app.ui.components.TwoPane
+import com.feundation.app.ui.motion.decorativeMotion
 
 @Composable
 fun CardsScreen(vm: AppViewModel, nav: NavController) {
@@ -228,7 +229,7 @@ private fun RateLabel(label: String, sub: String) {
 
 @Composable
 private fun FlipCard(front: String, back: String, flipped: Boolean, onFlip: () -> Unit, modifier: Modifier = Modifier) {
-    val rotation by animateFloatAsState(if (flipped) 180f else 0f, animationSpec = tween(400), label = "flip")
+    val rotation by animateFloatAsState(if (flipped) 180f else 0f, if (decorativeMotion()) MaterialTheme.motionScheme.slowSpatialSpec() else snap(), label = "flip")
     val showingBack = rotation > 90f
     ElevatedCard(
         onClick = onFlip,

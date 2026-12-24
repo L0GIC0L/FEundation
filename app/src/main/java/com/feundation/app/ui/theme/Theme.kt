@@ -1,66 +1,155 @@
 package com.feundation.app.ui.theme
 
+import android.content.Context
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.feundation.app.data.Contrast
+import com.feundation.app.data.MotionStyle
+import com.feundation.app.data.PaletteStyle
+import com.feundation.app.data.ThemeMode
+import com.feundation.app.data.UiPrefs
 
-// Fallback palette (seed #3F51B5) for devices without dynamic color.
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF4355B9), onPrimary = Color.White,
-    primaryContainer = Color(0xFFDEE0FF), onPrimaryContainer = Color(0xFF00105C),
-    secondary = Color(0xFF5B5D72), onSecondary = Color.White,
-    secondaryContainer = Color(0xFFE0E1F9), onSecondaryContainer = Color(0xFF181A2C),
-    tertiary = Color(0xFF77536D), onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFFFD7F1), onTertiaryContainer = Color(0xFF2D1228),
-    background = Color(0xFFFBF8FF), onBackground = Color(0xFF1B1B21),
-    surface = Color(0xFFFBF8FF), onSurface = Color(0xFF1B1B21),
-    surfaceVariant = Color(0xFFE3E1EC), onSurfaceVariant = Color(0xFF46464F),
-    surfaceContainerLowest = Color(0xFFFFFFFF), surfaceContainerLow = Color(0xFFF5F2FA),
-    surfaceContainer = Color(0xFFEFEDF4), surfaceContainerHigh = Color(0xFFE9E7EF),
-    surfaceContainerHighest = Color(0xFFE4E1E9),
-    outline = Color(0xFF767680), outlineVariant = Color(0xFFC7C5D0),
+    primary = Color(0xFF3A5BA9),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFDAE2FF),
+    onPrimaryContainer = Color(0xFF001946),
+    secondary = Color(0xFF575E71),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFDBE2F9),
+    onSecondaryContainer = Color(0xFF141B2C),
+    tertiary = Color(0xFF8B5000),
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFFFDCBE),
+    onTertiaryContainer = Color(0xFF2C1600),
+    background = Color(0xFFFAF8FF),
+    surface = Color(0xFFFAF8FF),
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFFBAC3FF), onPrimary = Color(0xFF08218A),
-    primaryContainer = Color(0xFF293CA0), onPrimaryContainer = Color(0xFFDEE0FF),
-    secondary = Color(0xFFC3C5DD), onSecondary = Color(0xFF2D2F42),
-    secondaryContainer = Color(0xFF434659), onSecondaryContainer = Color(0xFFE0E1F9),
-    tertiary = Color(0xFFE6BAD7), onTertiary = Color(0xFF44263D),
-    tertiaryContainer = Color(0xFF5D3C55), onTertiaryContainer = Color(0xFFFFD7F1),
-    background = Color(0xFF131318), onBackground = Color(0xFFE4E1E9),
-    surface = Color(0xFF131318), onSurface = Color(0xFFE4E1E9),
-    surfaceVariant = Color(0xFF46464F), onSurfaceVariant = Color(0xFFC7C5D0),
-    surfaceContainerLowest = Color(0xFF0E0E13), surfaceContainerLow = Color(0xFF1B1B21),
-    surfaceContainer = Color(0xFF1F1F25), surfaceContainerHigh = Color(0xFF2A292F),
-    surfaceContainerHighest = Color(0xFF35343A),
-    outline = Color(0xFF90909A), outlineVariant = Color(0xFF46464F),
+    primary = Color(0xFFB1C5FF),
+    onPrimary = Color(0xFF002C70),
+    primaryContainer = Color(0xFF1D438F),
+    onPrimaryContainer = Color(0xFFDAE2FF),
+    secondary = Color(0xFFBFC6DC),
+    onSecondary = Color(0xFF293041),
+    secondaryContainer = Color(0xFF3F4759),
+    onSecondaryContainer = Color(0xFFDBE2F9),
+    tertiary = Color(0xFFFFB870),
+    onTertiary = Color(0xFF4A2800),
+    tertiaryContainer = Color(0xFF6A3B00),
+    onTertiaryContainer = Color(0xFFFFDCBE),
+    background = Color(0xFF121318),
+    surface = Color(0xFF121318),
 )
 
-/** Material 3 has no "success" role, so correct-answer green lives here. */
+/** The app's theme as set in Settings, for the whole app. */
+@Composable
+fun FeTheme(prefs: UiPrefs, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalPrefs provides prefs) {
+        FeTheme(
+            mode = prefs.theme, dynamicColor = prefs.dynamicColor, pureBlack = prefs.pureBlack, accentHue = prefs.accentHue,
+            palette = prefs.palette, contrast = prefs.contrast, corners = prefs.corners.factor, bouncy = prefs.motion == MotionStyle.BOUNCY,
+            content = content,
+        )
+    }
+}
+
+@Composable
+fun FeTheme(
+    mode: ThemeMode = ThemeMode.SYSTEM,
+    dynamicColor: Boolean = true,
+    pureBlack: Boolean = false,
+    /** Degrees to turn the built-in palette round the colour wheel; not used with wallpaper colours. */
+    accentHue: Float = 0f,
+    palette: PaletteStyle = PaletteStyle.VIBRANT,
+    contrast: Contrast = Contrast.NORMAL,
+    /** Rounding of every card and button relative to the default. */
+    corners: Float = 1f,
+    /** Springs that overshoot (Material's expressive motion) or glide to a stop (its standard motion). */
+    bouncy: Boolean = true,
+    content: @Composable () -> Unit,
+) {
+    val dark = when (mode) {
+        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+    }
+    val context = LocalContext.current
+    val wallpaper = remember(dark, dynamicColor, context, LocalConfiguration.current) { if (dynamicColor) wallpaperScheme(context, dark) else null }
+    val scheme = remember(wallpaper, dark, pureBlack, accentHue, palette, contrast) {
+        (wallpaper ?: builtInScheme(dark, accentHue)).styled(palette, dark).let { if (dark && pureBlack) it.blackened() else it }.contrasted(contrast, dark)
+    }
+    val extended = remember(dark, contrast) { (if (dark) DarkExtended else LightExtended).contrasted(contrast, dark) }
+    CompositionLocalProvider(LocalCorners provides corners, LocalDark provides dark, LocalExtendedColors provides extended) {
+        MaterialTheme(
+            colorScheme = animateColorScheme(scheme),
+            motionScheme = if (bouncy) MotionScheme.expressive() else MotionScheme.standard(),
+            shapes = remember(corners) { scaledShapes(corners) },
+            content = content,
+        )
+    }
+}
+
+/** Null where the phone has no colours to give. */
+private fun wallpaperScheme(context: Context, dark: Boolean): ColorScheme? =
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) null else if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+
+/** The app's own colours, turned to an accent, for phones without wallpaper colours or with them switched off. */
+fun builtInScheme(dark: Boolean, accentHue: Float): ColorScheme = (if (dark) DarkColors else LightColors).rotateHue(accentHue)
+
+/** Rounding set in Settings, as a factor on every corner; see [corner]. */
+val LocalCorners = staticCompositionLocalOf { 1f }
+
+/** Whether the dark theme is on, whoever chose it. */
+val LocalDark = staticCompositionLocalOf { false }
+
+/** The preferences, for parts far below the view model. */
+val LocalPrefs = staticCompositionLocalOf { UiPrefs() }
+
+/**
+ * The green of a right answer, which Material has no role for. Like the error red of a wrong one it follows neither
+ * the accent nor the palette, so right and wrong look the same in every theme.
+ */
 @Immutable
 data class ExtendedColors(
     val success: Color,
     val onSuccess: Color,
     val successContainer: Color,
     val onSuccessContainer: Color,
-)
+) {
+    /** Moved towards black, or white in the dark theme, just as [contrasted] does with the error colors. */
+    internal fun contrasted(level: Contrast, dark: Boolean): ExtendedColors {
+        val ink = if (dark) Color.White else Color.Black
+        return copy(success = lerp(success, ink, 0.35f * level.amount), onSuccessContainer = lerp(onSuccessContainer, ink, level.amount))
+    }
+}
 
-private val LightExtended = ExtendedColors(Color(0xFF2E6C30), Color.White, Color(0xFFB1F2A9), Color(0xFF002203))
-private val DarkExtended = ExtendedColors(Color(0xFF96D68F), Color(0xFF003908), Color(0xFF14531A), Color(0xFFB1F2A9))
+internal val LightExtended = ExtendedColors(Color(0xFF2E6C30), Color.White, Color(0xFFB1F2A9), Color(0xFF002203))
+internal val DarkExtended = ExtendedColors(Color(0xFF96D68F), Color(0xFF003908), Color(0xFF14531A), Color(0xFFB1F2A9))
 
 val LocalExtendedColors = staticCompositionLocalOf { LightExtended }
 
@@ -68,29 +157,57 @@ object FeColors {
     val extended: ExtendedColors @Composable get() = LocalExtendedColors.current
 }
 
-private val FeShapes = Shapes(
-    extraSmall = RoundedCornerShape(6.dp),
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(32.dp),
-)
-
+/** A rounded corner of [size], scaled by the Corners setting. */
 @Composable
-fun FeTheme(themeMode: Int = 0, dynamicColor: Boolean = true, content: @Composable () -> Unit) {
-    val dark = when (themeMode) {
-        1 -> false
-        2 -> true
-        else -> isSystemInDarkTheme()
-    }
-    val context = LocalContext.current
-    val scheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
-            if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        dark -> DarkColors
-        else -> LightColors
-    }
-    CompositionLocalProvider(LocalExtendedColors provides if (dark) DarkExtended else LightExtended) {
-        MaterialTheme(colorScheme = scheme, shapes = FeShapes, content = content)
-    }
+@ReadOnlyComposable
+fun corner(size: Dp): RoundedCornerShape = RoundedCornerShape(size * LocalCorners.current)
+
+/** Material's corner sizes, scaled. */
+private fun scaledShapes(factor: Float): Shapes {
+    fun r(size: Int) = RoundedCornerShape((size * factor).dp)
+    return Shapes(
+        extraSmall = r(4), small = r(8), medium = r(12), large = r(16), extraLarge = r(28),
+        largeIncreased = r(20), extraLargeIncreased = r(32), extraExtraLarge = r(48),
+    )
+}
+
+/** The primary colour of the built-in palette turned by [hueShift], for colour swatches. */
+fun accentSwatch(hueShift: Float): Color = LightColors.primary.tuned(hueShift, 1.7f)
+
+/** Theme changes fade between colours instead of snapping. */
+@Composable
+private fun animateColorScheme(target: ColorScheme): ColorScheme {
+    val spec = tween<Color>(400)
+    @Composable
+    fun a(c: Color) = animateColorAsState(c, spec, label = "scheme").value
+    return target.copy(
+        primary = a(target.primary),
+        onPrimary = a(target.onPrimary),
+        primaryContainer = a(target.primaryContainer),
+        onPrimaryContainer = a(target.onPrimaryContainer),
+        secondary = a(target.secondary),
+        onSecondary = a(target.onSecondary),
+        secondaryContainer = a(target.secondaryContainer),
+        onSecondaryContainer = a(target.onSecondaryContainer),
+        tertiary = a(target.tertiary),
+        onTertiary = a(target.onTertiary),
+        tertiaryContainer = a(target.tertiaryContainer),
+        onTertiaryContainer = a(target.onTertiaryContainer),
+        background = a(target.background),
+        onBackground = a(target.onBackground),
+        surface = a(target.surface),
+        onSurface = a(target.onSurface),
+        surfaceVariant = a(target.surfaceVariant),
+        onSurfaceVariant = a(target.onSurfaceVariant),
+        outline = a(target.outline),
+        outlineVariant = a(target.outlineVariant),
+        surfaceContainerLowest = a(target.surfaceContainerLowest),
+        surfaceContainerLow = a(target.surfaceContainerLow),
+        surfaceContainer = a(target.surfaceContainer),
+        surfaceContainerHigh = a(target.surfaceContainerHigh),
+        surfaceContainerHighest = a(target.surfaceContainerHighest),
+        error = a(target.error),
+        errorContainer = a(target.errorContainer),
+        onErrorContainer = a(target.onErrorContainer),
+    )
 }

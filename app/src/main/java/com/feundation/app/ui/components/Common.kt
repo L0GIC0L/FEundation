@@ -2,8 +2,6 @@ package com.feundation.app.ui.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Casino
@@ -48,15 +45,21 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.feundation.app.ui.expressive.Badge
+import com.feundation.app.ui.expressive.ShapeBadge
+import com.feundation.app.ui.theme.corner
 import kotlin.math.roundToInt
 
 fun topicIcon(id: String): ImageVector = when (id) {
@@ -121,12 +124,11 @@ fun SectionHeader(title: String, modifier: Modifier = Modifier, trailing: @Compo
 }
 
 @Composable
-fun TopicBadge(id: String, number: Int, size: Dp = 40.dp, container: Color = MaterialTheme.colorScheme.secondaryContainer) {
-    Surface(shape = CircleShape, color = container, modifier = Modifier.size(size)) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(topicIcon(id), contentDescription = "Topic $number", modifier = Modifier.size(size * 0.55f), tint = MaterialTheme.colorScheme.onSecondaryContainer)
-        }
-    }
+fun TopicBadge(id: String, number: Int, size: Dp = 40.dp, container: Color = MaterialTheme.colorScheme.secondaryContainer, active: Boolean = false) {
+    ShapeBadge(
+        topicIcon(id), Badge.COOKIE, container, MaterialTheme.colorScheme.onSecondaryContainer,
+        Modifier.semantics { contentDescription = "Topic $number" }, size, active,
+    )
 }
 
 @Composable
@@ -207,5 +209,6 @@ fun KeyValue(label: String, value: String, modifier: Modifier = Modifier) {
     }
 }
 
+@Composable
 fun Modifier.clickableRounded(onClick: () -> Unit): Modifier =
-    this.clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick)
+    this.clip(corner(12.dp)).clickable(onClick = onClick)

@@ -126,7 +126,7 @@ private fun TopicList(user: UserData, modifier: Modifier, selectedId: String?, o
                     MasteryBar(p.mastery, Modifier.padding(top = 6.dp), label = "${p.topic.minQ}–${p.topic.maxQ} questions · ${pct(p.mastery)} mastered" + if (p.cardsDue > 0) " · ${p.cardsDue} cards due" else "")
                 },
                 leadingContent = {
-                    TopicBadge(p.topic.id, p.topic.number, container = if (isSel) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.secondaryContainer)
+                    TopicBadge(p.topic.id, p.topic.number, container = if (isSel) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.secondaryContainer, active = isSel)
                 },
                 trailingContent = {
                     if (p.topic.id in user.topicsRead) Icon(Icons.Outlined.CheckCircle, contentDescription = "Notes reviewed", tint = MaterialTheme.colorScheme.primary)

@@ -1,5 +1,6 @@
 package com.feundation.app.ui
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,13 +18,14 @@ import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -31,16 +33,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.feundation.app.data.ContentLibrary
 import com.feundation.app.data.Question
 import com.feundation.app.data.QuizMode
+import com.feundation.app.ui.adaptive.Fold
+import com.feundation.app.ui.adaptive.LocalFold
+import com.feundation.app.ui.adaptive.rememberFold
+import com.feundation.app.ui.motion.AnimationSpeed
+import com.feundation.app.ui.motion.Screens
+import com.feundation.app.ui.motion.screen
 import com.feundation.app.ui.screens.CardSessionScreen
 import com.feundation.app.ui.screens.CardsScreen
 import com.feundation.app.ui.screens.FocusScreen
@@ -59,6 +67,8 @@ import com.feundation.app.ui.screens.SettingsScreen
 import com.feundation.app.ui.screens.ToolScreen
 import com.feundation.app.ui.screens.ToolsScreen
 import com.feundation.app.ui.screens.TopicDetailScreen
+import com.feundation.app.ui.theme.FeTheme
+import com.feundation.app.ui.theme.LocalDark
 
 val LocalContent = staticCompositionLocalOf<ContentLibrary> { error("Content not loaded") }
 
@@ -97,6 +107,8 @@ private val topDestinations = listOf(
     TopDest(Routes.PROGRESS, "Progress", Icons.Outlined.Insights, Icons.Filled.Insights),
 )
 
+private val tabRoutes = topDestinations.map { it.route }.toSet()
+
 /** Start a quiz session and open the quiz screen. */
 fun NavController.startQuiz(
     vm: AppViewModel,
@@ -119,8 +131,32 @@ fun NavController.navigateTop(route: String) {
     }
 }
 
+/** The whole app in the look chosen in Settings. Until that is read the splash screen covers the app. */
 @Composable
-fun FeApp(vm: AppViewModel) {
+fun FeApp(vm: AppViewModel, fold: Fold = rememberFold()) {
+    val look by vm.look.collectAsStateWithLifecycle()
+    val prefs = look ?: return
+    SideEffect { AnimationSpeed.user = prefs.motionSpeed.factor }
+    FeTheme(prefs) {
+        SystemBarIcons()
+        CompositionLocalProvider(LocalFold provides fold) { AppShell(vm) }
+    }
+}
+
+/** Android picks the color of the icons in its bars by its own theme, which is not always the app's. */
+@Composable
+private fun SystemBarIcons() {
+    val view = LocalView.current
+    val dark = LocalDark.current
+    val activity = LocalActivity.current
+    LaunchedEffect(activity, dark) {
+        val window = activity?.window ?: return@LaunchedEffect
+        WindowCompat.getInsetsController(window, view).run { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark }
+    }
+}
+
+@Composable
+private fun AppShell(vm: AppViewModel) {
     val content by vm.content.collectAsStateWithLifecycle()
     val ready by vm.ready.collectAsStateWithLifecycle()
     val loaded = content
@@ -138,7 +174,7 @@ fun FeApp(vm: AppViewModel) {
         }
         val immersive = route == Routes.QUIZ || route == Routes.CARD_SESSION
         val layoutType = if (immersive) NavigationSuiteType.None
-        else NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(currentWindowAdaptiveInfo())
+        else NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(currentWindowAdaptiveInfoV2())
 
         NavigationSuiteScaffold(
             layoutType = layoutType,
@@ -157,25 +193,25 @@ fun FeApp(vm: AppViewModel) {
                 }
             },
         ) {
-            NavHost(nav, startDestination = Routes.HOME) {
-                composable(Routes.HOME) { HomeScreen(vm, nav) }
-                composable(Routes.LEARN) { LearnScreen(vm, nav) }
-                composable(Routes.PRACTICE) { PracticeScreen(vm, nav) }
-                composable(Routes.CARDS) { CardsScreen(vm, nav) }
-                composable(Routes.PROGRESS) { ProgressScreen(vm, nav) }
-                composable(Routes.TOPIC) { e -> TopicDetailScreen(vm, nav, e.arguments?.getString("id").orEmpty()) }
-                composable(Routes.QUIZ) { QuizScreen(vm, nav) }
-                composable(Routes.RESULTS) { ResultsScreen(vm, nav) }
-                composable(Routes.CARD_SESSION) { CardSessionScreen(vm, nav) }
-                composable(Routes.FORMULAS) { FormulasScreen(nav) }
-                composable(Routes.TOOLS) { ToolsScreen(nav) }
-                composable(Routes.TOOL) { e -> ToolScreen(nav, e.arguments?.getString("id").orEmpty()) }
-                composable(Routes.FOCUS) { FocusScreen(vm, nav) }
-                composable(Routes.PLAN) { PlanScreen(vm, nav) }
-                composable(Routes.GUIDE) { GuideScreen(nav) }
-                composable(Routes.SETTINGS) { SettingsScreen(vm, nav) }
-                composable(Routes.SEARCH) { SearchScreen(vm, nav) }
-                composable(Routes.QLIST) { e -> QuestionListScreen(vm, nav, e.arguments?.getString("kind").orEmpty()) }
+            Screens(nav, Routes.HOME, tabRoutes) {
+                screen(Routes.HOME) { HomeScreen(vm, nav) }
+                screen(Routes.LEARN) { LearnScreen(vm, nav) }
+                screen(Routes.PRACTICE) { PracticeScreen(vm, nav) }
+                screen(Routes.CARDS) { CardsScreen(vm, nav) }
+                screen(Routes.PROGRESS) { ProgressScreen(vm, nav) }
+                screen(Routes.TOPIC) { e -> TopicDetailScreen(vm, nav, e.arguments?.getString("id").orEmpty()) }
+                screen(Routes.QUIZ) { QuizScreen(vm, nav) }
+                screen(Routes.RESULTS) { ResultsScreen(vm, nav) }
+                screen(Routes.CARD_SESSION) { CardSessionScreen(vm, nav) }
+                screen(Routes.FORMULAS) { FormulasScreen(nav) }
+                screen(Routes.TOOLS) { ToolsScreen(nav) }
+                screen(Routes.TOOL) { e -> ToolScreen(nav, e.arguments?.getString("id").orEmpty()) }
+                screen(Routes.FOCUS) { FocusScreen(vm, nav) }
+                screen(Routes.PLAN) { PlanScreen(vm, nav) }
+                screen(Routes.GUIDE) { GuideScreen(nav) }
+                screen(Routes.SETTINGS) { SettingsScreen(vm, nav) }
+                screen(Routes.SEARCH) { SearchScreen(vm, nav) }
+                screen(Routes.QLIST) { e -> QuestionListScreen(vm, nav, e.arguments?.getString("kind").orEmpty()) }
             }
         }
     }

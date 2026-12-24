@@ -16,7 +16,8 @@ An Android study app for the **NCEES FE Electrical and Computer** exam, built wi
 | **Progress** | Exam-weighted readiness, accuracy, streak, a 16-week activity heatmap, score trend, and every topic ranked by *exam weight × weakness*. |
 | **Study plan** | Week-by-week plan from your exam date and hours per week; it re-balances as your mastery changes and reserves the final weeks for mocks and review. |
 | **Calculators** | Phasor/complex math, number bases and two's complement, Boolean truth tables, three-phase power, interest factors, decibels, series/parallel, and RLC resonance — for checking your hand work. |
-| **Also** | Global search, mistakes list, saved questions, a Pomodoro focus timer that counts toward your streak, an exam-day guide (format, approved calculators, calculator skills, strategy), daily reminder notifications, light/dark/dynamic color, and backup/restore of all progress to a file in a folder you choose. |
+| **Also** | Global search, mistakes list, saved questions, a Pomodoro focus timer that counts toward your streak, an exam-day guide (format, approved calculators, calculator skills, strategy), daily reminder notifications, and backup/restore of all progress to a file in a folder you choose. |
+| **Settings** | A searchable list with live previews: light, dark or pure black; colors from the wallpaper (Material You), eleven accents or any hue; palettes, contrast and corners; springs that bounce or glide, their speed, and **Reduce motion**. Right and wrong answers keep their green and red in every theme. |
 
 Content: 445 practice questions (260 numeric-entry, the rest single-answer or select-all), weighted toward the knowledge areas with the most exam questions, plus 203 flashcards and 206 formulas. Every numeric answer was checked with an independent calculation.
 
@@ -34,15 +35,16 @@ These were rendered off-device with the fallback color scheme; on a phone the co
 - **Inner screen**: navigation rail and two-pane layouts — e.g. topic list beside the topic, and the quiz question beside the scratchpad/reference/notes panel.
 - **Fold-aware split**: when the device reports a vertical hinge, two-pane layouts split exactly at the fold.
 - **Tabletop posture** (half-open, sitting on a desk): quizzes put the question on the top half and the answer choices on the bottom half.
+- **Half open**: the home screen, the progress screen and the settings split at the hinge, so no card lies across it.
 - Folding and unfolding keeps your place (no activity restart) and quiz state lives in a ViewModel.
 
 ## Build
 
-Requirements: Android Studio (Ladybug or newer) or the command line with JDK 17+ and the Android SDK (platform 36).
+Requirements: Android Studio (Ladybug or newer) or the command line with JDK 17+ and the Android SDK (platform 37).
 
 ```bash
 ./gradlew :app:assembleDebug        # build the debug APK
-./gradlew :app:testDebugUnitTest    # content + logic tests
+./gradlew :app:testDebugUnitTest    # content, logic and screen tests; -Proborazzi.test.record=true saves pictures in app/src/test/screenshots
 ./gradlew :app:installDebug         # install on a connected device
 ```
 

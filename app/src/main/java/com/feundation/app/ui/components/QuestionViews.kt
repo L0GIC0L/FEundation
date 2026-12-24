@@ -82,7 +82,8 @@ fun ChoiceItem(
         ChoiceState.CORRECT -> Triple(ext.successContainer, ext.onSuccessContainer, ext.success)
         ChoiceState.MISSED -> Triple(scheme.surface, scheme.onSurface, ext.success)
         ChoiceState.WRONG -> Triple(scheme.errorContainer, scheme.onErrorContainer, scheme.error)
-        ChoiceState.SELECTED -> Triple(scheme.secondaryContainer, scheme.onSecondaryContainer, scheme.secondary)
+        // Not a container of the theme: with some accents that is the green of a right answer or the red of a wrong one.
+        ChoiceState.SELECTED -> Triple(scheme.surfaceContainerHighest, scheme.onSurface, scheme.primary)
         ChoiceState.NEUTRAL -> Triple(scheme.surfaceContainerLow, scheme.onSurface, scheme.outlineVariant)
     }
     val select = if (multi) Modifier.toggleable(value = selected, enabled = enabled, role = Role.Checkbox, onValueChange = { onClick() })
@@ -208,7 +209,7 @@ fun ReviewQuestionCard(
 ) {
     var expanded by rememberSaveable(q.id) { mutableStateOf(startExpanded) }
     val ext = FeColors.extended
-    OutlinedCard(onClick = { expanded = !expanded }, modifier = modifier.fillMaxWidth().animateContentSize()) {
+    OutlinedCard(onClick = { expanded = !expanded }, modifier = modifier.fillMaxWidth().animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec())) {
         Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (correct != null) {
