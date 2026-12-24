@@ -2,17 +2,13 @@ package com.feundation.app.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.LocalFireDepartment
@@ -43,6 +39,7 @@ import com.feundation.app.ui.AppViewModel
 import com.feundation.app.ui.LocalContent
 import com.feundation.app.ui.Routes
 import com.feundation.app.ui.components.ActivityHeatmap
+import com.feundation.app.ui.components.CardGrid
 import com.feundation.app.ui.components.MasteryBar
 import com.feundation.app.ui.components.ProgressRing
 import com.feundation.app.ui.components.ScoreTrend
@@ -65,13 +62,7 @@ fun ProgressScreen(vm: AppViewModel, nav: NavController) {
     val cards = user.days.values.sumOf { it.cards }
 
     Scaffold(topBar = { TopAppBar(title = { Text("Progress") }, actions = { TextButton(onClick = { nav.navigate(Routes.PLAN) }) { Text("Study plan") } }) }) { pad ->
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 330.dp),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = pad.calculateTopPadding() + 4.dp, bottom = pad.calculateBottomPadding() + 24.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.fillMaxSize(),
-        ) {
+        CardGrid(pad, first = {
             item {
                 OutlinedCard {
                     Row(Modifier.padding(20.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -113,6 +104,7 @@ fun ProgressScreen(vm: AppViewModel, nav: NavController) {
                     }
                 }
             }
+        }, second = {
             item {
                 val scores = user.sessions.filter { it.total >= 5 }.takeLast(20).map { (100.0 * it.correct / it.total).roundToInt() }
                 OutlinedCard {
@@ -153,6 +145,6 @@ fun ProgressScreen(vm: AppViewModel, nav: NavController) {
                     }
                 }
             }
-        }
+        })
     }
 }

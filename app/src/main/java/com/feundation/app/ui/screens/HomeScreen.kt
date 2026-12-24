@@ -1,28 +1,25 @@
 package com.feundation.app.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.EventNote
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.automirrored.outlined.EventNote
 import androidx.compose.material.icons.outlined.Functions
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.Search
@@ -31,6 +28,7 @@ import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.TipsAndUpdates
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
@@ -69,6 +67,7 @@ import com.feundation.app.data.today
 import com.feundation.app.ui.AppViewModel
 import com.feundation.app.ui.LocalContent
 import com.feundation.app.ui.Routes
+import com.feundation.app.ui.components.CardGrid
 import com.feundation.app.ui.components.ExamDateDialog
 import com.feundation.app.ui.components.MasteryBar
 import com.feundation.app.ui.components.ProgressRing
@@ -109,13 +108,7 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
             )
         },
     ) { pad ->
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 330.dp),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = pad.calculateTopPadding() + 4.dp, bottom = pad.calculateBottomPadding() + 24.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.fillMaxSize(),
-        ) {
+        CardGrid(pad, first = {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Text("$greeting.", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(bottom = 4.dp))
             }
@@ -130,7 +123,8 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
                                 Text(if (days > 0) "$days days" else if (days == 0L) "Exam day!" else "Exam passed", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.SemiBold)
                                 Text("until the FE · ${formatDay(exam, "MMM d")}", style = MaterialTheme.typography.bodyMedium)
                                 Spacer(Modifier.height(8.dp))
-                                OutlinedButton(onClick = { showDate = true }) { Text("Change date") }
+                                val onCard = MaterialTheme.colorScheme.onPrimaryContainer
+                                OutlinedButton(onClick = { showDate = true }, border = BorderStroke(1.dp, onCard.copy(alpha = 0.5f)), colors = ButtonDefaults.outlinedButtonColors(contentColor = onCard)) { Text("Change date") }
                             } else {
                                 Text("Set your exam date", style = MaterialTheme.typography.titleLarge)
                                 Text("Unlocks a countdown and a week-by-week study plan.", style = MaterialTheme.typography.bodyMedium)
@@ -209,6 +203,7 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
                     }
                 }
             }
+        }, second = {
             // Focus next
             item {
                 val focus = progress.sortedByDescending { it.priority }.take(3)
@@ -271,7 +266,7 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
                     ToolTile("Flashcards", Icons.Outlined.Style) { nav.navigate(Routes.CARDS) }
                 }
             }
-        }
+        })
     }
 
     if (showDate) {

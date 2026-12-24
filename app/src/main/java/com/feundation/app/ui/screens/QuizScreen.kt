@@ -469,7 +469,8 @@ private fun NavigatorGrid(s: QuizSession, onSelect: (Int) -> Unit, onSubmit: () 
                 val container = when {
                     revealed && correct -> ext.successContainer
                     revealed -> MaterialTheme.colorScheme.errorContainer
-                    answered -> MaterialTheme.colorScheme.secondaryContainer
+                    // Neither green nor red, whatever the accent.
+                    answered -> MaterialTheme.colorScheme.inverseSurface
                     else -> MaterialTheme.colorScheme.surfaceContainerHigh
                 }
                 Surface(
@@ -484,7 +485,7 @@ private fun NavigatorGrid(s: QuizSession, onSelect: (Int) -> Unit, onSubmit: () 
                     modifier = Modifier.size(44.dp),
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Text("${i + 1}", style = MaterialTheme.typography.labelLarge, color = if (i in s.flagged) MaterialTheme.colorScheme.tertiary else Color.Unspecified)
+                        Text("${i + 1}", style = MaterialTheme.typography.labelLarge, color = if (i in s.flagged && container != MaterialTheme.colorScheme.inverseSurface) MaterialTheme.colorScheme.tertiary else Color.Unspecified)
                     }
                 }
             }

@@ -27,9 +27,6 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -56,6 +53,7 @@ import com.feundation.app.ui.Routes
 import com.feundation.app.ui.components.SectionHeader
 import com.feundation.app.ui.components.TwoPane
 import com.feundation.app.ui.components.formatDuration
+import com.feundation.app.ui.expressive.ConnectedChoice
 import com.feundation.app.ui.startQuiz
 import java.text.DateFormat
 import java.util.Date
@@ -111,23 +109,14 @@ private fun BuilderCard(vm: AppViewModel, nav: NavController, user: UserData) {
     OutlinedCard {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Build a quiz", style = MaterialTheme.typography.titleLarge)
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                SegmentedButton(selected = mode == QuizMode.PRACTICE, onClick = { mode = QuizMode.PRACTICE }, shape = SegmentedButtonDefaults.itemShape(0, 2)) { Text("Practice") }
-                SegmentedButton(selected = mode == QuizMode.TEST, onClick = { mode = QuizMode.TEST }, shape = SegmentedButtonDefaults.itemShape(1, 2)) { Text("Timed test") }
-            }
+            ConnectedChoice(listOf("Practice", "Timed test"), if (mode == QuizMode.PRACTICE) 0 else 1) { mode = if (it == 0) QuizMode.PRACTICE else QuizMode.TEST }
             Text(
                 if (mode == QuizMode.PRACTICE) "Instant feedback and an explanation after each question."
                 else "Exam conditions: 3 min per question, no feedback until you submit.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text("Questions from", style = MaterialTheme.typography.labelLarge)
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                QuestionSource.entries.forEachIndexed { i, s ->
-                    SegmentedButton(selected = source == s, onClick = { source = s }, shape = SegmentedButtonDefaults.itemShape(i, QuestionSource.entries.size)) {
-                        Text(s.label, maxLines = 1)
-                    }
-                }
-            }
+            ConnectedChoice(QuestionSource.entries.map { it.label }, source.ordinal) { source = QuestionSource.entries[it] }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Topics (${chosen.size}/17)", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
                 TextButton(onClick = { chosen = content.topics.map { it.id }.toSet() }) { Text("All") }

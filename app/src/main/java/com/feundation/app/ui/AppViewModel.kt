@@ -24,6 +24,7 @@ import com.feundation.app.data.Rating
 import com.feundation.app.data.SessionRecord
 import com.feundation.app.data.Srs
 import com.feundation.app.data.TopicScore
+import com.feundation.app.data.UiPrefs
 import com.feundation.app.data.UserData
 import com.feundation.app.data.today
 import com.feundation.app.data.updateDay
@@ -35,6 +36,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -78,6 +81,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val ready: StateFlow<Boolean> = combine(_content, loadedUser) { c, u -> c != null && u != null }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
+    private val _look = MutableStateFlow<UiPrefs?>(null)
+
+    /** The look and motion chosen in Settings; null until they are read. */
+    val look: StateFlow<UiPrefs?> = _look.asStateFlow()
+
     private val _quiz = MutableStateFlow<QuizSession?>(null)
     val quiz: StateFlow<QuizSession?> = _quiz.asStateFlow()
 
@@ -98,6 +106,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             _content.value = withContext(Dispatchers.Default) { ContentLibrary.load(getApplication()) }
         }
         viewModelScope.launch {
+            _look.value = loadedUser.filterNotNull().first().look
+            // The screen follows a finger on the color slider at once. Of what comes while one look is being saved, only the last is saved next.
+            _look.drop(1).filterNotNull().collect { look -> repo.update { it.copy(look = look) } }
+        }
+        viewModelScope.launch {
             loadedUser.collect { u ->
                 if (u != null && !_focus.value.running) {
                     val ms = u.focusMinutes * 60_000L
@@ -112,6 +125,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     // ---------- Settings ----------
+    fun changeLook(change: UiPrefs.() -> UiPrefs) = _look.update { it?.change() }
     fun setExamDate(day: Long?) = update { it.copy(examDate = day) }
     fun setReminder(enabled: Boolean, hour: Int, minute: Int) {
         update { it.copy(reminderEnabled = enabled, reminderHour = hour, reminderMinute = minute) }
@@ -127,7 +141,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun resetProgress() = update { u ->
         UserData(
             examDate = u.examDate, dailyGoal = u.dailyGoal, newCardsPerDay = u.newCardsPerDay,
-            themeMode = u.themeMode, dynamicColor = u.dynamicColor, hoursPerWeek = u.hoursPerWeek,
+            look = u.look, hoursPerWeek = u.hoursPerWeek,
             reminderEnabled = u.reminderEnabled, reminderHour = u.reminderHour, reminderMinute = u.reminderMinute,
             focusMinutes = u.focusMinutes, breakMinutes = u.breakMinutes,
         )
@@ -155,6 +169,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             } ?: return@async "Couldn't open that file"
             val restored = Backup.decode(text) ?: return@async "That file isn't an FEundation backup"
             repo.update { restored }
+            _look.value = restored.look
             val ctx = getApplication<Application>()
             if (restored.reminderEnabled) ReminderWorker.schedule(ctx, restored.reminderHour, restored.reminderMinute)
             else ReminderWorker.cancel(ctx)

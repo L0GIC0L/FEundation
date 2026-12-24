@@ -1,0 +1,231 @@
+package com.feundation.app.ui
+
+import android.os.Looper
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.feundation.app.data.AccentColor
+import com.feundation.app.data.Corners
+import com.feundation.app.data.PaletteStyle
+import com.feundation.app.data.QType
+import com.feundation.app.data.QuizMode
+import com.feundation.app.data.ThemeMode
+import com.feundation.app.data.UiPrefs
+import com.feundation.app.ui.adaptive.Fold
+import com.github.takahirom.roborazzi.captureScreenRoboImage
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** The whole app with a made-up student. With -Proborazzi.test.record=true it leaves pictures in src/test/screenshots. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w411dp-h891dp-xhdpi")
+class AppTest {
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private lateinit var model: AppViewModel
+
+    private val builtIn = UiPrefs(theme = ThemeMode.LIGHT, dynamicColor = false)
+
+    private fun await(condition: () -> Boolean) = compose.waitUntil(20_000) { shadowOf(Looper.getMainLooper()).idle(); condition() }
+
+    private fun open(prefs: UiPrefs = builtIn, fold: Fold = Fold()) {
+        // A factory of its own: the usual one keeps the Application of the first test for all of them.
+        model = ViewModelProvider(compose.activity, viewModelFactory { initializer { AppViewModel(compose.activity.application) } })[AppViewModel::class.java]
+        await { model.ready.value && model.look.value != null }
+        val student = sampleStudent(model.content.value!!)
+        model.update { student.copy(look = it.look) }
+        model.changeLook { prefs }
+        await { model.user.value == student.copy(look = prefs) }
+        compose.setContent { FeApp(model, fold) }
+        compose.waitForIdle()
+    }
+
+    private fun tap(text: String) {
+        compose.onAllNodesWithText(text).onFirst().performClick()
+        compose.waitForIdle()
+    }
+
+    /** A tab's name can be a title on the page too; the tab comes after it. */
+    private fun tab(name: String) {
+        compose.onAllNodesWithText(name).onLast().performClick()
+        compose.waitForIdle()
+    }
+
+    private fun settings(page: String? = null) {
+        compose.onNodeWithContentDescription("Settings").performClick()
+        compose.waitForIdle()
+        if (page != null) tap(page)
+    }
+
+    private fun back() {
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+    }
+
+    private fun picture(name: String) = captureScreenRoboImage("src/test/screenshots/$name.png")
+
+    /** A right answer and a wrong one are on show at the end. */
+    private fun answerWrongly() {
+        val q = model.content.value!!.allQuestions.first { it.type == QType.SINGLE && it.stem.length < 90 }
+        compose.runOnUiThread { model.startQuiz("Quick 10", "quiz", QuizMode.PRACTICE, listOf(q)); model.choose(q.choices.indices.first { it !in q.correct }); model.check() }
+    }
+
+    private fun tour(name: String, prefs: UiPrefs) {
+        open(prefs)
+        picture("$name-home")
+        for (tab in listOf("Learn", "Practice", "Cards", "Progress")) {
+            tab(tab)
+            picture("$name-${tab.lowercase()}")
+        }
+        tab("Home")
+        settings()
+        picture("$name-settings")
+        tap("Look")
+        picture("$name-look")
+        back()
+        tap("Study")
+        picture("$name-study")
+        back()
+        back()
+        tap("Quick 10")
+        answerWrongly()
+        compose.waitForIdle()
+        picture("$name-quiz")
+    }
+
+    @Test fun light() = tour("light", builtIn)
+
+    @Test fun dark() = tour("dark", builtIn.copy(theme = ThemeMode.DARK))
+
+    @Test fun another() = tour("another", UiPrefs(theme = ThemeMode.DARK, dynamicColor = false, pureBlack = true, accent = AccentColor.RED, palette = PaletteStyle.PLAYFUL, corners = Corners.SHARP))
+
+    @Test
+    fun settingsChangeTheLookAndAreKept() {
+        open()
+        settings("Look")
+        compose.onNodeWithText("Dark").performScrollTo().performClick()
+        compose.onNodeWithText("Sharp").performScrollTo().performClick()
+        compose.waitForIdle()
+        val wanted = builtIn.copy(theme = ThemeMode.DARK, corners = Corners.SHARP)
+        assertEquals(wanted, model.look.value)
+        await { model.user.value.look == wanted }
+    }
+
+    @Test
+    fun accentsWaitForDynamicColorToGoOff() {
+        open(UiPrefs(theme = ThemeMode.LIGHT))
+        settings("Look")
+        compose.onNodeWithContentDescription("Teal").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText("Dynamic color").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Teal").performScrollTo().performClick()
+        compose.waitForIdle()
+        assertEquals(AccentColor.TEAL, model.look.value!!.accent)
+    }
+
+    @Test
+    fun theSearchFindsASettingAndChangesIt() {
+        open()
+        settings("Search settings")
+        compose.onNode(hasSetTextAction()).performTextInput("reduce mot")
+        compose.onNodeWithText("Reduce motion").performClick()
+        compose.waitForIdle()
+        assertTrue(model.look.value!!.reduceMotion)
+        picture("light-search")
+    }
+
+    @Test
+    fun theDailyGoalFollowsItsSlider() {
+        open()
+        settings("Study")
+        compose.onNodeWithContentDescription("Daily question goal").performSemanticsAction(SemanticsActions.SetProgress) { it(52f) }
+        await { model.user.value.dailyGoal == 50 }
+        compose.onNodeWithText("50 questions").assertExists()
+    }
+
+    @Test
+    fun theResetsAskFirstAndKeepToTheirOwn() {
+        open()
+        val answered = model.user.value.questionStats
+        settings("Backup and reset")
+        compose.onNodeWithText("Reset look and motion").performScrollTo().performClick()
+        compose.onNode(hasText("Reset") and hasClickAction()).performClick()
+        await { model.user.value.look == UiPrefs() }
+        assertEquals(answered, model.user.value.questionStats)
+        model.changeLook { copy(corners = Corners.SHARP) }
+        compose.onNodeWithText("Reset progress").performScrollTo().performClick()
+        compose.onNode(hasText("Reset") and hasClickAction()).performClick()
+        await { model.user.value.questionStats.isEmpty() }
+        assertEquals(Corners.SHARP, model.look.value!!.corners)
+        await { model.user.value.look.corners == Corners.SHARP }
+    }
+
+    @Test
+    fun backGoesThroughSettingsToHome() {
+        open()
+        settings("Motion")
+        picture("light-motion")
+        back()
+        compose.onNodeWithText("Search settings").assertIsDisplayed()
+        back()
+        compose.onNodeWithText("Focus next").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "w841dp-h701dp-xhdpi")
+    fun cardsKeepClearOfAHingeInTheMiddle() {
+        // 841 dp at two pixels each, with a hinge of 20 pixels.
+        val hinge = Rect(831f, 0f, 851f, 1402f)
+        open(fold = Fold(book = true, hinge = hinge))
+        fun sides(left: String, right: String) {
+            val l = compose.onNodeWithText(left).fetchSemanticsNode().boundsInWindow
+            val r = compose.onNodeWithText(right).fetchSemanticsNode().boundsInWindow
+            assertTrue("$left $l", l.right <= hinge.left)
+            assertTrue("$right $r", r.left >= hinge.right)
+        }
+        sides("Today", "Mock exam")
+        picture("book-home")
+        tab("Progress")
+        sides("Readiness", "Score trend")
+        tab("Home")
+        settings("Look")
+        picture("book-look")
+    }
+
+    @Test
+    @Config(qualifiers = "w701dp-h841dp-xhdpi")
+    fun settingsKeepClearOfAHingeAcross() {
+        val hinge = Rect(0f, 831f, 1402f, 851f)
+        open(fold = Fold(tabletop = true, hinge = hinge))
+        settings("Look")
+        val rows = compose.onAllNodes(hasScrollAction()).fetchSemanticsNodes().maxOf { it.boundsInWindow.top }
+        assertTrue("$rows", rows >= hinge.bottom)
+        picture("tabletop-look")
+    }
+}

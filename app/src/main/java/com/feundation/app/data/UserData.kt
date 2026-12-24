@@ -19,8 +19,11 @@ data class UserData(
     val examDate: Long? = null, // epoch day
     val dailyGoal: Int = 20,
     val newCardsPerDay: Int = 15,
-    val themeMode: Int = 0, // 0 = system, 1 = light, 2 = dark
+    /** Only read, from data saved before there was [look]: 0 = system, 1 = light, 2 = dark. */
+    val themeMode: Int = 0,
+    /** Only read, as [themeMode]. */
     val dynamicColor: Boolean = true,
+    val look: UiPrefs = UiPrefs(theme = ThemeMode.entries.getOrElse(themeMode) { ThemeMode.SYSTEM }, dynamicColor = dynamicColor),
     val hoursPerWeek: Int = 8,
     val reminderEnabled: Boolean = false,
     val reminderHour: Int = 19,
@@ -91,7 +94,8 @@ fun UserData.updateDay(epochDay: Long = today(), f: (DayLog) -> DayLog): UserDat
     copy(days = days + (epochDay to f(day(epochDay))))
 
 object UserDataSerializer : Serializer<UserData> {
-    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
+    // coerceInputValues: a choice this version does not know goes back to its default instead of losing all progress.
+    private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true; encodeDefaults = false }
     override val defaultValue: UserData = UserData()
 
     override suspend fun readFrom(input: InputStream): UserData = try {
@@ -116,7 +120,7 @@ private data class BackupFile(
 
 object Backup {
     private const val APP = "feundation"
-    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false; prettyPrint = true }
+    private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true; encodeDefaults = false; prettyPrint = true }
 
     fun encode(data: UserData, now: Long = System.currentTimeMillis()): String =
         json.encodeToString(BackupFile.serializer(), BackupFile(APP, 1, now, data))
