@@ -39,6 +39,7 @@ jobs:
           name: feundation-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 7
 
       - name: Upload test and lint reports
         if: always()
@@ -49,3 +50,4 @@ jobs:
             app/build/reports/tests/
             app/build/reports/lint-results-debug.html
           if-no-files-found: ignore
+          retention-days: 7
