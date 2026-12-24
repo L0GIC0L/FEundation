@@ -50,7 +50,16 @@ The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
 ### GitHub Actions
 
-`.github/workflows/build.yml` builds the debug APK, runs the unit tests and lint on every pull request and on every push to `main` (or on demand from the Actions tab). To get an APK without a computer: open the run on the **Actions** tab and download the `feundation-debug-apk` artifact. It is a zip that contains `app-debug.apk`. Each CI run signs with a fresh debug key, so Android won't install one build over another from a different run. Use **Settings → Back up progress** first, uninstall, install the new APK, then **Settings → Restore from backup**.
+`.github/workflows/build.yml` builds the APKs, runs the unit tests and lint on every pull request and on every push to `main` (or on demand from the Actions tab). To get an APK without a computer: open the run on the **Actions** tab and download the `feundation-debug-apk` artifact. It is a zip that contains `app-debug.apk`. Each CI run signs with a fresh debug key, so Android won't install one build over another from a different run. Use **Settings → Back up progress** first, uninstall, install the new APK, then **Settings → Restore from backup**.
+
+### Releasing
+
+Raise `versionCode` and `versionName` in `app/build.gradle.kts` and write what is new to
+`fastlane/metadata/android/en-US/changelogs/(versionCode).txt`. Once that is merged into `main`, the workflow Release
+tests, builds, signs and publishes it. Changes that leave the version alone release nothing. The secret `RELEASE_KEY`
+holds the signing key in Base64. Without it, or with another key than the latest release has, nothing is published.
+
+Get releases from the [latest release](../../releases/latest). They have one private key, so each installs over the one before.
 
 ## Editing or adding content
 
