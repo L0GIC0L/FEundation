@@ -54,6 +54,8 @@ jobs:
     needs: check
     if: needs.check.outputs.new == 'true'
     uses: ./.github/workflows/build.yml
+    with:
+      for-release: true
 
   publish:
     needs: build
@@ -66,10 +68,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/download-artifact@v7
+      - name: Get the APK from the build
+        uses: actions/cache/restore@v4
         with:
-          name: feundation-release-apk
-          path: apk
+          path: app/build/outputs/apk/release/app-release.apk
+          key: release-apk-${{ github.run_id }}
+          fail-on-cache-miss: true
 
       - name: Fetch the latest release, whose key must be the same
         env:
@@ -87,7 +91,7 @@ jobs:
         run: |
           key=$RUNNER_TEMP/release.keystore
           base64 -di <<<"$RELEASE_KEY" >"$key" || { echo "::error::RELEASE_KEY is not the Base64 text of the key."; exit 1; }
-          scripts/release.sh sign apk out "$key" old
+          scripts/release.sh sign app/build/outputs/apk/release out "$key" old
 
       - name: Publish
         env:
