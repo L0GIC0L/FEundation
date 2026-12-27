@@ -152,7 +152,7 @@ internal fun settingsPages(p: UiPrefs, user: UserData, act: SettingsActions): Li
                     action("Reset progress", "Clears answers, flashcard schedules, notes, bookmarks and history. Settings stay.", Icons.Rounded.DeleteForever, act.resetProgress)
                 },
                 group("About") {
-                    val about = "Progress is stored on this device and included in Android backup. Content follows the NCEES FE Electrical and Computer specification (July 2020). Always confirm current exam policies at ncees.org."
+                    val about = "Progress is stored on this device and included in Android backup. Content follows the NCEES FE Electrical and Computer specification (July 2020). Always confirm current exam policies at ncees.org. FEundation is an independent study aid, not affiliated with or endorsed by NCEES."
                     row("About the content", about) { RowFrame("About the content", about, Icons.Rounded.Info) }
                 },
             ),

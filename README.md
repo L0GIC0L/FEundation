@@ -81,3 +81,4 @@ Text supports light markup: `V_{th}` or `x_1` for subscripts, `x^{2}` for supers
 
 - Progress is stored locally (DataStore) and included in Android Auto Backup. **Settings → Back up progress** opens the system save screen so you can pick any folder, then saves everything (answers, flashcard schedules, notes, bookmarks, history, settings) there as a JSON file; **Restore from backup** loads it on any device.
 - The exam spec, fees, and calculator policy can change. Confirm them at ncees.org.
+- FEundation is an independent study aid. It is not affiliated with or endorsed by NCEES. NCEES is a trademark of the National Council of Examiners for Engineering and Surveying.
