@@ -1,6 +1,8 @@
 package com.feundation.app.ui.components
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,16 +23,12 @@ import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Cancel
 import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Lightbulb
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
@@ -42,6 +40,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -52,7 +52,9 @@ import com.feundation.app.data.Answer
 import com.feundation.app.data.QType
 import com.feundation.app.data.Question
 import com.feundation.app.data.QuizEngine
+import com.feundation.app.ui.motion.decorativeMotion
 import com.feundation.app.ui.theme.FeColors
+import com.feundation.app.ui.theme.corner
 import kotlin.math.abs
 
 enum class ChoiceState { NEUTRAL, SELECTED, CORRECT, WRONG, MISSED }
@@ -84,16 +86,19 @@ fun ChoiceItem(
         ChoiceState.WRONG -> Triple(scheme.errorContainer, scheme.onErrorContainer, scheme.error)
         // Not a container of the theme: with some accents that is the green of a right answer or the red of a wrong one.
         ChoiceState.SELECTED -> Triple(scheme.surfaceContainerHighest, scheme.onSurface, scheme.primary)
-        ChoiceState.NEUTRAL -> Triple(scheme.surfaceContainerLow, scheme.onSurface, scheme.outlineVariant)
+        ChoiceState.NEUTRAL -> Triple(scheme.surfaceContainer, scheme.onSurface, scheme.outlineVariant)
     }
+    val spec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>()
+    val fill by animateColorAsState(container, spec, label = "choice")
+    val line by animateColorAsState(border, spec, label = "choiceBorder")
     val select = if (multi) Modifier.toggleable(value = selected, enabled = enabled, role = Role.Checkbox, onValueChange = { onClick() })
     else Modifier.selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
     Surface(
-        color = container,
+        color = fill,
         contentColor = content,
-        shape = MaterialTheme.shapes.medium,
-        border = BorderStroke(if (state == ChoiceState.NEUTRAL) 1.dp else 2.dp, border),
-        modifier = Modifier.fillMaxWidth().then(select),
+        shape = corner(20.dp),
+        border = BorderStroke(if (state == ChoiceState.NEUTRAL) 1.dp else 2.dp, line),
+        modifier = Modifier.fillMaxWidth().clip(corner(20.dp)).then(select),
     ) {
         Row(Modifier.padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             if (multi) Checkbox(checked = selected, onCheckedChange = null, modifier = Modifier.padding(8.dp))
@@ -175,7 +180,7 @@ fun ExplanationCard(q: Question, correct: Boolean?, modifier: Modifier = Modifie
         false -> scheme.errorContainer to scheme.onErrorContainer
         null -> scheme.secondaryContainer to scheme.onSecondaryContainer
     }
-    Card(modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = container, contentColor = onContainer)) {
+    AppCard(modifier, container, onContainer, corner(20.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
@@ -208,8 +213,9 @@ fun ReviewQuestionCard(
     startExpanded: Boolean = false,
 ) {
     var expanded by rememberSaveable(q.id) { mutableStateOf(startExpanded) }
+    val turn by animateFloatAsState(if (expanded) 180f else 0f, MaterialTheme.motionScheme.fastSpatialSpec(), label = "expand")
     val ext = FeColors.extended
-    OutlinedCard(onClick = { expanded = !expanded }, modifier = modifier.fillMaxWidth().animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec())) {
+    AppCard(modifier.then(if (decorativeMotion()) Modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()) else Modifier), onClick = { expanded = !expanded }) {
         Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (correct != null) {
@@ -220,7 +226,7 @@ fun ReviewQuestionCard(
                 IconButton(onClick = onBookmark) {
                     Icon(if (bookmarked) Icons.Outlined.Bookmark else Icons.Outlined.BookmarkBorder, contentDescription = if (bookmarked) "Remove bookmark" else "Bookmark")
                 }
-                Icon(if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+                Icon(Icons.Outlined.ExpandMore, contentDescription = null, modifier = Modifier.padding(end = 8.dp).rotate(turn))
             }
             RichText(q.stem, style = MaterialTheme.typography.bodyLarge, maxLines = if (expanded) Int.MAX_VALUE else 3, modifier = Modifier.padding(end = 12.dp))
             if (expanded) {

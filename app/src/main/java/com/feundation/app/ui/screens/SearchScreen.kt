@@ -6,17 +6,19 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Clear
+import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,21 +35,19 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.feundation.app.data.Analytics
 import com.feundation.app.data.ContentLibrary
+import com.feundation.app.data.QuizMode
 import com.feundation.app.ui.AppViewModel
 import com.feundation.app.ui.LocalContent
 import com.feundation.app.ui.Routes
-import com.feundation.app.ui.components.BackTopBar
+import com.feundation.app.ui.components.AppCard
+import com.feundation.app.ui.components.AppPage
 import com.feundation.app.ui.components.EmptyState
 import com.feundation.app.ui.components.ReviewQuestionCard
 import com.feundation.app.ui.components.RichText
 import com.feundation.app.ui.components.SectionHeader
-import com.feundation.app.ui.components.clickableRounded
 import com.feundation.app.ui.components.plainText
 import com.feundation.app.ui.startQuiz
-import com.feundation.app.data.QuizMode
-import androidx.compose.material3.Button
-import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.BookmarkBorder
+import com.feundation.app.ui.theme.corner
 
 private sealed interface Hit {
     data class Note(val topicId: String, val heading: String, val text: String) : Hit
@@ -78,7 +78,7 @@ fun SearchScreen(vm: AppViewModel, nav: NavController) {
     val hits = remember(query) { search(content, query) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
-    Scaffold(topBar = { BackTopBar("Search", onBack = { nav.popBackStack() }) }) { pad ->
+    AppPage("Search", onBack = { nav.popBackStack() }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
             OutlinedTextField(
                 value = query,
@@ -95,15 +95,15 @@ fun SearchScreen(vm: AppViewModel, nav: NavController) {
             LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(hits) { hit ->
                     when (hit) {
-                        is Hit.Note -> OutlinedCard(Modifier.fillMaxWidth()) {
-                            Column(Modifier.clickableRounded { nav.navigate(Routes.topic(hit.topicId)) }.padding(14.dp)) {
+                        is Hit.Note -> AppCard(shape = corner(20.dp), onClick = { nav.navigate(Routes.topic(hit.topicId)) }) {
+                            Column(Modifier.padding(16.dp)) {
                                 Text("${content.topic(hit.topicId)?.short} · Notes · ${hit.heading}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                                 RichText(hit.text, style = MaterialTheme.typography.bodyMedium)
                             }
                         }
                         is Hit.FormulaHit -> FormulaCard(hit.f, "${content.topic(hit.topicId)?.short} · Formula")
-                        is Hit.Card -> OutlinedCard(Modifier.fillMaxWidth()) {
-                            Column(Modifier.padding(14.dp)) {
+                        is Hit.Card -> AppCard(shape = corner(20.dp)) {
+                            Column(Modifier.padding(16.dp)) {
                                 Text("${content.topic(hit.topicId)?.short} · Flashcard", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                                 RichText(hit.front, style = MaterialTheme.typography.titleSmall)
                                 RichText(hit.back, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -135,7 +135,7 @@ fun QuestionListScreen(vm: AppViewModel, nav: NavController, kind: String) {
     val mistakes = kind == "mistakes"
     val ids = if (mistakes) Analytics.missedIds(user, content) else user.bookmarks.toList()
     val questions = ids.mapNotNull { content.questionsById[it] }
-    Scaffold(topBar = { BackTopBar(if (mistakes) "Mistakes" else "Saved questions", onBack = { nav.popBackStack() }) }) { pad ->
+    AppPage(if (mistakes) "Mistakes" else "Saved questions", onBack = { nav.popBackStack() }) { pad ->
         if (questions.isEmpty()) {
             EmptyState(
                 if (mistakes) Icons.Outlined.ErrorOutline else Icons.Outlined.BookmarkBorder,

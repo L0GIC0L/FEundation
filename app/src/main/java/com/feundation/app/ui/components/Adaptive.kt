@@ -13,9 +13,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyGridScope
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
@@ -128,11 +128,11 @@ fun TabletopSplit(
 }
 
 /**
- * Cards in as many columns as the window has room for. On a foldable half open [first] and [second] lie on either side of
+ * Cards in as many columns as the window has room for, each right under the one above it. On a foldable half open [first] and [second] lie on either side of
  * the hinge, each scrolling by itself, so that no card runs across it.
  */
 @Composable
-fun CardGrid(pad: PaddingValues, first: LazyGridScope.() -> Unit, second: LazyGridScope.() -> Unit) {
+fun CardGrid(pad: PaddingValues, first: LazyStaggeredGridScope.() -> Unit, second: LazyStaggeredGridScope.() -> Unit) {
     val fold = currentFold()
     val room = Modifier.padding(top = pad.calculateTopPadding())
     if (fold.halfOpen) {
@@ -143,11 +143,11 @@ fun CardGrid(pad: PaddingValues, first: LazyGridScope.() -> Unit, second: LazyGr
 }
 
 @Composable
-private fun CardColumns(pad: PaddingValues, modifier: Modifier, cards: LazyGridScope.() -> Unit) = LazyVerticalGrid(
-    columns = GridCells.Adaptive(minSize = 330.dp),
+private fun CardColumns(pad: PaddingValues, modifier: Modifier, cards: LazyStaggeredGridScope.() -> Unit) = LazyVerticalStaggeredGrid(
+    columns = StaggeredGridCells.Adaptive(minSize = 330.dp),
     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = pad.calculateBottomPadding() + 24.dp),
     horizontalArrangement = Arrangement.spacedBy(12.dp),
-    verticalArrangement = Arrangement.spacedBy(12.dp),
+    verticalItemSpacing = 12.dp,
     modifier = modifier,
     content = cards,
 )

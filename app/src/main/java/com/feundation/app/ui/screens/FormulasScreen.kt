@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.items
@@ -19,9 +20,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,14 +34,16 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.feundation.app.data.Formula
 import com.feundation.app.ui.LocalContent
-import com.feundation.app.ui.components.BackTopBar
+import com.feundation.app.ui.components.AppCard
+import com.feundation.app.ui.components.AppPage
 import com.feundation.app.ui.components.RichText
 import com.feundation.app.ui.components.plainText
+import com.feundation.app.ui.theme.corner
 
 @Composable
 fun FormulaCard(f: Formula, topicLabel: String?, modifier: Modifier = Modifier) {
-    OutlinedCard(modifier.fillMaxWidth()) {
-        Column(Modifier.padding(14.dp)) {
+    AppCard(modifier, shape = corner(20.dp)) {
+        Column(Modifier.padding(16.dp)) {
             if (topicLabel != null) Text(topicLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
             Text(f.n, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             RichText(
@@ -69,7 +70,7 @@ fun FormulasScreen(nav: NavController) {
             .flatMap { t -> t.formulas.map { t to it } }
             .filter { (t, f) -> needle.isEmpty() || needle in "${t.title} ${f.n} ${plainText(f.f)} ${f.v}".lowercase() }
     }
-    Scaffold(topBar = { BackTopBar("Formula sheet", onBack = { nav.popBackStack() }) }) { pad ->
+    AppPage("Formula sheet", onBack = { nav.popBackStack() }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
             OutlinedTextField(
                 value = query,

@@ -1,6 +1,7 @@
 package com.feundation.app.ui.screens
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,7 +19,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -27,6 +27,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material.icons.outlined.BookmarkBorder
@@ -36,6 +37,8 @@ import androidx.compose.material.icons.outlined.Functions
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.OutlinedFlag
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
@@ -51,13 +54,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -92,6 +94,9 @@ import com.feundation.app.ui.components.formatDuration
 import com.feundation.app.ui.components.isWideWindow
 import com.feundation.app.ui.components.plainText
 import com.feundation.app.ui.components.rememberFoldState
+import com.feundation.app.ui.expressive.TabPages
+import com.feundation.app.ui.expressive.arriving
+import com.feundation.app.ui.leave
 import com.feundation.app.ui.theme.FeColors
 import kotlinx.coroutines.delay
 
@@ -99,11 +104,11 @@ import kotlinx.coroutines.delay
 fun QuizScreen(vm: AppViewModel, nav: NavController) {
     val session by vm.quiz.collectAsStateWithLifecycle()
     val user by vm.user.collectAsStateWithLifecycle()
-    val s = session
-    if (s == null) {
-        LaunchedEffect(Unit) { nav.popBackStack() }
-        return
-    }
+    // The last question stays while the screen leaves.
+    var last by remember { mutableStateOf(session) }
+    if (session != null) last = session
+    if (session == null) LaunchedEffect(Unit) { nav.leave(Routes.QUIZ) }
+    val s = last ?: return
     val fold = rememberFoldState()
     val wide = isWideWindow()
     var showExit by rememberSaveable { mutableStateOf(false) }
@@ -113,8 +118,9 @@ fun QuizScreen(vm: AppViewModel, nav: NavController) {
     var showReference by rememberSaveable { mutableStateOf(false) }
 
     fun finish() {
+        if (vm.quiz.value == null) return
         if (vm.finishQuiz()) nav.navigate(Routes.RESULTS) { popUpTo(Routes.QUIZ) { inclusive = true } }
-        else nav.popBackStack()
+        else nav.leave(Routes.QUIZ)
     }
 
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -142,7 +148,7 @@ fun QuizScreen(vm: AppViewModel, nav: NavController) {
                     navigationIcon = { IconButton(onClick = { showExit = true }) { Icon(Icons.Outlined.Close, contentDescription = "End session") } },
                     title = {
                         Column {
-                            Text("${s.index + 1} of ${s.questions.size}", style = MaterialTheme.typography.titleMedium)
+                            Text("${s.index + 1} of ${s.questions.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             Text(s.title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                         }
                     },
@@ -162,8 +168,9 @@ fun QuizScreen(vm: AppViewModel, nav: NavController) {
                         IconButton(onClick = { showNavigator = true }) { Icon(Icons.Outlined.GridView, contentDescription = "All questions") }
                     },
                 )
+                val gone by animateFloatAsState((s.index + 1f) / s.questions.size, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "quiz")
                 LinearProgressIndicator(
-                    progress = { (s.index + 1f) / s.questions.size },
+                    progress = { gone.coerceIn(0f, 1f) },
                     modifier = Modifier.fillMaxWidth(),
                     gapSize = 0.dp,
                     drawStopIndicator = {},
@@ -182,27 +189,31 @@ fun QuizScreen(vm: AppViewModel, nav: NavController) {
             )
         },
     ) { pad ->
-        val header: @Composable () -> Unit = {
+        val header: @Composable (Int) -> Unit = { i ->
+            val q = s.questions[i]
             QuestionHeader(
-                s = s, q = q,
+                s = s, i = i, q = q,
                 bookmarked = q.id in user.bookmarks,
                 onBookmark = { vm.toggleBookmark(q.id) },
                 onFlag = vm::toggleFlag,
             )
         }
-        val answers: @Composable () -> Unit = {
+        val answers: @Composable (Int) -> Unit = { i ->
+            val q = s.questions[i]
+            val told = s.isRevealed(i)
             AnswerArea(
                 q = q,
-                order = s.choiceOrder[s.index],
-                answer = s.answers[s.index],
-                revealed = revealed,
-                onChoose = vm::choose,
-                onText = vm::setNumeric,
-                onSubmitText = { if (s.mode == QuizMode.PRACTICE) vm.check() },
+                order = s.choiceOrder[i],
+                answer = s.answers[i],
+                revealed = told,
+                // A question on its way out takes no more answers.
+                onChoose = { if (i == s.index) vm.choose(it) },
+                onText = { if (i == s.index) vm.setNumeric(it) },
+                onSubmitText = { if (i == s.index && s.mode == QuizMode.PRACTICE) vm.check() },
             )
-            if (revealed) {
+            if (told) {
                 Spacer(Modifier.height(12.dp))
-                ExplanationCard(q, QuizEngine.isCorrect(q, s.answers[s.index]))
+                key(i) { ExplanationCard(q, QuizEngine.isCorrect(q, s.answers[i]), Modifier.arriving(0)) }
             }
         }
         val content = Modifier.padding(pad)
@@ -210,29 +221,31 @@ fun QuizScreen(vm: AppViewModel, nav: NavController) {
             fold.isTabletop -> TabletopSplit(
                 modifier = content,
                 top = {
-                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-                        header()
-                        Spacer(Modifier.height(8.dp))
-                        RichText(q.stem, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Normal))
+                    TabPages(s.index) { i ->
+                        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+                            header(i)
+                            Spacer(Modifier.height(12.dp))
+                            RichText(s.questions[i].stem, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Normal))
+                        }
                     }
                 },
                 bottom = {
-                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) { answers() }
+                    TabPages(s.index) { i -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) { answers(i) } }
                 },
             )
             else -> TwoPane(
                 modifier = content,
                 firstFraction = 0.5f,
                 first = {
-                    Column(
-                        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-                    ) {
-                        header()
-                        Spacer(Modifier.height(8.dp))
-                        RichText(q.stem, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Normal))
-                        Spacer(Modifier.height(16.dp))
-                        answers()
-                        Spacer(Modifier.height(24.dp))
+                    TabPages(s.index) { i ->
+                        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+                            header(i)
+                            Spacer(Modifier.height(12.dp))
+                            RichText(s.questions[i].stem, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Normal))
+                            Spacer(Modifier.height(16.dp))
+                            answers(i)
+                            Spacer(Modifier.height(24.dp))
+                        }
                     }
                 },
                 second = { SidePanel(vm, q, user, strokes) },
@@ -308,7 +321,7 @@ fun QuizScreen(vm: AppViewModel, nav: NavController) {
                     TextButton(onClick = {
                         showExit = false
                         vm.abandonQuiz()
-                        nav.popBackStack()
+                        nav.leave(Routes.QUIZ)
                     }) { Text("Discard") }
                     TextButton(onClick = { showExit = false }) { Text("Keep going") }
                 }
@@ -318,7 +331,7 @@ fun QuizScreen(vm: AppViewModel, nav: NavController) {
 }
 
 @Composable
-private fun QuestionHeader(s: QuizSession, q: Question, bookmarked: Boolean, onBookmark: () -> Unit, onFlag: () -> Unit) {
+private fun QuestionHeader(s: QuizSession, i: Int, q: Question, bookmarked: Boolean, onBookmark: () -> Unit, onFlag: () -> Unit) {
     val content = LocalContent.current
     val topic = content.topic(q.topicId)
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -330,7 +343,7 @@ private fun QuestionHeader(s: QuizSession, q: Question, bookmarked: Boolean, onB
             }
         }
         if (s.mode == QuizMode.TEST) {
-            val flagged = s.index in s.flagged
+            val flagged = i in s.flagged
             IconButton(onClick = onFlag) {
                 Icon(
                     if (flagged) Icons.Filled.Flag else Icons.Outlined.OutlinedFlag,
@@ -340,7 +353,7 @@ private fun QuestionHeader(s: QuizSession, q: Question, bookmarked: Boolean, onB
             }
         }
         IconButton(onClick = onBookmark) {
-            Icon(if (bookmarked) Icons.Outlined.Bookmark else Icons.Outlined.BookmarkBorder, contentDescription = if (bookmarked) "Remove bookmark" else "Bookmark question")
+            Icon(if (bookmarked) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder, contentDescription = if (bookmarked) "Remove bookmark" else "Bookmark question")
         }
     }
 }

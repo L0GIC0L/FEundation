@@ -18,6 +18,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.ViewModelProvider
@@ -195,6 +196,47 @@ class AppTest {
         compose.onNodeWithText("Search settings").assertIsDisplayed()
         back()
         compose.onNodeWithText("Focus next").assertExists()
+    }
+
+    /** Leaves the results of a quiz with one wrong answer on show, started from the practice tab. */
+    private fun finishAQuiz() {
+        tab("Practice")
+        compose.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasText("Retry"))
+        tap("Retry")
+        answerWrongly()
+        compose.waitForIdle()
+        tap("Finish")
+        compose.onNodeWithText("0 of 1 correct").assertIsDisplayed()
+    }
+
+    @Test
+    fun aFinishedQuizShowsItsResultsAndGoesBackToWhereItBegan() {
+        open()
+        finishAQuiz()
+        tap("Done")
+        compose.onNodeWithText("0 of 1 correct").assertDoesNotExist()
+        compose.onNodeWithText("Build a quiz").assertExists()
+    }
+
+    @Test
+    fun missedQuestionsAreTriedAgainFromTheResults() {
+        open()
+        finishAQuiz()
+        tap("Retry 1 missed")
+        compose.onNodeWithText("Retry missed").assertIsDisplayed()
+        compose.onNodeWithText("1 of 1").assertIsDisplayed()
+        back()
+    }
+
+    @Test
+    fun withReducedMotionEverythingIsThereAtOnce() {
+        open(builtIn.copy(reduceMotion = true))
+        compose.mainClock.autoAdvance = false
+        compose.onAllNodesWithText("Progress").onLast().performClick()
+        repeat(4) { compose.mainClock.advanceTimeByFrame() }
+        compose.onNodeWithText("Readiness").assertIsDisplayed()
+        compose.onAllNodesWithText("48%").onFirst().assertIsDisplayed()
+        picture("light-reduced")
     }
 
     @Test

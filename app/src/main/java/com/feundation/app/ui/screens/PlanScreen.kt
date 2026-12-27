@@ -1,5 +1,6 @@
 package com.feundation.app.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -9,17 +10,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,6 +29,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -38,9 +38,11 @@ import com.feundation.app.data.Analytics
 import com.feundation.app.data.today
 import com.feundation.app.ui.AppViewModel
 import com.feundation.app.ui.LocalContent
-import com.feundation.app.ui.components.BackTopBar
+import com.feundation.app.ui.components.AppCard
+import com.feundation.app.ui.components.AppPage
 import com.feundation.app.ui.components.ExamDateDialog
 import com.feundation.app.ui.components.formatDay
+import com.feundation.app.ui.expressive.arriving
 import kotlin.math.roundToInt
 
 @Composable
@@ -51,7 +53,7 @@ fun PlanScreen(vm: AppViewModel, nav: NavController) {
     var showDate by rememberSaveable { mutableStateOf(false) }
     val plan = remember(user, content) { Analytics.studyPlan(content, user, t) }
 
-    Scaffold(topBar = { BackTopBar("Study plan", onBack = { nav.popBackStack() }) }) { pad ->
+    AppPage("Study plan", onBack = { nav.popBackStack() }) { pad ->
         LazyVerticalGrid(
             columns = GridCells.Adaptive(330.dp),
             contentPadding = PaddingValues(16.dp),
@@ -60,14 +62,21 @@ fun PlanScreen(vm: AppViewModel, nav: NavController) {
             modifier = Modifier.padding(pad).fillMaxSize(),
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+                AppCard(Modifier.arriving(0), MaterialTheme.colorScheme.primaryContainer) {
                     Column(Modifier.padding(20.dp).fillMaxWidth()) {
                         val exam = user.examDate
                         Text(
                             if (exam != null) "Exam ${formatDay(exam)} · ${plan.size} weeks" else "No exam date — planning for 12 weeks",
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
                         )
-                        OutlinedButton(onClick = { showDate = true }, modifier = Modifier.padding(top = 8.dp)) { Text(if (exam == null) "Set exam date" else "Change date") }
+                        val onCard = MaterialTheme.colorScheme.onPrimaryContainer
+                        OutlinedButton(
+                            onClick = { showDate = true },
+                            border = BorderStroke(1.dp, onCard.copy(alpha = 0.5f)),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = onCard),
+                            modifier = Modifier.padding(top = 8.dp),
+                        ) { Text(if (exam == null) "Set exam date" else "Change date") }
                         Spacer(Modifier.height(12.dp))
                         Text("Study hours per week: ${user.hoursPerWeek}", style = MaterialTheme.typography.labelLarge)
                         Slider(
@@ -88,8 +97,8 @@ fun PlanScreen(vm: AppViewModel, nav: NavController) {
                 val exam = user.examDate ?: (t + 84)
                 val key = "e$exam-k${(exam - week.startDay + 6) / 7}"
                 val done = key in user.planDone
-                OutlinedCard(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(16.dp)) {
+                AppCard {
+                    Column(Modifier.padding(20.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(

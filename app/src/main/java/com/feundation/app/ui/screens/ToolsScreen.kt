@@ -1,6 +1,8 @@
 package com.feundation.app.ui.screens
 
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -11,14 +13,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.ElectricBolt
 import androidx.compose.material.icons.outlined.GraphicEq
@@ -27,25 +29,21 @@ import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material.icons.outlined.Power
 import androidx.compose.material.icons.outlined.Waves
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
@@ -55,11 +53,15 @@ import com.feundation.app.data.Calc
 import com.feundation.app.data.Complex
 import com.feundation.app.data.QuizEngine
 import com.feundation.app.ui.Routes
-import com.feundation.app.ui.components.BackTopBar
+import com.feundation.app.ui.components.AppCard
+import com.feundation.app.ui.components.AppPage
 import com.feundation.app.ui.components.KeyValue
 import com.feundation.app.ui.components.TwoPane
-import com.feundation.app.ui.components.clickableRounded
+import com.feundation.app.ui.expressive.Badge
 import com.feundation.app.ui.expressive.ConnectedChoice
+import com.feundation.app.ui.expressive.ShapeBadge
+import com.feundation.app.ui.expressive.arriving
+import com.feundation.app.ui.expressive.pressedStackShape
 
 private data class ToolDef(val id: String, val title: String, val subtitle: String, val icon: ImageVector)
 
@@ -77,7 +79,7 @@ private val tools = listOf(
 @Composable
 fun ToolsScreen(nav: NavController) {
     var selected by rememberSaveable { mutableStateOf("phasor") }
-    Scaffold(topBar = { BackTopBar("Calculators", onBack = { nav.popBackStack() }) }) { pad ->
+    AppPage("Calculators", onBack = { nav.popBackStack() }) { pad ->
         TwoPane(
             modifier = Modifier.padding(pad),
             firstFraction = 0.38f,
@@ -91,30 +93,42 @@ fun ToolsScreen(nav: NavController) {
 @Composable
 fun ToolScreen(nav: NavController, id: String) {
     val def = tools.firstOrNull { it.id == id } ?: return
-    Scaffold(topBar = { BackTopBar(def.title, onBack = { nav.popBackStack() }) }) { pad ->
+    AppPage(def.title, onBack = { nav.popBackStack() }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) { ToolBody(id) }
     }
 }
 
 @Composable
 private fun ToolList(selected: String?, onSelect: (String) -> Unit) {
-    LazyColumn(contentPadding = PaddingValues(vertical = 8.dp)) {
+    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         item {
             Text(
                 "Use these to check your work — on exam day you'll only have your approved calculator.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                modifier = Modifier.padding(bottom = 10.dp),
             )
         }
-        items(tools) { t ->
-            ListItem(
-                headlineContent = { Text(t.title) },
-                supportingContent = { Text(t.subtitle) },
-                leadingContent = { Icon(t.icon, contentDescription = null) },
-                colors = ListItemDefaults.colors(containerColor = if (t.id == selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent),
-                modifier = Modifier.padding(horizontal = 8.dp).clickableRounded { onSelect(t.id) },
-            )
+        itemsIndexed(tools) { i, t ->
+            val scheme = MaterialTheme.colorScheme
+            val chosen = t.id == selected
+            val interaction = remember { MutableInteractionSource() }
+            val pressed by interaction.collectIsPressedAsState()
+            Surface(
+                onClick = { onSelect(t.id) },
+                interactionSource = interaction,
+                shape = pressedStackShape(i, tools.size, pressed),
+                color = if (chosen) scheme.secondaryContainer else scheme.surfaceContainer,
+                modifier = Modifier.fillMaxWidth().arriving(i),
+            ) {
+                Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    ShapeBadge(t.icon, Badge.COOKIE, if (chosen) scheme.surface else scheme.secondaryContainer, scheme.onSecondaryContainer, active = chosen || pressed)
+                    Column(Modifier.weight(1f)) {
+                        Text(t.title, style = MaterialTheme.typography.titleMedium)
+                        Text(t.subtitle, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
+                    }
+                }
+            }
         }
     }
 }
@@ -154,7 +168,7 @@ private fun String.num(): Double? = QuizEngine.parseNumber(this)
 @Composable
 private fun ResultCard(content: @Composable () -> Unit) {
     Spacer(Modifier.height(16.dp))
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer), modifier = Modifier.fillMaxWidth()) {
+    AppCard(container = MaterialTheme.colorScheme.secondaryContainer) {
         Column(Modifier.padding(16.dp)) { content() }
     }
 }

@@ -1,36 +1,32 @@
 package com.feundation.app.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Quiz
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -39,6 +35,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
@@ -46,14 +46,23 @@ import com.feundation.app.data.Analytics
 import com.feundation.app.data.QuestionSource
 import com.feundation.app.data.QuizEngine
 import com.feundation.app.data.QuizMode
+import com.feundation.app.data.SessionRecord
 import com.feundation.app.data.UserData
 import com.feundation.app.ui.AppViewModel
 import com.feundation.app.ui.LocalContent
 import com.feundation.app.ui.Routes
+import com.feundation.app.ui.components.AppCard
+import com.feundation.app.ui.components.AppPage
+import com.feundation.app.ui.components.CardLabel
+import com.feundation.app.ui.components.ProgressRing
 import com.feundation.app.ui.components.SectionHeader
 import com.feundation.app.ui.components.TwoPane
 import com.feundation.app.ui.components.formatDuration
+import com.feundation.app.ui.expressive.Badge
 import com.feundation.app.ui.expressive.ConnectedChoice
+import com.feundation.app.ui.expressive.ShapeBadge
+import com.feundation.app.ui.expressive.arriving
+import com.feundation.app.ui.expressive.stackShape
 import com.feundation.app.ui.startQuiz
 import java.text.DateFormat
 import java.util.Date
@@ -62,7 +71,7 @@ import kotlin.math.roundToInt
 @Composable
 fun PracticeScreen(vm: AppViewModel, nav: NavController) {
     val user by vm.user.collectAsStateWithLifecycle()
-    Scaffold(topBar = { TopAppBar(title = { Text("Practice") }) }) { pad ->
+    AppPage("Practice") { pad ->
         TwoPane(
             modifier = Modifier.padding(pad),
             firstFraction = 0.5f,
@@ -106,9 +115,9 @@ private fun BuilderCard(vm: AppViewModel, nav: NavController, user: UserData) {
     }
     val n = minOf(count.roundToInt(), available)
 
-    OutlinedCard {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Build a quiz", style = MaterialTheme.typography.titleLarge)
+    AppCard(Modifier.arriving(0)) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            CardLabel("Build a quiz", Icons.Outlined.Quiz)
             ConnectedChoice(listOf("Practice", "Timed test"), if (mode == QuizMode.PRACTICE) 0 else 1) { mode = if (it == 0) QuizMode.PRACTICE else QuizMode.TEST }
             Text(
                 if (mode == QuizMode.PRACTICE) "Instant feedback and an explanation after each question."
@@ -149,16 +158,22 @@ private fun BuilderCard(vm: AppViewModel, nav: NavController, user: UserData) {
 private fun LazyListScope.extras(vm: AppViewModel, nav: NavController, user: UserData) {
     item {
         val content = LocalContent.current
-        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)) {
-            Column(Modifier.padding(16.dp).fillMaxWidth()) {
-                Text("Mock exam", style = MaterialTheme.typography.titleLarge)
+        val scheme = MaterialTheme.colorScheme
+        AppCard(Modifier.arriving(1), scheme.tertiaryContainer) {
+            Column(Modifier.padding(20.dp).fillMaxWidth()) {
+                Text("Mock exam", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Text("Spec-weighted across all 17 areas, timed like the real thing.", style = MaterialTheme.typography.bodySmall)
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { nav.startQuiz(vm, "Full mock exam", "mock", QuizMode.TEST, QuizEngine.mockExam(content, user, 110), 320 * 60_000L) }, modifier = Modifier.weight(1f)) {
+                    Button(onClick = { nav.startQuiz(vm, "Full mock exam", "mock", QuizMode.TEST, QuizEngine.mockExam(content, user, 110), 320 * 60_000L) }, colors = ButtonDefaults.buttonColors(scheme.tertiary, scheme.onTertiary), modifier = Modifier.weight(1f)) {
                         Text("110 · 5h 20m")
                     }
-                    FilledTonalButton(onClick = { nav.startQuiz(vm, "Half mock exam", "mock", QuizMode.TEST, QuizEngine.mockExam(content, user, 55), 160 * 60_000L) }, modifier = Modifier.weight(1f)) {
+                    OutlinedButton(
+                        onClick = { nav.startQuiz(vm, "Half mock exam", "mock", QuizMode.TEST, QuizEngine.mockExam(content, user, 55), 160 * 60_000L) },
+                        border = BorderStroke(1.dp, scheme.onTertiaryContainer.copy(alpha = 0.5f)),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = scheme.onTertiaryContainer),
+                        modifier = Modifier.weight(1f),
+                    ) {
                         Text("55 · 2h 40m")
                     }
                 }
@@ -168,35 +183,18 @@ private fun LazyListScope.extras(vm: AppViewModel, nav: NavController, user: Use
     item {
         val content = LocalContent.current
         val missed = Analytics.missedIds(user, content)
-        OutlinedCard {
-            ListItem(
-                headlineContent = { Text("Mistakes") },
-                supportingContent = { Text("${missed.size} questions you last answered wrong") },
-                leadingContent = { Icon(Icons.Outlined.ErrorOutline, contentDescription = null) },
-                trailingContent = {
-                    FilledTonalButton(onClick = {
-                        nav.startQuiz(vm, "Mistakes", "review", QuizMode.PRACTICE, missed.take(30).mapNotNull { content.questionsById[it] }.shuffled())
-                    }, enabled = missed.isNotEmpty()) { Text("Retry") }
-                },
-                modifier = Modifier.padding(vertical = 4.dp),
-            )
-            TextButton(onClick = { nav.navigate(Routes.questions("mistakes")) }, modifier = Modifier.padding(start = 8.dp, bottom = 4.dp)) { Text("Review list") }
-        }
-    }
-    item {
-        val content = LocalContent.current
         val saved = user.bookmarks.mapNotNull { content.questionsById[it] }
-        OutlinedCard {
-            ListItem(
-                headlineContent = { Text("Saved questions") },
-                supportingContent = { Text("${saved.size} bookmarked") },
-                leadingContent = { Icon(Icons.Outlined.Bookmark, contentDescription = null) },
-                trailingContent = {
-                    FilledTonalButton(onClick = { nav.startQuiz(vm, "Saved", "review", QuizMode.PRACTICE, saved.shuffled()) }, enabled = saved.isNotEmpty()) { Text("Practice") }
-                },
-                modifier = Modifier.padding(vertical = 4.dp),
+        Column(Modifier.arriving(2), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            QuestionPile(
+                "Mistakes", "${missed.size} last answered wrong", Icons.Outlined.ErrorOutline, stackShape(0, 2), "Retry", missed.isNotEmpty(),
+                onList = { nav.navigate(Routes.questions("mistakes")) },
+                onStart = { nav.startQuiz(vm, "Mistakes", "review", QuizMode.PRACTICE, missed.take(30).mapNotNull { content.questionsById[it] }.shuffled()) },
             )
-            TextButton(onClick = { nav.navigate(Routes.questions("bookmarks")) }, modifier = Modifier.padding(start = 8.dp, bottom = 4.dp)) { Text("Review list") }
+            QuestionPile(
+                "Saved questions", "${saved.size} bookmarked", Icons.Outlined.Bookmark, stackShape(1, 2), "Practice", saved.isNotEmpty(),
+                onList = { nav.navigate(Routes.questions("bookmarks")) },
+                onStart = { nav.startQuiz(vm, "Saved", "review", QuizMode.PRACTICE, saved.shuffled()) },
+            )
         }
     }
     item { SectionHeader("History") }
@@ -206,14 +204,41 @@ private fun LazyListScope.extras(vm: AppViewModel, nav: NavController, user: Use
             Text("Finished quizzes and mock exams will appear here.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
-    items(recent) { s ->
-        val pctScore = if (s.total == 0) 0 else (100.0 * s.correct / s.total).roundToInt()
-        ListItem(
-            headlineContent = { Text("${s.title} · $pctScore%") },
-            supportingContent = {
-                Text("${s.correct}/${s.total} correct · ${formatDuration(s.durationMs)} · ${DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(s.at))}")
-            },
-            leadingContent = { Icon(Icons.Outlined.History, contentDescription = null) },
-        )
+    item {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            recent.forEachIndexed { i, s -> SessionRow(s, stackShape(i, recent.size)) }
+        }
+    }
+}
+
+/** Questions set aside, to [onList] through or [onStart] on. */
+@Composable
+private fun QuestionPile(title: String, supporting: String, icon: ImageVector, shape: Shape, action: String, any: Boolean, onList: () -> Unit, onStart: () -> Unit) = AppCard(shape = shape) {
+    Row(Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        ShapeBadge(icon, Badge.COOKIE, MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(supporting, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+    Row(Modifier.padding(start = 76.dp, end = 14.dp, bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilledTonalButton(onClick = onStart, enabled = any) { Text(action) }
+        TextButton(onClick = onList) { Text("Review list") }
+    }
+}
+
+/** A finished quiz with its score. */
+@Composable
+private fun SessionRow(s: SessionRecord, shape: Shape) = AppCard(shape = shape) {
+    val score = if (s.total == 0) 0 else (100.0 * s.correct / s.total).roundToInt()
+    Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        ProgressRing(score / 100f, size = 48.dp, stroke = 4.dp, fills = false) { Text("$score%", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold) }
+        Column(Modifier.weight(1f)) {
+            Text(s.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                "${s.correct}/${s.total} correct · ${formatDuration(s.durationMs)} · ${DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(s.at))}",
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }

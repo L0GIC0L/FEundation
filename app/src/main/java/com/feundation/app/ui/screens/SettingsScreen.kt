@@ -29,8 +29,8 @@ import com.feundation.app.ui.components.bottomInsets
 import com.feundation.app.ui.settings.SettingsActions
 import com.feundation.app.ui.settings.SettingsPages
 import com.feundation.app.ui.settings.settingsPages
-import kotlinx.coroutines.launch
 import java.time.LocalDate
+import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen(vm: AppViewModel, nav: NavController) {
