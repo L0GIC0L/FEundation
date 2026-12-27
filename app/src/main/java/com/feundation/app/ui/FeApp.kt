@@ -123,6 +123,11 @@ fun NavController.startQuiz(
     navigate(Routes.QUIZ) { launchSingleTop = true }
 }
 
+/** Goes back from [route], unless that has been left already: a screen that is on its way out must not close the next one. */
+fun NavController.leave(route: String) {
+    if (currentDestination?.route == route) popBackStack()
+}
+
 fun NavController.navigateTop(route: String) {
     navigate(route) {
         popUpTo(graph.findStartDestination().id) { saveState = true }

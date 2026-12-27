@@ -1,0 +1,1 @@
+A new layout for every screen, for folded and unfolded phones, with rings, charts and cards that move. Fixed: a finished quiz now shows its results instead of going back to Home, and a flash card no longer gives away the next answer.

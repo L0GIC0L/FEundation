@@ -1,5 +1,6 @@
 package com.feundation.app.ui.components
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -37,16 +38,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -57,8 +58,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.feundation.app.ui.components.AppCard
+import com.feundation.app.ui.components.ProgressRing
 import com.feundation.app.ui.expressive.Badge
 import com.feundation.app.ui.expressive.ShapeBadge
+import com.feundation.app.ui.motion.entrance
 import com.feundation.app.ui.theme.corner
 import kotlin.math.roundToInt
 
@@ -101,7 +105,7 @@ fun BackTopBar(
     scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
     TopAppBar(
-        title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        title = { Text(title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         navigationIcon = {
             if (onBack != null) {
                 IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
@@ -132,12 +136,12 @@ fun TopicBadge(id: String, number: Int, size: Dp = 40.dp, container: Color = Mat
 }
 
 @Composable
-fun StatTile(label: String, value: String, icon: ImageVector, modifier: Modifier = Modifier, supporting: String? = null) {
-    OutlinedCard(modifier) {
+fun StatTile(label: String, value: String, icon: ImageVector, modifier: Modifier = Modifier, shape: Shape = corner(28.dp), supporting: String? = null) {
+    AppCard(modifier, shape = shape) {
         Column(Modifier.padding(14.dp)) {
             Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
             Spacer(Modifier.height(6.dp))
-            Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 1)
             Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             if (supporting != null) {
                 Text(supporting, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
@@ -153,14 +157,19 @@ fun ProgressRing(
     size: Dp = 96.dp,
     stroke: Dp = 10.dp,
     color: Color = MaterialTheme.colorScheme.primary,
-    track: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
+    track: Color = color.copy(alpha = 0.2f),
+    /** Whether it fills when it first appears. */
+    fills: Boolean = true,
     content: @Composable () -> Unit = {},
 ) {
+    val spec = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
+    val level by animateFloatAsState(progress.coerceIn(0f, 1f), spec, label = "ring")
+    val filled = if (fills) entrance(spec) else null
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize().padding(stroke / 2)) {
             val st = Stroke(width = stroke.toPx(), cap = StrokeCap.Round)
             drawArc(track, startAngle = 0f, sweepAngle = 360f, useCenter = false, style = st)
-            val p = progress.coerceIn(0f, 1f)
+            val p = (level * (filled?.value ?: 1f)).coerceIn(0f, 1f)
             if (p > 0f) drawArc(color, startAngle = -90f, sweepAngle = 360f * p, useCenter = false, style = st)
         }
         content()
@@ -169,16 +178,18 @@ fun ProgressRing(
 
 @Composable
 fun MasteryBar(progress: Double, modifier: Modifier = Modifier, label: String? = null) {
+    val level by animateFloatAsState(progress.toFloat(), MaterialTheme.motionScheme.slowSpatialSpec(), label = "mastery")
     Column(modifier) {
         LinearProgressIndicator(
-            progress = { progress.toFloat().coerceIn(0f, 1f) },
+            progress = { level.coerceIn(0f, 1f) },
             modifier = Modifier.fillMaxWidth().height(6.dp),
             strokeCap = StrokeCap.Round,
+            trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
             gapSize = 0.dp,
             drawStopIndicator = {},
         )
         if (label != null) {
-            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
+            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
         }
     }
 }
@@ -190,7 +201,7 @@ fun EmptyState(icon: ImageVector, title: String, body: String, modifier: Modifie
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(48.dp), tint = MaterialTheme.colorScheme.primary)
+        ShapeBadge(icon, Badge.PUFFY, MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer, size = 88.dp)
         Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         if (action != null) {
@@ -211,4 +222,4 @@ fun KeyValue(label: String, value: String, modifier: Modifier = Modifier) {
 
 @Composable
 fun Modifier.clickableRounded(onClick: () -> Unit): Modifier =
-    this.clip(corner(12.dp)).clickable(onClick = onClick)
+    this.clip(corner(16.dp)).clickable(onClick = onClick)

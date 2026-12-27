@@ -14,19 +14,25 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.feundation.app.data.DayLog
+import com.feundation.app.ui.motion.DRAWING
+import com.feundation.app.ui.motion.entrance
 import com.feundation.app.ui.theme.LocalCorners
 import com.feundation.app.ui.theme.corner
 import java.time.LocalDate
@@ -42,6 +48,8 @@ fun ActivityHeatmap(days: Map<Long, DayLog>, today: Long, weeks: Int = 16, modif
     // Columns are Sunday-start weeks; the last column is the current week.
     val start = today - LocalDate.ofEpochDay(today).dayOfWeek.value % 7 - (weeks - 1) * 7L
     val activeDays = days.count { it.key in start..today && it.value.active }
+    // The weeks appear one after the other.
+    val drawn by entrance(DRAWING)
     Column(modifier) {
         Canvas(
             Modifier.fillMaxWidth().aspectRatio(weeks / 7f)
@@ -52,6 +60,7 @@ fun ActivityHeatmap(days: Map<Long, DayLog>, today: Long, weeks: Int = 16, modif
             for (w in 0 until weeks) for (d in 0 until 7) {
                 val day = start + w * 7 + d
                 if (day > today) continue
+                val here = (drawn * (weeks + 4) - w).coerceIn(0f, 4f) / 4f
                 val log = days[day]
                 val amount = log?.let { it.answered + it.cards + it.focusMin / 5 } ?: 0
                 val level = when {
@@ -61,7 +70,7 @@ fun ActivityHeatmap(days: Map<Long, DayLog>, today: Long, weeks: Int = 16, modif
                     amount < 50 -> 0.8f
                     else -> 1f
                 }
-                val color = if (level == 0f) scheme.surfaceContainerHighest else scheme.primary.copy(alpha = level)
+                val color = if (level == 0f) scheme.surfaceContainerHighest else scheme.primary.copy(alpha = level * here)
                 drawRoundRect(
                     color = color,
                     topLeft = Offset(w * cell + gap / 2, d * cell + gap / 2),
@@ -90,6 +99,7 @@ fun ActivityHeatmap(days: Map<Long, DayLog>, today: Long, weeks: Int = 16, modif
 @Composable
 fun ScoreTrend(scores: List<Int>, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
+    val drawn by entrance(DRAWING)
     Canvas(
         modifier.fillMaxWidth().height(160.dp)
             .semantics { contentDescription = "Recent scores: ${scores.joinToString { "$it%" }}" },
@@ -113,7 +123,16 @@ fun ScoreTrend(scores: List<Int>, modifier: Modifier = Modifier) {
             moveTo(pts.first().x, pts.first().y)
             pts.drop(1).forEach { lineTo(it.x, it.y) }
         }
-        drawPath(path, scheme.primary, style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round))
-        pts.forEach { drawCircle(scheme.primary, radius = 4.dp.toPx(), center = it) }
+        val fill = Path().apply {
+            addPath(path)
+            lineTo(pts.last().x, y(0))
+            lineTo(pts.first().x, y(0))
+            close()
+        }
+        clipRect(right = size.width * drawn) {
+            drawPath(fill, Brush.verticalGradient(listOf(scheme.primary.copy(alpha = 0.28f), scheme.primary.copy(alpha = 0.02f)), y(100), y(0)))
+            drawPath(path, scheme.primary, style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            pts.forEach { drawCircle(scheme.primary, radius = 4.dp.toPx(), center = it) }
+        }
     }
 }

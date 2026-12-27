@@ -9,21 +9,20 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -37,13 +36,17 @@ import com.feundation.app.data.QuizResult
 import com.feundation.app.data.UserData
 import com.feundation.app.ui.AppViewModel
 import com.feundation.app.ui.LocalContent
-import com.feundation.app.ui.components.BackTopBar
+import com.feundation.app.ui.Routes
+import com.feundation.app.ui.components.AppCard
+import com.feundation.app.ui.components.AppPage
 import com.feundation.app.ui.components.MasteryBar
 import com.feundation.app.ui.components.ProgressRing
 import com.feundation.app.ui.components.ReviewQuestionCard
 import com.feundation.app.ui.components.SectionHeader
 import com.feundation.app.ui.components.TwoPane
 import com.feundation.app.ui.components.formatDuration
+import com.feundation.app.ui.expressive.arriving
+import com.feundation.app.ui.leave
 import com.feundation.app.ui.startQuiz
 import com.feundation.app.ui.theme.FeColors
 
@@ -51,17 +54,17 @@ import com.feundation.app.ui.theme.FeColors
 fun ResultsScreen(vm: AppViewModel, nav: NavController) {
     val result by vm.result.collectAsStateWithLifecycle()
     val user by vm.user.collectAsStateWithLifecycle()
-    val r = result
-    if (r == null) {
-        LaunchedEffect(Unit) { nav.popBackStack() }
-        return
-    }
+    // What it showed stays while the screen leaves.
+    var last by remember { mutableStateOf(result) }
+    if (result != null) last = result
+    if (result == null) LaunchedEffect(Unit) { nav.leave(Routes.RESULTS) }
+    val r = last ?: return
     val done: () -> Unit = {
         vm.clearResult()
-        nav.popBackStack()
+        nav.leave(Routes.RESULTS)
     }
     BackHandler { done() }
-    Scaffold(topBar = { BackTopBar("Results", onBack = done) }) { pad ->
+    AppPage("Results", onBack = done) { pad ->
         TwoPane(
             modifier = Modifier.padding(pad),
             firstFraction = 0.4f,
@@ -81,14 +84,18 @@ private fun LazyListScope.summary(vm: AppViewModel, nav: NavController, r: QuizR
     item {
         val ext = FeColors.extended
         val good = r.percent >= 70
-        Card(colors = CardDefaults.cardColors(containerColor = if (good) ext.successContainer else MaterialTheme.colorScheme.secondaryContainer)) {
+        AppCard(
+            Modifier.arriving(0),
+            if (good) ext.successContainer else MaterialTheme.colorScheme.secondaryContainer,
+            if (good) ext.onSuccessContainer else MaterialTheme.colorScheme.onSecondaryContainer,
+        ) {
             Row(Modifier.padding(20.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                ProgressRing(r.percent / 100f, size = 96.dp, color = if (good) ext.success else MaterialTheme.colorScheme.primary) {
-                    Text("${r.percent}%", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                ProgressRing(r.percent / 100f, size = 112.dp, stroke = 12.dp, color = if (good) ext.success else MaterialTheme.colorScheme.primary) {
+                    Text("${r.percent}%", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 }
                 Spacer(Modifier.width(20.dp))
                 Column {
-                    Text(r.session.title, style = MaterialTheme.typography.titleLarge)
+                    Text(r.session.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     Text("${r.score} of ${r.total} correct", style = MaterialTheme.typography.bodyLarge)
                     Text(
                         "${formatDuration(r.durationMs)} · ${formatDuration(r.durationMs / maxOf(1, r.total))} per question",
@@ -110,10 +117,11 @@ private fun LazyListScope.summary(vm: AppViewModel, nav: NavController, r: QuizR
                 onClick = { nav.startQuiz(vm, "Retry missed", "review", QuizMode.PRACTICE, missed.shuffled()) },
                 enabled = missed.isNotEmpty(),
                 modifier = Modifier.weight(1f),
-            ) { Text("Retry ${missed.size} missed") }
+                contentPadding = PaddingValues(horizontal = 12.dp),
+            ) { Text("Retry ${missed.size} missed", maxLines = 1) }
             FilledTonalButton(onClick = {
                 vm.clearResult()
-                nav.popBackStack()
+                nav.leave(Routes.RESULTS)
             }, modifier = Modifier.weight(1f)) { Text("Done") }
         }
     }
