@@ -39,6 +39,8 @@ data class UserData(
     val topicsRead: Set<String> = emptySet(),
     val confidence: Map<String, Int> = emptyMap(),
     val planDone: Set<String> = emptySet(),
+    /** Quizzes and tests to go on with, the latest first. */
+    val unfinished: List<SavedQuiz> = emptyList(),
 )
 
 @Serializable

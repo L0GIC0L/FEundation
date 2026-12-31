@@ -1,5 +1,6 @@
 package com.feundation.app.data
 
+import kotlinx.serialization.Serializable
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.pow
@@ -10,6 +11,7 @@ enum class QuizMode { PRACTICE, TEST }
 
 enum class QuestionSource(val label: String) { ALL("All"), UNSEEN("Unseen"), MISSED("Missed"), BOOKMARKED("Saved") }
 
+@Serializable
 data class Answer(val selected: Set<Int> = emptySet(), val text: String = "") {
     val isEmpty: Boolean get() = selected.isEmpty() && text.isBlank()
 }
@@ -29,11 +31,80 @@ data class QuizSession(
     val timeLimitMs: Long? = null,
     val timeSpent: Map<Int, Long> = emptyMap(),
     val shownAt: Long = System.currentTimeMillis(),
+    /** Time on the clock from before the session was last put aside; [startedAt] is when it was taken up again. */
+    val elapsedBefore: Long = 0,
+    /** Stays the same when the session is put aside and taken up again. */
+    val id: Long = startedAt,
 ) {
     val current: Question get() = questions[index]
     val answeredCount: Int get() = answers.count { !it.value.isEmpty }
     fun isRevealed(i: Int) = mode == QuizMode.PRACTICE && i in checked
+    fun elapsed(now: Long): Long = elapsedBefore + now - startedAt
+
+    /** With the time spent on the question on show up to [now]; that of a checked one has ended. */
+    fun withTimeUntil(now: Long): QuizSession =
+        if (index in checked) this else copy(timeSpent = timeSpent + (index to ((timeSpent[index] ?: 0) + now - shownAt)), shownAt = now)
+
+    /** The questions at [keep] alone, with all that belongs to them. */
+    fun only(keep: List<Int>): QuizSession {
+        val to = keep.withIndex().associate { (new, old) -> old to new }
+        return copy(
+            questions = keep.map { questions[it] },
+            choiceOrder = keep.map { choiceOrder[it] },
+            index = to[index] ?: 0,
+            answers = answers.filterKeys { it in to }.mapKeys { to.getValue(it.key) },
+            checked = checked.mapNotNull { to[it] }.toSet(),
+            flagged = flagged.mapNotNull { to[it] }.toSet(),
+            timeSpent = timeSpent.filterKeys { it in to }.mapKeys { to.getValue(it.key) },
+        )
+    }
 }
+
+/** A session that was not finished, as it is kept on the phone. Questions are kept by id. */
+@Serializable
+data class SavedQuiz(
+    val id: Long,
+    val title: String,
+    val kind: String,
+    val mode: QuizMode,
+    val questions: List<String>,
+    val choiceOrder: List<List<Int>>,
+    val index: Int = 0,
+    val answers: Map<Int, Answer> = emptyMap(),
+    val checked: Set<Int> = emptySet(),
+    val flagged: Set<Int> = emptySet(),
+    val timeSpent: Map<Int, Long> = emptyMap(),
+    val timeLimitMs: Long? = null,
+    val elapsedMs: Long = 0,
+) {
+    val answered: Int get() = answers.count { !it.value.isEmpty }
+    val remainingMs: Long? get() = timeLimitMs?.let { (it - elapsedMs).coerceAtLeast(0) }
+
+    /** The session with its clock running again from [now], or null when none of its questions is left in the app. */
+    fun resume(content: ContentLibrary, now: Long = System.currentTimeMillis()): QuizSession? {
+        val found = questions.map { content.questionsById[it] }
+        val keep = found.indices.filter { i -> found[i] != null && choiceOrder.getOrNull(i)?.sorted() == found[i]!!.choices.indices.toList() }
+        if (keep.isEmpty()) return null
+        val gone = content.allQuestions.first() // Stands in for a question that is no longer there until only() leaves it out.
+        return QuizSession(
+            title = title, kind = kind, mode = mode, questions = found.map { it ?: gone }, choiceOrder = questions.indices.map { choiceOrder.getOrElse(it) { emptyList() } },
+            index = index, answers = answers, checked = checked, flagged = flagged, startedAt = now, timeLimitMs = timeLimitMs,
+            timeSpent = timeSpent, shownAt = now, elapsedBefore = elapsedMs, id = id,
+        ).only(keep)
+    }
+}
+
+fun QuizSession.saved(now: Long = System.currentTimeMillis()): SavedQuiz = withTimeUntil(now).let { s ->
+    SavedQuiz(
+        id = s.id, title = s.title, kind = s.kind, mode = s.mode, questions = s.questions.map { it.id }, choiceOrder = s.choiceOrder, index = s.index,
+        answers = s.answers, checked = s.checked, flagged = s.flagged, timeSpent = s.timeSpent, timeLimitMs = s.timeLimitMs, elapsedMs = s.elapsed(now),
+    )
+}
+
+/** With [quiz] among the unfinished ones, the latest first. */
+fun UserData.keep(quiz: SavedQuiz): UserData = copy(unfinished = listOf(quiz) + unfinished.filter { it.id != quiz.id })
+
+fun UserData.drop(quizId: Long): UserData = copy(unfinished = unfinished.filter { it.id != quizId })
 
 data class QuizResult(
     val session: QuizSession,
@@ -135,7 +206,7 @@ object QuizEngine {
         QuizResult(
             session = session,
             correct = session.questions.mapIndexed { i, q -> isCorrect(q, session.answers[i]) },
-            durationMs = endedAt - session.startedAt,
+            durationMs = session.elapsed(endedAt),
         )
 
     /** Fold one graded attempt into the user's history. */

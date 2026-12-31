@@ -1,0 +1,1 @@
+Quizzes and mock exams can be saved and picked up later, with the clock stopped, and are kept when the app closes. Finished sessions in History open to show each knowledge area, and results show the time each question took.
