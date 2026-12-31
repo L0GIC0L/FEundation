@@ -21,20 +21,26 @@ import com.feundation.app.data.QuizMode
 import com.feundation.app.data.QuizResult
 import com.feundation.app.data.QuizSession
 import com.feundation.app.data.Rating
+import com.feundation.app.data.SavedQuiz
 import com.feundation.app.data.SessionRecord
 import com.feundation.app.data.Srs
 import com.feundation.app.data.TopicScore
 import com.feundation.app.data.UiPrefs
 import com.feundation.app.data.UserData
+import com.feundation.app.data.drop
+import com.feundation.app.data.keep
+import com.feundation.app.data.saved
 import com.feundation.app.data.today
 import com.feundation.app.data.updateDay
 import com.feundation.app.reminders.ReminderWorker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
@@ -109,6 +115,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             _look.value = loadedUser.filterNotNull().first().look
             // The screen follows a finger on the color slider at once. Of what comes while one look is being saved, only the last is saved next.
             _look.drop(1).filterNotNull().collect { look -> repo.update { it.copy(look = look) } }
+        }
+        viewModelScope.launch {
+            // Once the finger rests, so that a number being typed is not saved digit by digit.
+            _quiz.collectLatest { if (it != null) { delay(800); keepQuiz() } }
         }
         viewModelScope.launch {
             loadedUser.collect { u ->
@@ -188,6 +198,39 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _quiz.value = QuizEngine.newSession(title, kind, mode, questions, timeLimitMs)
     }
 
+    /** Goes on with a quiz that was put aside. False if its questions are no longer in the app. */
+    fun resumeQuiz(quiz: SavedQuiz): Boolean {
+        val session = quiz.resume(_content.value ?: return false)
+        if (session == null) {
+            update { it.drop(quiz.id) }
+            return false
+        }
+        scratch.clear()
+        session.questions.forEach { scratch[it.id] = mutableStateListOf() }
+        _result.value = null
+        _quiz.value = session
+        return true
+    }
+
+    fun dropSaved(quiz: SavedQuiz) = update { it.drop(quiz.id) }
+
+    /** Keeps the quiz that is open, in case the app is closed. One without an answer is not worth keeping, unless it is a test. */
+    fun keepQuiz() {
+        val s = _quiz.value ?: return
+        if (s.mode == QuizMode.PRACTICE && s.answeredCount == 0) return
+        val saved = s.saved()
+        // By the time this is written the quiz may be finished, and must not come back.
+        update { if (_quiz.value?.id == s.id) it.keep(saved) else it }
+    }
+
+    /** Closes the quiz to go on with it later. Its clock stops. */
+    fun putQuizAside() {
+        val saved = _quiz.value?.saved() ?: return
+        update { it.keep(saved) }
+        _quiz.value = null
+        scratch.clear()
+    }
+
     private fun editQuiz(f: (QuizSession) -> QuizSession) = _quiz.update { it?.let(f) }
 
     fun choose(originalIndex: Int) = editQuiz { s ->
@@ -221,8 +264,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun goTo(i: Int) = editQuiz { s ->
         if (i !in s.questions.indices || i == s.index) return@editQuiz s
         val now = System.currentTimeMillis()
-        val spent = if (s.index in s.checked) s.timeSpent else s.timeSpent + (s.index to ((s.timeSpent[s.index] ?: 0) + now - s.shownAt))
-        s.copy(index = i, shownAt = now, timeSpent = spent)
+        s.withTimeUntil(now).copy(index = i, shownAt = now)
     }
 
     fun next() = _quiz.value?.let { goTo(it.index + 1) }
@@ -233,31 +275,26 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Ends the session, records results, and returns true if there is a result to show. */
     fun finishQuiz(): Boolean {
-        val s = _quiz.value ?: return false
         val now = System.currentTimeMillis()
+        val s = _quiz.value?.withTimeUntil(now) ?: return false
         val graded = QuizEngine.grade(s, now)
         val keep = if (s.mode == QuizMode.PRACTICE) s.questions.indices.filter { it in s.checked } else s.questions.indices.toList()
         _quiz.value = null
-        if (keep.isEmpty()) return false
+        if (keep.isEmpty()) {
+            update { it.drop(s.id) }
+            return false
+        }
         val result = QuizResult(
-            session = s.copy(
-                questions = keep.map { s.questions[it] },
-                choiceOrder = keep.map { s.choiceOrder[it] },
-                answers = keep.withIndex().mapNotNull { (newI, oldI) -> s.answers[oldI]?.let { newI to it } }.toMap(),
-                flagged = keep.withIndex().filter { it.value in s.flagged }.map { it.index }.toSet(),
-                checked = keep.indices.toSet(),
-                index = 0,
-            ),
+            session = s.only(keep).copy(checked = keep.indices.toSet(), index = 0),
             correct = keep.map { graded.correct[it] },
             durationMs = graded.durationMs,
         )
         _result.value = result
         update { u ->
-            var nu = u
+            var nu = u.drop(s.id)
             if (s.mode == QuizMode.TEST) {
                 keep.forEach { i ->
-                    val spent = (s.timeSpent[i] ?: 0) + if (i == s.index) now - s.shownAt else 0
-                    nu = QuizEngine.record(nu, s.questions[i], graded.correct[i], spent, now)
+                    nu = QuizEngine.record(nu, s.questions[i], graded.correct[i], s.timeSpent[i] ?: 0, now)
                 }
             }
             val perTopic = result.session.questions.indices.groupBy { result.session.questions[it].topicId }
@@ -274,6 +311,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun abandonQuiz() {
+        _quiz.value?.let { s -> update { it.drop(s.id) } }
         _quiz.value = null
         scratch.clear()
     }

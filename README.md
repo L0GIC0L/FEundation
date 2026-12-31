@@ -12,6 +12,7 @@ An Android study app for the **NCEES FE Electrical and Computer** exam, built wi
 | **Learn** | All 17 knowledge areas from the NCEES spec (July 2020), with question ranges. Each area has study notes, a formula list, flashcards, practice by subtopic, and a 1–5 self-confidence rating. |
 | **Practice** | A quiz builder (topics, size, source: all / unseen / missed / saved) in two modes: *Practice* (instant feedback and worked explanation) or *Timed test* (3 min/question, graded at the end). Includes full (110 q, 5 h 20 m) and half (55 q) mock exams weighted by the spec. |
 | **Quiz screen** | Single-answer, select-all-that-apply, and numeric-entry questions (graded with a tolerance). Shuffled choices, flag-for-review, question navigator, bookmarks, private notes per question, a **finger/stylus scratchpad**, and a **searchable formula reference** that stands in for the exam's on-screen handbook. |
+| **Unfinished sessions** | Save a quiz or mock exam and pick it up later with the clock stopped. One that is open when the app closes is kept as well. |
 | **Flashcards** | Spaced repetition (SM-2 style: Again / Hard / Good / Easy), daily new-card limit, per-topic decks, cram mode, and a 14-day due forecast. |
 | **Progress** | Exam-weighted readiness, accuracy, streak, a 16-week activity heatmap, score trend, and every topic ranked by *exam weight × weakness*. |
 | **Study plan** | Week-by-week plan from your exam date and hours per week; it re-balances as your mastery changes and reserves the final weeks for mocks and review. |
@@ -76,6 +77,8 @@ Question shapes:
 ```
 
 Text supports light markup: `V_{th}` or `x_1` for subscripts, `x^{2}` for superscripts, and `**bold**`. `s` must match one of the file's `subtopics`. Progress is keyed to the question text, so editing a question's wording resets its history. Run the unit tests after edits; they check every answer key.
+
+What is planned next is in [ROADMAP.md](ROADMAP.md).
 
 ## Notes
 

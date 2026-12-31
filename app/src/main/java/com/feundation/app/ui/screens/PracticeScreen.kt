@@ -1,5 +1,6 @@
 package com.feundation.app.ui.screens
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material.icons.outlined.ErrorOutline
@@ -29,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -54,6 +57,7 @@ import com.feundation.app.ui.Routes
 import com.feundation.app.ui.components.AppCard
 import com.feundation.app.ui.components.AppPage
 import com.feundation.app.ui.components.CardLabel
+import com.feundation.app.ui.components.MasteryBar
 import com.feundation.app.ui.components.ProgressRing
 import com.feundation.app.ui.components.SectionHeader
 import com.feundation.app.ui.components.TwoPane
@@ -63,6 +67,7 @@ import com.feundation.app.ui.expressive.ConnectedChoice
 import com.feundation.app.ui.expressive.ShapeBadge
 import com.feundation.app.ui.expressive.arriving
 import com.feundation.app.ui.expressive.stackShape
+import com.feundation.app.ui.motion.decorativeMotion
 import com.feundation.app.ui.startQuiz
 import java.text.DateFormat
 import java.util.Date
@@ -96,6 +101,7 @@ fun PracticeScreen(vm: AppViewModel, nav: NavController) {
 }
 
 private fun LazyListScope.builder(vm: AppViewModel, nav: NavController, user: UserData) {
+    items(user.unfinished, key = { it.id }) { UnfinishedCard(vm, nav, it) }
     item { BuilderCard(vm, nav, user) }
 }
 
@@ -205,8 +211,9 @@ private fun LazyListScope.extras(vm: AppViewModel, nav: NavController, user: Use
         }
     }
     item {
+        val content = LocalContent.current
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            recent.forEachIndexed { i, s -> SessionRow(s, stackShape(i, recent.size)) }
+            recent.forEachIndexed { i, s -> key(s.at) { SessionRow(s, stackShape(i, recent.size)) { id -> content.topic(id)?.title } } }
         }
     }
 }
@@ -227,9 +234,30 @@ private fun QuestionPile(title: String, supporting: String, icon: ImageVector, s
     }
 }
 
-/** A finished quiz with its score. */
+/** A finished quiz with its score. Tapped, it shows how each knowledge area went, the weakest first. */
 @Composable
-private fun SessionRow(s: SessionRecord, shape: Shape) = AppCard(shape = shape) {
+private fun SessionRow(s: SessionRecord, shape: Shape, title: (String) -> String?) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val grows = if (decorativeMotion()) Modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()) else Modifier
+    AppCard(grows, shape = shape, onClick = { open = !open }) {
+        SessionLine(s)
+        if (open) Column(Modifier.padding(start = 76.dp, end = 14.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("${formatDuration(s.durationMs / maxOf(1, s.total))} per question", style = MaterialTheme.typography.bodyMedium)
+            s.topics.entries.sortedBy { (_, score) -> score.correct.toDouble() / maxOf(1, score.total) }.forEach { (id, score) ->
+                Column {
+                    Row {
+                        Text(title(id) ?: id, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                        Text("${score.correct}/${score.total}", style = MaterialTheme.typography.labelLarge)
+                    }
+                    MasteryBar(score.correct.toDouble() / maxOf(1, score.total), Modifier.padding(top = 4.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SessionLine(s: SessionRecord) {
     val score = if (s.total == 0) 0 else (100.0 * s.correct / s.total).roundToInt()
     Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         ProgressRing(score / 100f, size = 48.dp, stroke = 4.dp, fills = false) { Text("$score%", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold) }

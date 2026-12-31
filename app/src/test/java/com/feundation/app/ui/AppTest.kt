@@ -228,6 +228,67 @@ class AppTest {
         back()
     }
 
+    /** Presses back in a quiz and picks [choice] from what it offers. */
+    private fun leaveQuiz(choice: String) {
+        back()
+        compose.onNodeWithText("Leave this session?").assertIsDisplayed()
+        tap(choice)
+    }
+
+    @Test
+    fun aMockExamGoesOnWhereItWasPutAside() {
+        open()
+        compose.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasText("Half · 55"))
+        tap("Half · 55")
+        val exam = model.quiz.value!!
+        compose.runOnUiThread { model.goTo(6); model.toggleFlag() }
+        compose.waitForIdle()
+        back()
+        picture("light-leave")
+        tap("Save for later")
+        await { model.user.value.unfinished.size == 1 }
+        compose.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasText("Half mock exam"))
+        compose.onNodeWithText("0 of 55 answered", substring = true).assertExists()
+        picture("light-unfinished")
+        tap("Continue")
+        val again = model.quiz.value!!
+        assertEquals(exam.questions, again.questions)
+        assertEquals(exam.choiceOrder, again.choiceOrder)
+        assertEquals(6, again.index)
+        assertEquals(setOf(6), again.flagged)
+        leaveQuiz("Finish now")
+        await { model.user.value.unfinished.isEmpty() }
+        compose.onNodeWithText("0 of 55 correct").assertIsDisplayed()
+    }
+
+    @Test
+    fun anUnfinishedQuizIsKeptWhenTheAppStopsAndCanBeDiscarded() {
+        open()
+        tap("Quick 10")
+        compose.runOnUiThread { model.keepQuiz() }
+        compose.waitForIdle()
+        assertTrue(model.user.value.unfinished.isEmpty()) // Nothing answered yet.
+        answerWrongly()
+        compose.runOnUiThread { model.keepQuiz() }
+        await { model.user.value.unfinished.size == 1 }
+        compose.waitForIdle()
+        leaveQuiz("Discard")
+        await { model.user.value.unfinished.isEmpty() }
+        compose.onNodeWithText("Focus next").assertExists()
+    }
+
+    @Test
+    fun aFinishedQuizOpensToItsKnowledgeAreas() {
+        open()
+        finishAQuiz()
+        tap("Done")
+        compose.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasText("0/1 correct", substring = true))
+        tap("Quick 10")
+        compose.onNodeWithText("per question", substring = true).assertExists()
+        compose.onNodeWithText("0/1").assertExists()
+        picture("light-history")
+    }
+
     @Test
     fun withReducedMotionEverythingIsThereAtOnce() {
         open(builtIn.copy(reduceMotion = true))

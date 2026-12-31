@@ -80,6 +80,9 @@ fun ResultsScreen(vm: AppViewModel, nav: NavController) {
     }
 }
 
+/** What the exam gives for a question, rounded: 320 minutes for 110. */
+private const val PACE_MS = 3 * 60_000L
+
 private fun LazyListScope.summary(vm: AppViewModel, nav: NavController, r: QuizResult) {
     item {
         val ext = FeColors.extended
@@ -103,6 +106,12 @@ private fun LazyListScope.summary(vm: AppViewModel, nav: NavController, r: QuizR
                     )
                     Text(
                         if (good) "Solid. Keep the streak going." else "Re-work the misses below — that's where the points are.",
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                    val slow = r.session.questions.indices.count { (r.session.timeSpent[it] ?: 0) > PACE_MS }
+                    if (r.session.mode == QuizMode.TEST && slow > 0) Text(
+                        (if (slow == 1) "1 question took" else "$slow questions took") + " longer than the exam's 3 minutes.",
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(top = 4.dp),
                     )
@@ -161,7 +170,8 @@ private fun LazyListScope.review(vm: AppViewModel, r: QuizResult, user: UserData
                     if (onlyMissed && r.correct[i]) return@forEachIndexed
                     ReviewQuestionCard(
                         q = q,
-                        topicLabel = "${i + 1}. ${content.topic(q.topicId)?.short.orEmpty()}" + if (i in r.session.flagged) " · flagged" else "",
+                        topicLabel = "${i + 1}. ${content.topic(q.topicId)?.short.orEmpty()}" +
+                            (r.session.timeSpent[i]?.let { " · ${formatDuration(it)}" } ?: "") + if (i in r.session.flagged) " · flagged" else "",
                         answer = r.session.answers[i],
                         order = r.session.choiceOrder[i],
                         correct = r.correct[i],

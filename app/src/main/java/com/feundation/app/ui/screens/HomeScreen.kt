@@ -42,6 +42,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -62,6 +63,7 @@ import com.feundation.app.data.Analytics
 import com.feundation.app.data.QuestionSource
 import com.feundation.app.data.QuizEngine
 import com.feundation.app.data.QuizMode
+import com.feundation.app.data.SavedQuiz
 import com.feundation.app.data.Srs
 import com.feundation.app.data.day
 import com.feundation.app.data.today
@@ -72,6 +74,7 @@ import com.feundation.app.ui.components.AppCard
 import com.feundation.app.ui.components.AppPage
 import com.feundation.app.ui.components.CardGrid
 import com.feundation.app.ui.components.CardLabel
+import com.feundation.app.ui.components.ConfirmDialog
 import com.feundation.app.ui.components.ExamDateDialog
 import com.feundation.app.ui.components.MasteryBar
 import com.feundation.app.ui.components.ProgressRing
@@ -79,11 +82,13 @@ import com.feundation.app.ui.components.RichText
 import com.feundation.app.ui.components.SectionHeader
 import com.feundation.app.ui.components.TopicBadge
 import com.feundation.app.ui.components.formatDay
+import com.feundation.app.ui.components.formatDuration
 import com.feundation.app.ui.components.pct
 import com.feundation.app.ui.expressive.Badge
 import com.feundation.app.ui.expressive.ShapeBadge
 import com.feundation.app.ui.expressive.arriving
 import com.feundation.app.ui.expressive.blockShape
+import com.feundation.app.ui.resumeQuiz
 import com.feundation.app.ui.startQuiz
 import java.time.LocalTime
 
@@ -115,6 +120,10 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
         },
     ) { pad ->
         CardGrid(pad, first = {
+            // The two latest; Practice has them all.
+            user.unfinished.take(2).forEach { quiz ->
+                item(key = "unfinished-${quiz.id}") { UnfinishedCard(vm, nav, quiz) }
+            }
             // Exam countdown + readiness
             item {
                 AppCard(Modifier.arriving(0), MaterialTheme.colorScheme.primaryContainer) {
@@ -278,6 +287,35 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
             showDate = false
         }
     }
+}
+
+/** A quiz that was put aside, to go on with or to throw away. */
+@Composable
+internal fun UnfinishedCard(vm: AppViewModel, nav: NavController, quiz: SavedQuiz) {
+    var asking by rememberSaveable(quiz.id) { mutableStateOf(false) }
+    val scheme = MaterialTheme.colorScheme
+    AppCard(Modifier.arriving(0), scheme.tertiaryContainer) {
+        Column(Modifier.padding(20.dp)) {
+            Text("Pick up where you left off", style = MaterialTheme.typography.labelLarge)
+            Text(quiz.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(
+                "${quiz.answered} of ${quiz.questions.size} answered" + (quiz.remainingMs?.let { " · ${formatDuration(it)} left" } ?: ""),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Spacer(Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { nav.resumeQuiz(vm, quiz) }, colors = ButtonDefaults.buttonColors(scheme.tertiary, scheme.onTertiary)) { Text("Continue") }
+                TextButton(onClick = { asking = true }, colors = ButtonDefaults.textButtonColors(contentColor = scheme.onTertiaryContainer)) { Text("Discard") }
+            }
+        }
+    }
+    if (asking) ConfirmDialog(
+        title = "Discard ${quiz.title}?",
+        body = "Its ${quiz.answered} answers are thrown away. This cannot be undone.",
+        confirm = "Discard",
+        onDismiss = { asking = false },
+        onConfirm = { asking = false; vm.dropSaved(quiz) },
+    )
 }
 
 private class Tool(val label: String, val icon: ImageVector, val open: () -> Unit)

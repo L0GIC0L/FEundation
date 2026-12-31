@@ -43,6 +43,7 @@ import androidx.navigation.compose.rememberNavController
 import com.feundation.app.data.ContentLibrary
 import com.feundation.app.data.Question
 import com.feundation.app.data.QuizMode
+import com.feundation.app.data.SavedQuiz
 import com.feundation.app.ui.adaptive.Fold
 import com.feundation.app.ui.adaptive.LocalFold
 import com.feundation.app.ui.adaptive.rememberFold
@@ -121,6 +122,11 @@ fun NavController.startQuiz(
     if (questions.isEmpty()) return
     vm.startQuiz(title, kind, mode, questions, timeLimitMs)
     navigate(Routes.QUIZ) { launchSingleTop = true }
+}
+
+/** Go on with a quiz that was put aside. */
+fun NavController.resumeQuiz(vm: AppViewModel, quiz: SavedQuiz) {
+    if (vm.resumeQuiz(quiz)) navigate(Routes.QUIZ) { launchSingleTop = true }
 }
 
 /** Goes back from [route], unless that has been left already: a screen that is on its way out must not close the next one. */

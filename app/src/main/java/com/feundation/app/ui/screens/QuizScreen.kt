@@ -40,6 +40,7 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -130,7 +131,7 @@ fun QuizScreen(vm: AppViewModel, nav: NavController) {
             now = System.currentTimeMillis()
         }
     }
-    val elapsed = now - s.startedAt
+    val elapsed = s.elapsed(now)
     val remaining = s.timeLimitMs?.let { it - elapsed }
     val timeUp = remaining != null && remaining <= 0
     LaunchedEffect(timeUp) { if (timeUp) finish() }
@@ -306,24 +307,25 @@ fun QuizScreen(vm: AppViewModel, nav: NavController) {
     }
     if (showExit) {
         val practice = s.mode == QuizMode.PRACTICE
+        val close: (() -> Unit) -> Unit = { act -> showExit = false; act() }
         AlertDialog(
             onDismissRequest = { showExit = false },
-            title = { Text("End session?") },
+            title = { Text("Leave this session?") },
             text = {
                 Text(
-                    if (practice) "Checked answers are already saved. Finish to see a summary of this session."
-                    else "Finish grades the test now. Discard throws this attempt away.",
+                    if (practice) "Save it to go on from here another time, or finish it now for a summary. Checked answers count either way."
+                    else "Save it to go on another time. The clock stops until then, and scratchpad drawings are not kept. Finishing grades it now, and discarding throws it away.",
                 )
             },
-            confirmButton = { TextButton(onClick = { showExit = false; finish() }) { Text("Finish") } },
-            dismissButton = {
-                Row {
-                    TextButton(onClick = {
-                        showExit = false
-                        vm.abandonQuiz()
-                        nav.leave(Routes.QUIZ)
-                    }) { Text("Discard") }
-                    TextButton(onClick = { showExit = false }) { Text("Keep going") }
+            // Four ways on, so they stand below each other.
+            confirmButton = {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Button(onClick = { close { vm.putQuizAside(); nav.leave(Routes.QUIZ) } }, modifier = Modifier.fillMaxWidth()) { Text("Save for later") }
+                    FilledTonalButton(onClick = { close { finish() } }, modifier = Modifier.fillMaxWidth()) { Text("Finish now") }
+                    Row {
+                        TextButton(onClick = { close { vm.abandonQuiz(); nav.leave(Routes.QUIZ) } }, modifier = Modifier.weight(1f)) { Text("Discard", color = MaterialTheme.colorScheme.error) }
+                        TextButton(onClick = { showExit = false }, modifier = Modifier.weight(1f)) { Text("Keep going") }
+                    }
                 }
             },
         )

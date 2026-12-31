@@ -25,6 +25,11 @@ class MainActivity : ComponentActivity() {
         setContent(parent = recomposer) { FeAppUi(vm) }
     }
 
+    override fun onStop() {
+        super.onStop()
+        vm.keepQuiz()
+    }
+
     override fun onStart() {
         super.onStart()
         AnimationSpeed.refresh(this)

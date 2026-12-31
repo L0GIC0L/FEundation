@@ -10,9 +10,13 @@ import com.feundation.app.data.ContentLibrary
 import com.feundation.app.data.QType
 import com.feundation.app.data.Question
 import com.feundation.app.data.QuizEngine
+import com.feundation.app.data.QuizMode
 import com.feundation.app.data.Rating
 import com.feundation.app.data.Srs
 import com.feundation.app.data.UserData
+import com.feundation.app.data.drop
+import com.feundation.app.data.keep
+import com.feundation.app.data.saved
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -140,5 +144,40 @@ class LogicTest {
         assertNull(Backup.decode("{\"hello\": 1}"))
         assertNull(Backup.decode("not json"))
         assertNull(Backup.decode("{\"app\":\"other\",\"version\":1,\"exportedAt\":0,\"data\":{}}"))
+    }
+
+    private val library = ContentLibrary.parse(File("src/main/assets/content").listFiles { f -> f.name.first().isDigit() }!!.sortedBy { it.name }.map { it.readText() }, null)
+
+    @Test
+    fun aSavedTestStopsItsClockAndKeepsEverything() {
+        val qs = library.allQuestions.take(4)
+        val start = QuizEngine.newSession("Test", "test", QuizMode.TEST, qs, 60_000, Random(3)).copy(startedAt = 1_000, shownAt = 1_000)
+        val session = start.copy(index = 2, answers = mapOf(0 to Answer(setOf(1)), 1 to Answer(text = "4.2")), flagged = setOf(1), timeSpent = mapOf(0 to 500L), shownAt = 6_000)
+        val saved = session.saved(now = 11_000)
+        assertEquals(10_000L, saved.elapsedMs)
+        assertEquals(50_000L, saved.remainingMs)
+        assertEquals(2, saved.answered)
+        val user = Backup.decode(Backup.encode(UserData().keep(saved).keep(saved)))!!
+        val again = user.unfinished.single().resume(library, now = 1_000_000)!!
+        assertEquals(12_000L, again.elapsed(1_002_000))
+        assertEquals(session.questions, again.questions)
+        assertEquals(session.choiceOrder, again.choiceOrder)
+        assertEquals(session.answers, again.answers)
+        assertEquals(session.flagged, again.flagged)
+        assertEquals(mapOf(0 to 500L, 2 to 5_000L), again.timeSpent)
+        assertEquals(session.id, again.id)
+        assertTrue(user.drop(session.id).unfinished.isEmpty())
+    }
+
+    @Test
+    fun aSavedQuizLeavesOutQuestionsThatAreGone() {
+        val qs = library.allQuestions.take(4)
+        val saved = QuizEngine.newSession("Quiz", "quiz", QuizMode.PRACTICE, qs).copy(index = 2, answers = mapOf(1 to Answer(setOf(0)), 3 to Answer(setOf(1))), checked = setOf(1, 3)).saved()
+        val again = saved.copy(questions = saved.questions.toMutableList().also { it[1] = "gone" }).resume(library)!!
+        assertEquals(listOf(qs[0], qs[2], qs[3]), again.questions)
+        assertEquals(1, again.index)
+        assertEquals(mapOf(2 to Answer(setOf(1))), again.answers)
+        assertEquals(setOf(2), again.checked)
+        assertNull(saved.copy(questions = saved.questions.map { "gone" }).resume(library))
     }
 }
