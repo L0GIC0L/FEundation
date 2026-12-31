@@ -120,9 +120,10 @@ fun NavController.startQuiz(
     mode: QuizMode,
     questions: List<Question>,
     timeLimitMs: Long? = null,
+    paceMs: Long? = null,
 ) {
     if (questions.isEmpty()) return
-    vm.startQuiz(title, kind, mode, questions, timeLimitMs)
+    vm.startQuiz(title, kind, mode, questions, timeLimitMs, paceMs)
     navigate(Routes.QUIZ) { launchSingleTop = true }
 }
 

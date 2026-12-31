@@ -1,0 +1,3 @@
+- Pace: the Practice page lists what you answer right but slower than the exam's 3 minutes a question.
+- Five questions against the clock: the time left for each question is at the top. It goes over instead of cutting you off.
+- The results say how many questions took too long.

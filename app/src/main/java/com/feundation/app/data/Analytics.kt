@@ -26,7 +26,13 @@ data class SubtopicProgress(val name: String, val total: Int, val attempted: Int
 /** A subtopic that costs points on the exam. */
 data class WeakSpot(val topic: Topic, val subtopic: String, val attempted: Int, val right: Int, val questions: List<Question>)
 
+/** A subtopic whose answers are right but take longer than the exam allows. */
+data class SlowSpot(val topic: Topic, val subtopic: String, val averageMs: Long, val questions: List<Question>)
+
 object Analytics {
+    /** A question open for longer than this was most likely left lying. */
+    private const val LONGEST_MS = 10 * 60_000L
+
     /** Answers that a subtopic needs before it is judged. */
     private const val ENOUGH = 3
 
@@ -45,6 +51,18 @@ object Analytics {
                 if (stats.size < ENOUGH || right > GOOD * stats.size) return@mapNotNull null
                 val lost = topic.weight * questions.size / topic.questions.size * (stats.size - right) / stats.size
                 lost to WeakSpot(topic, name, stats.size, right, questions)
+            }
+        }.sortedByDescending { it.first }.take(most).map { it.second }
+
+    /** The subtopics that are answered well but too slowly, by the exam time they cost. */
+    fun slowSpots(content: ContentLibrary, user: UserData, most: Int = 5): List<SlowSpot> =
+        content.topics.flatMap { topic ->
+            topic.questions.groupBy { it.subtopic }.mapNotNull { (name, questions) ->
+                val stats = questions.mapNotNull { user.questionStats[it.id] }
+                if (stats.size < ENOUGH || stats.count { it.lastCorrect } <= GOOD * stats.size) return@mapNotNull null
+                val average = stats.map { (it.timeMs / it.seen.coerceAtLeast(1)).coerceAtMost(LONGEST_MS) }.average().toLong()
+                if (average <= QuizEngine.PACE_MS) return@mapNotNull null
+                topic.weight * questions.size / topic.questions.size * (average - QuizEngine.PACE_MS) to SlowSpot(topic, name, average, questions)
             }
         }.sortedByDescending { it.first }.take(most).map { it.second }
 

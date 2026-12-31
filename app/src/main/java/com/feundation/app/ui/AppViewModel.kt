@@ -190,12 +190,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }.await()
 
     // ---------- Quiz ----------
-    fun startQuiz(title: String, kind: String, mode: QuizMode, questions: List<Question>, timeLimitMs: Long? = null) {
+    fun startQuiz(title: String, kind: String, mode: QuizMode, questions: List<Question>, timeLimitMs: Long? = null, paceMs: Long? = null) {
         if (questions.isEmpty()) return
         scratch.clear()
         questions.forEach { scratch[it.id] = mutableStateListOf() }
         _result.value = null
-        _quiz.value = QuizEngine.newSession(title, kind, mode, questions, timeLimitMs)
+        _quiz.value = QuizEngine.newSession(title, kind, mode, questions, timeLimitMs, paceMs = paceMs)
     }
 
     private val _quickQuiz = MutableStateFlow(false)

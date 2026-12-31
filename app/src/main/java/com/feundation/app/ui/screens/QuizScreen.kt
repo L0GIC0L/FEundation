@@ -70,6 +70,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -154,13 +156,20 @@ fun QuizScreen(vm: AppViewModel, nav: NavController) {
                         }
                     },
                     actions = {
-                        val timeText = if (remaining != null) formatDuration(remaining) else formatDuration(elapsed)
-                        val low = remaining != null && remaining < 5 * 60_000
+                        val left = s.paceMs?.let { it - s.onCurrent(now) }
+                        val timeText = when {
+                            left != null -> if (left >= 0) formatDuration(left) else "+" + formatDuration(-left)
+                            else -> formatDuration(remaining ?: elapsed)
+                        }
+                        val low = if (left != null) left < 0 else remaining != null && remaining < 5 * 60_000
                         Text(
                             timeText,
                             style = MaterialTheme.typography.labelLarge,
                             color = if (low) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 8.dp),
+                            modifier = Modifier.padding(horizontal = 8.dp).then(
+                                if (left == null) Modifier
+                                else Modifier.semantics { contentDescription = if (left >= 0) "$timeText left for this question" else "${timeText.drop(1)} over the time for this question" },
+                            ),
                         )
                         if (!wide) {
                             IconButton(onClick = { showScratch = true }) { Icon(Icons.Outlined.Draw, contentDescription = "Scratchpad") }

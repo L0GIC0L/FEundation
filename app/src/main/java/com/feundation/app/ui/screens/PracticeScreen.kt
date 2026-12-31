@@ -21,6 +21,7 @@ import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Quiz
+import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.TrackChanges
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -55,6 +56,8 @@ import com.feundation.app.data.QuizEngine
 import com.feundation.app.data.QuizMode
 import com.feundation.app.data.SessionRecord
 import com.feundation.app.data.UserData
+import com.feundation.app.data.Question
+import com.feundation.app.data.SlowSpot
 import com.feundation.app.data.WeakSpot
 import com.feundation.app.ui.AppViewModel
 import com.feundation.app.ui.LocalContent
@@ -197,11 +200,43 @@ private fun WeakSpotsCard(vm: AppViewModel, nav: NavController, user: UserData, 
     }
 }
 
+/** What is right but too slow for the exam, with practice that shows a clock for each question. */
+@Composable
+private fun PaceCard(vm: AppViewModel, nav: NavController, user: UserData, spots: List<SlowSpot>) {
+    val scheme = MaterialTheme.colorScheme
+    fun start(title: String, questions: List<Question>) =
+        nav.startQuiz(vm, title, "review", QuizMode.PRACTICE, QuizEngine.pick(questions, 5, user, QuestionSource.ALL), paceMs = QuizEngine.PACE_MS)
+    AppCard {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            CardLabel("Pace", Icons.Outlined.Timer)
+            Text("Right, but slower than the exam's 3 minutes a question.", style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+            for (spot in spots) {
+                Row(
+                    Modifier.fillMaxWidth().clip(corner(12.dp)).clickable(onClickLabel = "Train pace in ${spot.subtopic}") { start(spot.subtopic, spot.questions) }.padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(spot.subtopic, style = MaterialTheme.typography.titleSmall)
+                        Text(spot.topic.title, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                    }
+                    Text("${formatDuration(spot.averageMs)} each", style = MaterialTheme.typography.labelLarge)
+                }
+            }
+            Button(onClick = { start("Pace", spots.flatMap { it.questions }) }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) { Text("Five against the clock") }
+        }
+    }
+}
+
 private fun LazyListScope.extras(vm: AppViewModel, nav: NavController, user: UserData) {
     item(key = "weak") {
         val content = LocalContent.current
-        val spots = remember(user.questionStats, content) { Analytics.weakSpots(content, user) }
-        if (spots.isNotEmpty()) WeakSpotsCard(vm, nav, user, spots)
+        val weak = remember(user.questionStats, content) { Analytics.weakSpots(content, user) }
+        val slow = remember(user.questionStats, content) { Analytics.slowSpots(content, user) }
+        // One item for both, as an empty one still gets its gap.
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (weak.isNotEmpty()) WeakSpotsCard(vm, nav, user, weak)
+            if (slow.isNotEmpty()) PaceCard(vm, nav, user, slow)
+        }
     }
     item {
         val content = LocalContent.current
