@@ -1,6 +1,7 @@
 package com.feundation.app
 
 import com.feundation.app.data.Answer
+import com.feundation.app.data.Analytics
 import com.feundation.app.data.Backup
 import com.feundation.app.data.Calc
 import com.feundation.app.data.QStat
@@ -119,6 +120,73 @@ class LogicTest {
         assertEquals(listOf(1, 3, 6, 7), t.minterms)
         assertEquals(listOf(0, 1), Calc.truthTable("A'B + A'B'").minterms)
         assertEquals(listOf(1, 2), Calc.truthTable("A ^ B").minterms)
+    }
+
+    @Test
+    fun simplestFormMatchesTheTable() {
+        fun simplest(e: String) = Calc.minimalSop(Calc.truthTable(e))
+        assertEquals("A + B", simplest("A + A'B"))
+        assertEquals("AB + A′C", simplest("AB + A'C + BC"))
+        assertEquals("0", simplest("AA'"))
+        assertEquals("1", simplest("A + A'"))
+        assertEquals("A", simplest("AB + AB'"))
+        // For every function of three variables the result has the same table; four are sampled.
+        fun check(n: Int, bits: Int) {
+            val rows = (0 until (1 shl n)).map { m -> List(n) { k -> m shr (n - 1 - k) and 1 == 1 } to (bits shr m and 1 == 1) }
+            val table = Calc.TruthTable("ABCD".take(n).toList(), rows)
+            val text = Calc.minimalSop(table)
+            if (text == "0" || text == "1") return assertEquals(if (text == "0") 0 else 1 shl n, table.minterms.size)
+            for ((vars, out) in rows) {
+                val got = text.split(" + ").any { term -> Regex("([A-D])(′?)").findAll(term).all { vars["ABCD".indexOf(it.groupValues[1])] == it.groupValues[2].isEmpty() } }
+                assertEquals("$text at $vars", out, got)
+            }
+        }
+        (0 until 256).forEach { check(3, it) }
+        (0 until 65536 step 257).forEach { check(4, it) }
+    }
+
+    @Test
+    fun karnaughNeighborsDifferInOneBit() {
+        for (n in 2..4) {
+            val map = Calc.karnaugh(n)
+            assertEquals((0 until (1 shl n)).toSet(), map.flatten().toSet())
+            for (line in map + map.first().indices.map { c -> map.map { it[c] } }) for (i in line.indices) if (line.size > 1) assertEquals(1, (line[i] xor line[(i + 1) % line.size]).countOneBits())
+        }
+        assertEquals(listOf(0, 1, 3, 2), Calc.karnaugh(3).first())
+    }
+
+    @Test
+    fun newCalculatorsMatchWorkedExamples() {
+        val inv = Calc.opAmp(true, 10e3, 47e3, 0.2, 1e6)
+        assertEquals(-0.94, inv.vOut, 1e-9)
+        assertEquals(1e6 / 5.7, inv.bandwidth!!, 1e-6)
+        assertEquals(10.0, Calc.opAmp(false, 10e3, 90e3, 1.0, null).gain, 1e-9)
+        val s = Calc.step(0.5, 4.0)
+        assertEquals(16.30, s.overshoot!!, 0.01)
+        assertEquals(2.0, s.settling!!, 1e-9)
+        assertEquals(0.9069, s.peakTime!!, 1e-4)
+        assertEquals(listOf(-1.0, -4.0), Calc.step(1.25, 2.0).poles.map { it.re })
+        assertNull(Calc.step(1.0, 2.0).overshoot)
+        val t = Calc.transformer(10e3, 2400.0, 240.0, 5.0)
+        assertEquals(500.0, t.referred, 1e-9)
+        assertEquals(41.67, t.i2, 0.01)
+        val pu = Calc.perUnit(100e6, 230e3, 52.9)
+        assertEquals(529.0, pu.zBase, 1e-9)
+        assertEquals(0.1, pu.zPu, 1e-12)
+        assertEquals(10 * 251.02, pu.fault, 0.1)
+    }
+
+    @Test
+    fun weakSpotsNeedEnoughWrongAnswers() {
+        val dir = java.io.File("src/main/assets/content")
+        val lib = ContentLibrary.parse(listOf(java.io.File(dir, "06_circuits.json").readText()), null)
+        val topic = lib.topics.single()
+        val questions = topic.questions.filter { it.subtopic == "Phasors" }
+        fun user(wrong: Int, of: Int) = UserData(questionStats = questions.take(of).withIndex().associate { (i, q) -> q.id to QStat(seen = 1, correct = if (i < wrong) 0 else 1, lastCorrect = i >= wrong) })
+        assertTrue(Analytics.weakSpots(lib, user(2, 2)).isEmpty())
+        assertTrue(Analytics.weakSpots(lib, user(0, 5)).isEmpty())
+        val spot = Analytics.weakSpots(lib, user(2, 5)).single()
+        assertEquals("Phasors" to 3, spot.subtopic to spot.right)
     }
 
     @Test

@@ -1,0 +1,1 @@
+Practice shows your weak spots: the subtopics where wrong answers cost the most on the exam, with a quiz for them. New calculators for op amps, second-order step responses, transformers and per unit, and the truth table now draws a Karnaugh map and gives the simplest form.

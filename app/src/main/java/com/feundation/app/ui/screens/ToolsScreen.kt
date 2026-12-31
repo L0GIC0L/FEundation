@@ -1,9 +1,11 @@
 package com.feundation.app.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -21,8 +23,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ShowChart
+import androidx.compose.material.icons.outlined.ChangeHistory
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.ElectricBolt
+import androidx.compose.material.icons.outlined.ElectricalServices
 import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Memory
@@ -62,17 +67,21 @@ import com.feundation.app.ui.expressive.ConnectedChoice
 import com.feundation.app.ui.expressive.ShapeBadge
 import com.feundation.app.ui.expressive.arriving
 import com.feundation.app.ui.expressive.pressedStackShape
+import com.feundation.app.ui.theme.corner
 
 private data class ToolDef(val id: String, val title: String, val subtitle: String, val icon: ImageVector)
 
 private val tools = listOf(
     ToolDef("phasor", "Phasor / complex", "Rect ↔ polar, +, −, ×, ÷", Icons.Outlined.Waves),
     ToolDef("base", "Number bases", "Dec, hex, binary, octal, two's complement", Icons.Outlined.Memory),
-    ToolDef("logic", "Truth table", "Boolean expression → table and minterms", Icons.Outlined.Code),
+    ToolDef("logic", "Truth table and K-map", "Boolean expression → table, minterms, simplest form", Icons.Outlined.Code),
     ToolDef("threephase", "Three-phase power", "Y/Δ phase values, P, Q, S", Icons.Outlined.Power),
     ToolDef("econ", "Interest factors", "P/F, A/P, F/A, … for any i and n", Icons.Outlined.Payments),
     ToolDef("db", "Decibels", "Power, voltage and dBm conversions", Icons.Outlined.GraphicEq),
     ToolDef("combine", "Series / parallel", "Combine R, L or C values", Icons.Outlined.Hub),
+    ToolDef("opamp", "Op-amp gain", "Inverting or not, output and bandwidth", Icons.Outlined.ChangeHistory),
+    ToolDef("step", "Second-order step", "Overshoot, peak and settling time, poles", Icons.AutoMirrored.Outlined.ShowChart),
+    ToolDef("transformer", "Transformer and per unit", "Currents, referred and base impedance, fault current", Icons.Outlined.ElectricalServices),
     ToolDef("rlc", "RLC resonance", "ω₀, f₀, Q and bandwidth", Icons.Outlined.ElectricBolt),
 )
 
@@ -143,6 +152,9 @@ private fun ToolBody(id: String) {
         "econ" -> EconTool()
         "db" -> DbTool()
         "combine" -> CombineTool()
+        "opamp" -> OpAmpTool()
+        "step" -> StepTool()
+        "transformer" -> TransformerTool()
         "rlc" -> RlcTool()
     }
 }
@@ -265,6 +277,10 @@ private fun LogicTool() {
         table.onSuccess { t ->
             Text("F = Σm(${t.minterms.joinToString(", ")})", style = MaterialTheme.typography.titleMedium, fontFamily = FontFamily.Serif)
             Text("F = ΠM(${t.maxterms.joinToString(", ")})", style = MaterialTheme.typography.bodyMedium, fontFamily = FontFamily.Serif)
+            if (t.vars.size in 1..4) {
+                Text("Simplest: F = ${remember(t) { Calc.minimalSop(t) }}", style = MaterialTheme.typography.titleMedium, fontFamily = FontFamily.Serif)
+            }
+            if (t.vars.size in 2..4) KarnaughMap(t)
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             val header = "  m  " + t.vars.joinToString(" ") + " | F"
             Text(header, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyMedium)
@@ -274,6 +290,140 @@ private fun LogicTool() {
                     fontFamily = FontFamily.Monospace,
                     style = MaterialTheme.typography.bodyMedium,
                 )
+            }
+        }
+    }
+}
+
+/** The map with its ones marked; the rows and columns are in Gray code. */
+@Composable
+private fun KarnaughMap(t: Calc.TruthTable) {
+    val scheme = MaterialTheme.colorScheme
+    val rows = remember(t.vars.size) { Calc.karnaugh(t.vars.size) }
+    val split = t.vars.size / 2
+    val columnBits = t.vars.size - split
+    fun bits(value: Int, n: Int) = value.toString(2).padStart(n, '0')
+    @Composable
+    fun Cell(text: String, on: Boolean? = null) = Box(
+        Modifier.size(48.dp, 40.dp).then(if (on == null) Modifier else Modifier.background(if (on) scheme.primary else scheme.surface, corner(8.dp))),
+        contentAlignment = Alignment.Center,
+    ) { Text(text, color = if (on == true) scheme.onPrimary else if (on == false) scheme.onSurface else scheme.onSecondaryContainer, style = MaterialTheme.typography.bodyMedium, fontFamily = FontFamily.Monospace) }
+    Column(Modifier.padding(top = 12.dp).horizontalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            Cell(t.vars.take(split).joinToString("") + "\\" + t.vars.drop(split).joinToString(""))
+            rows.first().forEach { Cell(bits(it, columnBits)) }
+        }
+        for (row in rows) Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            Cell(bits(row.first() shr columnBits, split))
+            row.forEach { m -> t.rows[m].second.let { Cell(if (it) "1" else "0", it) } }
+        }
+    }
+}
+
+@Composable
+private fun OpAmpTool() {
+    var kind by rememberSaveable { mutableIntStateOf(0) }
+    var rIn by rememberSaveable { mutableStateOf("10e3") }
+    var rF by rememberSaveable { mutableStateOf("47e3") }
+    var v by rememberSaveable { mutableStateOf("0.2") }
+    var gbw by rememberSaveable { mutableStateOf("1e6") }
+    ConnectedChoice(listOf("Inverting", "Non-inverting"), kind) { kind = it }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+        NumField(if (kind == 0) "Input resistor" else "Resistor to ground", rIn, { rIn = it }, Modifier.weight(1f), "Ω")
+        NumField("Feedback resistor", rF, { rF = it }, Modifier.weight(1f), "Ω")
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+        NumField("Input voltage", v, { v = it }, Modifier.weight(1f), "V")
+        NumField("Gain-bandwidth", gbw, { gbw = it }, Modifier.weight(1f), "Hz")
+    }
+    val a = rIn.num(); val f = rF.num(); val vv = v.num()
+    ResultCard {
+        if (a == null || f == null || vv == null || a <= 0 || f < 0) Text("Enter the two resistors and the input voltage")
+        else {
+            val r = Calc.opAmp(kind == 0, a, f, vv, gbw.num()?.takeIf { it > 0 })
+            KeyValue(if (kind == 0) "Gain = −Rf/Rin" else "Gain = 1 + Rf/Rg", Calc.num(r.gain))
+            if (r.gain != 0.0) KeyValue("Gain in dB", "${Calc.num(20 * kotlin.math.log10(kotlin.math.abs(r.gain)), 4)} dB")
+            KeyValue("Output voltage", Calc.eng(r.vOut, "V"))
+            r.bandwidth?.let { KeyValue("Bandwidth = GBW/(1 + Rf/R)", Calc.eng(it, "Hz")) }
+        }
+    }
+}
+
+@Composable
+private fun StepTool() {
+    var zeta by rememberSaveable { mutableStateOf("0.5") }
+    var wn by rememberSaveable { mutableStateOf("4") }
+    Text("For ωn²/(s² + 2ζωn·s + ωn²)", style = MaterialTheme.typography.bodySmall)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+        NumField("Damping ratio ζ", zeta, { zeta = it }, Modifier.weight(1f))
+        NumField("Natural freq. ωn", wn, { wn = it }, Modifier.weight(1f), "rad/s")
+    }
+    val z = zeta.num(); val w = wn.num()
+    ResultCard {
+        if (z == null || w == null || z < 0 || w <= 0) Text("Enter ζ ≥ 0 and ωn > 0")
+        else {
+            val r = Calc.step(z, w)
+            Text(if (z == 0.0) "Undamped" else if (z < 1) "Underdamped" else if (z == 1.0) "Critically damped" else "Overdamped", style = MaterialTheme.typography.titleMedium)
+            r.overshoot?.let { KeyValue("Overshoot", "${Calc.num(it, 4)} %") }
+            r.peakTime?.let { KeyValue("Peak time π/ωd", Calc.eng(it, "s")) }
+            r.settling?.let { KeyValue("2% settling time 4/(ζωn)", Calc.eng(it, "s")) }
+            r.damped?.let { KeyValue("Damped frequency ωd", Calc.eng(it, "rad/s")) }
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            r.poles.forEachIndexed { i, p -> KeyValue("Pole ${i + 1}", if (p.im == 0.0) Calc.num(p.re) else Calc.rect(p)) }
+        }
+    }
+}
+
+@Composable
+private fun TransformerTool() {
+    var kind by rememberSaveable { mutableIntStateOf(0) }
+    var s by rememberSaveable { mutableStateOf("10e3") }
+    var v1 by rememberSaveable { mutableStateOf("2400") }
+    var v2 by rememberSaveable { mutableStateOf("240") }
+    var z by rememberSaveable { mutableStateOf("5") }
+    var base by rememberSaveable { mutableStateOf("100e6") }
+    var line by rememberSaveable { mutableStateOf("230e3") }
+    var ohms by rememberSaveable { mutableStateOf("50") }
+    ConnectedChoice(listOf("Transformer (1φ)", "Per unit (3φ)"), kind) { kind = it }
+    Spacer(Modifier.height(8.dp))
+    if (kind == 0) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            NumField("Primary", v1, { v1 = it }, Modifier.weight(1f), "V")
+            NumField("Secondary", v2, { v2 = it }, Modifier.weight(1f), "V")
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+            NumField("Rating", s, { s = it }, Modifier.weight(1f), "VA")
+            NumField("Load on secondary", z, { z = it }, Modifier.weight(1f), "Ω")
+        }
+        val x = listOf(s, v1, v2, z).map { it.num() }
+        ResultCard {
+            if (x.any { it == null || it <= 0 }) Text("Enter positive values")
+            else {
+                val r = Calc.transformer(x[0]!!, x[1]!!, x[2]!!, x[3]!!)
+                KeyValue("Turns ratio V₁/V₂", Calc.num(r.ratio))
+                KeyValue("Rated primary current", Calc.eng(r.i1, "A"))
+                KeyValue("Rated secondary current", Calc.eng(r.i2, "A"))
+                KeyValue("Load seen from the primary", Calc.eng(r.referred, "Ω"))
+                HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                KeyValue("Base Z, primary", Calc.eng(r.zBase1, "Ω"))
+                KeyValue("Base Z, secondary", Calc.eng(r.zBase2, "Ω"))
+            }
+        }
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            NumField("Base power, 3φ", base, { base = it }, Modifier.weight(1f), "VA")
+            NumField("Base voltage, line", line, { line = it }, Modifier.weight(1f), "V")
+        }
+        NumField("Impedance per phase", ohms, { ohms = it }, Modifier.fillMaxWidth().padding(top = 8.dp), "Ω")
+        val x = listOf(base, line, ohms).map { it.num() }
+        ResultCard {
+            if (x.any { it == null || it <= 0 }) Text("Enter positive values")
+            else {
+                val r = Calc.perUnit(x[0]!!, x[1]!!, x[2]!!)
+                KeyValue("Base impedance V²/S", Calc.eng(r.zBase, "Ω"))
+                KeyValue("Base current S/(√3·V)", Calc.eng(r.iBase, "A"))
+                KeyValue("Impedance", "${Calc.num(r.zPu)} pu")
+                KeyValue("Fault current behind it", Calc.eng(r.fault, "A"))
             }
         }
     }

@@ -3,6 +3,7 @@ package com.feundation.app.data
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.log10
@@ -125,6 +126,85 @@ object Calc {
 
     fun series(values: List<Double>) = values.sum()
     fun parallel(values: List<Double>) = if (values.isEmpty() || values.any { it == 0.0 }) 0.0 else 1 / values.sumOf { 1 / it }
+
+    // ---- Op amps ----
+    data class OpAmp(val gain: Double, val vOut: Double, val bandwidth: Double?)
+
+    /** An ideal op amp, apart from its gain-bandwidth product [gbw], which the noise gain 1 + Rf/Rin divides in both circuits. */
+    fun opAmp(inverting: Boolean, rIn: Double, rF: Double, vIn: Double, gbw: Double?): OpAmp {
+        val noise = 1 + rF / rIn
+        val gain = if (inverting) -rF / rIn else noise
+        return OpAmp(gain, gain * vIn, gbw?.div(noise))
+    }
+
+    // ---- Second-order step response ----
+    /** What does not exist for an overdamped system is null. The settling time is the usual 4/(ζωn). */
+    data class Step(val overshoot: Double?, val peakTime: Double?, val settling: Double?, val damped: Double?, val poles: List<Complex>)
+
+    fun step(zeta: Double, wn: Double): Step {
+        val s = zeta * wn
+        if (zeta >= 1) {
+            val d = wn * sqrt(zeta * zeta - 1)
+            return Step(null, null, null, null, listOf(Complex(-s + d, 0.0), Complex(-s - d, 0.0)))
+        }
+        val root = sqrt(1 - zeta * zeta)
+        val wd = wn * root
+        return Step(100 * exp(-Math.PI * zeta / root), Math.PI / wd, if (s > 0) 4 / s else null, wd, listOf(Complex(-s, wd), Complex(-s, -wd)))
+    }
+
+    // ---- Transformer ----
+    data class Transformer(val ratio: Double, val i1: Double, val i2: Double, val zBase1: Double, val zBase2: Double, val referred: Double)
+
+    /** An ideal single-phase transformer rated [s] at [v1] and [v2], with a load of [z] on the secondary. */
+    fun transformer(s: Double, v1: Double, v2: Double, z: Double): Transformer =
+        Transformer(v1 / v2, s / v1, s / v2, v1 * v1 / s, v2 * v2 / s, z * (v1 / v2).pow(2))
+
+    // ---- Per unit, three-phase ----
+    data class PerUnit(val zBase: Double, val iBase: Double, val zPu: Double, val fault: Double)
+
+    /** [s] is the three-phase base and [v] the line voltage; [z] is in ohms per phase. */
+    fun perUnit(s: Double, v: Double, z: Double): PerUnit {
+        val zb = v * v / s
+        val ib = s / (sqrt(3.0) * v)
+        return PerUnit(zb, ib, z / zb, ib * zb / z)
+    }
+
+    // ---- Logic minimization ----
+    /** A product term: the bits in [mask] matter, and have to be as in [value]. */
+    private data class Term(val value: Int, val mask: Int) {
+        fun covers(m: Int) = m and mask == value
+    }
+
+    /** The shortest sum of products for [table], for up to four variables: fewest terms first, then fewest letters. */
+    fun minimalSop(table: TruthTable): String {
+        val n = table.vars.size
+        require(n <= 4) { "Use at most 4 variables" }
+        val ones = table.minterms
+        if (ones.isEmpty()) return "0"
+        if (ones.size == 1 shl n) return "1"
+        val all = (1 shl n) - 1
+        // Every term that covers ones only, without those that lie within a bigger one.
+        val inside = (0..all).flatMap { mask -> (0..all).filter { it and mask == it }.map { Term(it, mask) } }
+            .filter { t -> (0..all).all { !t.covers(it) || it in ones } }
+        val primes = inside.filter { t -> inside.none { it != t && it.mask and t.mask == it.mask && t.value and it.mask == it.value } }
+            .sortedWith(compareBy({ it.mask.countOneBits() }, { -it.value }))
+        fun covers(terms: List<Term>) = ones.all { m -> terms.any { it.covers(m) } }
+        fun choose(k: Int, from: Int, picked: List<Term>): List<List<Term>> =
+            if (k == 0) listOfNotNull(picked.takeIf(::covers)) else (from..primes.size - k).flatMap { choose(k - 1, it + 1, picked + primes[it]) }
+        val best = (1..primes.size).firstNotNullOf { k -> choose(k, 0, emptyList()).minByOrNull { terms -> terms.sumOf { it.mask.countOneBits() } } }
+        return best.joinToString(" + ") { t ->
+            table.vars.withIndex().filter { (i, _) -> t.mask shr (n - 1 - i) and 1 == 1 }
+                .joinToString("") { (i, v) -> if (t.value shr (n - 1 - i) and 1 == 1) "$v" else "$v′" }
+        }
+    }
+
+    /** The minterms of a Karnaugh map in its rows, for two to four variables. Neighbors differ in one bit. */
+    fun karnaugh(vars: Int): List<List<Int>> {
+        val gray = listOf(0, 1, 3, 2)
+        val rowBits = vars / 2
+        val columnBits = vars - rowBits
+        return gray.take(1 shl rowBits).map { r -> gray.take(1 shl columnBits).map { c -> (r shl columnBits) or c } }
+    }
 
     // ---- Boolean expressions ----
     sealed interface Expr {

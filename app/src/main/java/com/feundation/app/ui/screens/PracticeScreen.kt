@@ -2,6 +2,7 @@ package com.feundation.app.ui.screens
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -20,6 +21,7 @@ import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Quiz
+import androidx.compose.material.icons.outlined.TrackChanges
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -34,10 +36,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -51,6 +55,7 @@ import com.feundation.app.data.QuizEngine
 import com.feundation.app.data.QuizMode
 import com.feundation.app.data.SessionRecord
 import com.feundation.app.data.UserData
+import com.feundation.app.data.WeakSpot
 import com.feundation.app.ui.AppViewModel
 import com.feundation.app.ui.LocalContent
 import com.feundation.app.ui.Routes
@@ -69,6 +74,7 @@ import com.feundation.app.ui.expressive.arriving
 import com.feundation.app.ui.expressive.stackShape
 import com.feundation.app.ui.motion.decorativeMotion
 import com.feundation.app.ui.startQuiz
+import com.feundation.app.ui.theme.corner
 import java.text.DateFormat
 import java.util.Date
 import kotlin.math.roundToInt
@@ -161,7 +167,42 @@ private fun BuilderCard(vm: AppViewModel, nav: NavController, user: UserData) {
     }
 }
 
+/** The subtopics that cost the most points, each with its own practice, and one quiz from all of them. */
+@Composable
+private fun WeakSpotsCard(vm: AppViewModel, nav: NavController, user: UserData, spots: List<WeakSpot>) {
+    val scheme = MaterialTheme.colorScheme
+    AppCard {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            CardLabel("Weak spots", Icons.Outlined.TrackChanges)
+            Text("Where wrong answers cost you the most on the exam.", style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+            for (spot in spots) {
+                Row(
+                    Modifier.fillMaxWidth().clip(corner(12.dp)).clickable(onClickLabel = "Practice ${spot.subtopic}") {
+                        nav.startQuiz(vm, spot.subtopic, "topic", QuizMode.PRACTICE, QuizEngine.pick(spot.questions, 10, user, QuestionSource.ALL))
+                    }.padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(spot.subtopic, style = MaterialTheme.typography.titleSmall)
+                        Text(spot.topic.title, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                    }
+                    Text("${spot.right} of ${spot.attempted} right", style = MaterialTheme.typography.labelLarge)
+                }
+            }
+            Button(
+                onClick = { nav.startQuiz(vm, "Weak spots", "review", QuizMode.PRACTICE, QuizEngine.pick(spots.flatMap { it.questions }, 10, user, QuestionSource.ALL)) },
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+            ) { Text("Practice weak spots") }
+        }
+    }
+}
+
 private fun LazyListScope.extras(vm: AppViewModel, nav: NavController, user: UserData) {
+    item(key = "weak") {
+        val content = LocalContent.current
+        val spots = remember(user.questionStats, content) { Analytics.weakSpots(content, user) }
+        if (spots.isNotEmpty()) WeakSpotsCard(vm, nav, user, spots)
+    }
     item {
         val content = LocalContent.current
         val scheme = MaterialTheme.colorScheme
