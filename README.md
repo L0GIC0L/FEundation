@@ -21,7 +21,7 @@ An Android study app for the **NCEES FE Electrical and Computer** exam, built wi
 | **Widget** | Days to the exam, today's goal and the streak on the home screen, in the colors of the wallpaper, with a button for ten quick questions. |
 | **Settings** | A searchable list with live previews: light, dark or pure black; colors from the wallpaper (Material You), eleven accents or any hue; palettes, contrast and corners; springs that bounce or glide, their speed, and **Reduce motion**. Right and wrong answers keep their green and red in every theme. |
 
-Content: 445 practice questions (260 numeric-entry, the rest single-answer or select-all), weighted toward the knowledge areas with the most exam questions, plus 203 flashcards and 206 formulas. Every numeric answer was checked with an independent calculation.
+Content: 559 practice questions (347 numeric-entry, the rest single-answer or select-all), weighted toward the knowledge areas with the most exam questions, plus 203 flashcards and 206 formulas. Every numeric answer was checked by a calculation in code.
 
 ## Screenshots
 
