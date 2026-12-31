@@ -244,6 +244,9 @@ class AppTest {
         compose.waitForIdle()
         tap("Finish")
         compose.onNodeWithText("0 of 1 correct").assertIsDisplayed()
+        // It is saved in the background.
+        await { model.user.value.sessions.any { it.title == "Quick 10" } }
+        compose.waitForIdle()
     }
 
     @Test
