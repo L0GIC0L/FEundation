@@ -1,0 +1,3 @@
+- Two more kinds of questions from the exam: put steps in order, and match pairs. Tap the steps from first to last, or tap a line to pick its match.
+- 42 such questions, across all 17 knowledge areas. That makes 601 questions.
+- The solution shows each line's right place or match beside the one you gave.

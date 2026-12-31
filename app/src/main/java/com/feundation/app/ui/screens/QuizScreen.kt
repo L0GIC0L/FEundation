@@ -209,6 +209,7 @@ fun QuizScreen(vm: AppViewModel, nav: NavController) {
                 revealed = told,
                 // A question on its way out takes no more answers.
                 onChoose = { if (i == s.index) vm.choose(it) },
+                onMatch = { choice, partner -> if (i == s.index) vm.match(choice, partner) },
                 onText = { if (i == s.index) vm.setNumeric(it) },
                 onSubmitText = { if (i == s.index && s.mode == QuizMode.PRACTICE) vm.check() },
             )
@@ -371,7 +372,7 @@ private fun QuizControls(
     onFinish: () -> Unit,
 ) {
     val last = s.index == s.questions.lastIndex
-    val answered = s.answers[s.index]?.isEmpty == false
+    val answered = QuizEngine.isComplete(s.current, s.answers[s.index])
     BottomAppBar {
         FilledTonalIconButton(onClick = onPrev, enabled = s.index > 0) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Previous question")

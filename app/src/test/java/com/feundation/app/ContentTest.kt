@@ -61,6 +61,11 @@ class ContentTest {
                     assertTrue(q.stem, q.choices.size >= 2 && q.correct.all { it in q.choices.indices })
                 }
                 QType.MULTI -> assertTrue(q.stem, q.correct.isNotEmpty() && q.correct.all { it in q.choices.indices })
+                QType.ORDER -> assertTrue(q.stem, q.choices.size >= 3 && q.choices.toSet().size == q.choices.size)
+                QType.MATCH -> assertTrue(
+                    q.stem,
+                    q.choices.size >= 3 && q.partners.size >= q.choices.size && q.choices.toSet().size == q.choices.size && q.partners.toSet().size == q.partners.size,
+                )
                 QType.NUMERIC -> assertTrue(q.stem, q.numeric != null && q.tolerance > 0)
             }
         }

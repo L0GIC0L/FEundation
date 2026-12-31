@@ -12,12 +12,13 @@ import com.feundation.app.data.QType
 import com.feundation.app.data.Question
 import com.feundation.app.data.QuizEngine
 import com.feundation.app.data.QuizMode
+import com.feundation.app.data.Topic
+import com.feundation.app.data.saved
 import com.feundation.app.data.Rating
 import com.feundation.app.data.Srs
 import com.feundation.app.data.UserData
 import com.feundation.app.data.drop
 import com.feundation.app.data.keep
-import com.feundation.app.data.saved
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -49,6 +50,43 @@ class LogicTest {
         assertTrue(QuizEngine.isCorrect(q, Answer(selected = setOf(0, 2))))
         assertFalse(QuizEngine.isCorrect(q, Answer(selected = setOf(0))))
         assertFalse(QuizEngine.isCorrect(q, Answer(selected = setOf(0, 1, 2))))
+    }
+
+    private val steps = Question("o", "t", "s", 1, QType.ORDER, "q", listOf("a", "b", "c"), emptySet(), null, 0.0, "", "e")
+    private val pairs = Question("p", "t", "s", 1, QType.MATCH, "q", listOf("a", "b"), emptySet(), null, 0.0, "", "e", partners = listOf("A", "B", "C"))
+
+    @Test
+    fun orderNeedsEveryStepInItsPlace() {
+        val all = Answer().ordered(1).ordered(0).ordered(2)
+        assertFalse(QuizEngine.isCorrect(steps, all))
+        // Taking one out closes the gap it leaves.
+        val mended = all.ordered(1).ordered(2).ordered(1)
+        assertFalse(QuizEngine.isCorrect(steps, mended))
+        assertTrue(QuizEngine.isCorrect(steps, mended.ordered(2)))
+        assertFalse(Answer().ordered(0).isEmpty)
+        assertFalse(QuizEngine.isComplete(steps, Answer().ordered(0)))
+        assertTrue(QuizEngine.isComplete(steps, all))
+    }
+
+    @Test
+    fun aPartnerBelongsToOneChoiceAtATime() {
+        val a = Answer().paired(0, 1).paired(1, 1)
+        assertEquals(mapOf(1 to 1), a.pairs)
+        assertFalse(QuizEngine.isCorrect(pairs, a))
+        assertTrue(QuizEngine.isCorrect(pairs, a.paired(0, 0)))
+        assertTrue(a.paired(1, null).isEmpty)
+    }
+
+    @Test
+    fun allPartnersAreShuffledAndSurviveBeingPutAside() {
+        val s = QuizEngine.newSession("t", "quiz", QuizMode.TEST, listOf(pairs, steps))
+        assertEquals(listOf(0, 1, 2), s.choiceOrder[0].sorted())
+        val saved = s.copy(answers = mapOf(0 to Answer().paired(0, 2), 1 to Answer().ordered(2))).saved()
+        val topic = Topic("t", 1, "T", "T", 1, 1, listOf("s"), "", emptyList(), emptyList(), emptyList(), listOf(pairs, steps))
+        val back = saved.resume(ContentLibrary(listOf(topic), emptyList()))!!
+        assertEquals(s.choiceOrder, back.choiceOrder)
+        assertEquals(mapOf(0 to 2), back.answers.getValue(0).pairs)
+        assertEquals(listOf(2), back.answers.getValue(1).order)
     }
 
     @Test

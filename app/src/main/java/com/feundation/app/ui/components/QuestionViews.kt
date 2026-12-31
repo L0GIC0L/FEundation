@@ -65,7 +65,24 @@ fun answerText(q: Question): String = when (q.type) {
         val num = if (abs(n - Math.rint(n)) < 1e-9 && abs(n) < 1e9) "%,d".format(n.toLong()) else "%,.4g".format(n).trimEnd('0').trimEnd('.')
         "$num ${q.unit}".trim() + "  (±${"%.1f".format(q.tolerance * 100).removeSuffix(".0")}%)"
     }
+    QType.ORDER -> q.choices.withIndex().joinToString("  •  ") { (i, c) -> "${i + 1}. $c" }
+    QType.MATCH -> q.choices.withIndex().joinToString("  •  ") { (i, c) -> "$c: ${q.partners[i]}" }
     else -> q.correct.sorted().joinToString("  •  ") { q.choices[it] }
+}
+
+/** Background, text and border. */
+@Composable
+internal fun choiceColors(state: ChoiceState): Triple<Color, Color, Color> {
+    val ext = FeColors.extended
+    val scheme = MaterialTheme.colorScheme
+    return when (state) {
+        ChoiceState.CORRECT -> Triple(ext.successContainer, ext.onSuccessContainer, ext.success)
+        ChoiceState.MISSED -> Triple(scheme.surface, scheme.onSurface, ext.success)
+        ChoiceState.WRONG -> Triple(scheme.errorContainer, scheme.onErrorContainer, scheme.error)
+        // Not a container of the theme: with some accents that is the green of a right answer or the red of a wrong one.
+        ChoiceState.SELECTED -> Triple(scheme.surfaceContainerHighest, scheme.onSurface, scheme.primary)
+        ChoiceState.NEUTRAL -> Triple(scheme.surfaceContainer, scheme.onSurface, scheme.outlineVariant)
+    }
 }
 
 @Composable
@@ -80,14 +97,7 @@ fun ChoiceItem(
 ) {
     val ext = FeColors.extended
     val scheme = MaterialTheme.colorScheme
-    val (container, content, border) = when (state) {
-        ChoiceState.CORRECT -> Triple(ext.successContainer, ext.onSuccessContainer, ext.success)
-        ChoiceState.MISSED -> Triple(scheme.surface, scheme.onSurface, ext.success)
-        ChoiceState.WRONG -> Triple(scheme.errorContainer, scheme.onErrorContainer, scheme.error)
-        // Not a container of the theme: with some accents that is the green of a right answer or the red of a wrong one.
-        ChoiceState.SELECTED -> Triple(scheme.surfaceContainerHighest, scheme.onSurface, scheme.primary)
-        ChoiceState.NEUTRAL -> Triple(scheme.surfaceContainer, scheme.onSurface, scheme.outlineVariant)
-    }
+    val (container, content, border) = choiceColors(state)
     val spec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>()
     val fill by animateColorAsState(container, spec, label = "choice")
     val line by animateColorAsState(border, spec, label = "choiceBorder")
@@ -123,6 +133,7 @@ fun AnswerArea(
     revealed: Boolean,
     onChoose: (Int) -> Unit,
     onText: (String) -> Unit,
+    onMatch: (Int, Int?) -> Unit = { _, _ -> },
     onSubmitText: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
@@ -143,6 +154,10 @@ fun AnswerArea(
                 supportingText = { Text(if (revealed) (if (ok) "Correct" else "Answer: ${answerText(q)}") else "Numbers only, e.g. 12.5 or 1.2e-3") },
                 modifier = Modifier.fillMaxWidth(),
             )
+        } else if (q.type == QType.ORDER) {
+            OrderArea(q, order, answer, revealed, onChoose)
+        } else if (q.type == QType.MATCH) {
+            MatchArea(q, order, answer, revealed, onMatch)
         } else {
             if (q.type == QType.MULTI) {
                 Text("Select all that apply", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
@@ -193,7 +208,8 @@ fun ExplanationCard(q: Question, correct: Boolean?, modifier: Modifier = Modifie
                     style = MaterialTheme.typography.titleMedium,
                 )
             }
-            RichText("**Answer:** ${answerText(q)}", style = MaterialTheme.typography.bodyMedium)
+            // The answer to these is shown in place, line by line.
+            if (q.type != QType.ORDER && q.type != QType.MATCH) RichText("**Answer:** ${answerText(q)}", style = MaterialTheme.typography.bodyMedium)
             RichText(q.explanation, style = MaterialTheme.typography.bodyMedium)
         }
     }

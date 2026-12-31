@@ -12,8 +12,22 @@ enum class QuizMode { PRACTICE, TEST }
 enum class QuestionSource(val label: String) { ALL("All"), UNSEEN("Unseen"), MISSED("Missed"), BOOKMARKED("Saved") }
 
 @Serializable
-data class Answer(val selected: Set<Int> = emptySet(), val text: String = "") {
-    val isEmpty: Boolean get() = selected.isEmpty() && text.isBlank()
+data class Answer(
+    val selected: Set<Int> = emptySet(),
+    val text: String = "",
+    /** The choices of an ORDER question, in the order they were put in. */
+    val order: List<Int> = emptyList(),
+    /** Choice to partner of a MATCH question. */
+    val pairs: Map<Int, Int> = emptyMap(),
+) {
+    val isEmpty: Boolean get() = selected.isEmpty() && text.isBlank() && order.isEmpty() && pairs.isEmpty()
+
+    /** With [choice] put at the end of the order, or taken out of it. */
+    fun ordered(choice: Int) = copy(order = if (choice in order) order - choice else order + choice)
+
+    /** With [choice] matched with [partner], which is taken from any other choice, or with none. */
+    fun paired(choice: Int, partner: Int?) =
+        copy(pairs = pairs.filter { it.key != choice && it.value != partner } + if (partner == null) emptyMap() else mapOf(choice to partner))
 }
 
 data class QuizSession(
@@ -83,7 +97,7 @@ data class SavedQuiz(
     /** The session with its clock running again from [now], or null when none of its questions is left in the app. */
     fun resume(content: ContentLibrary, now: Long = System.currentTimeMillis()): QuizSession? {
         val found = questions.map { content.questionsById[it] }
-        val keep = found.indices.filter { i -> found[i] != null && choiceOrder.getOrNull(i)?.sorted() == found[i]!!.choices.indices.toList() }
+        val keep = found.indices.filter { i -> found[i] != null && choiceOrder.getOrNull(i)?.sorted() == found[i]!!.shuffled.indices.toList() }
         if (keep.isEmpty()) return null
         val gone = content.allQuestions.first() // Stands in for a question that is no longer there until only() leaves it out.
         return QuizSession(
@@ -120,10 +134,20 @@ object QuizEngine {
     fun parseNumber(text: String): Double? =
         text.trim().replace(",", "").replace("−", "-").replace("–", "-").replace(" ", "").toDoubleOrNull()
 
+    /** Whether [a] can be checked: something is answered, and with an order or pairs, all of it. */
+    fun isComplete(q: Question, a: Answer?): Boolean = when {
+        a == null || a.isEmpty -> false
+        q.type == QType.ORDER -> a.order.size == q.choices.size
+        q.type == QType.MATCH -> a.pairs.size == q.choices.size
+        else -> true
+    }
+
     fun isCorrect(q: Question, a: Answer?): Boolean {
         if (a == null) return false
         return when (q.type) {
             QType.SINGLE, QType.MULTI -> a.selected == q.correct
+            QType.ORDER -> a.order == q.choices.indices.toList()
+            QType.MATCH -> a.pairs == q.choices.indices.associateWith { it }
             QType.NUMERIC -> {
                 val v = parseNumber(a.text) ?: return false
                 val target = q.numeric ?: return false
@@ -144,7 +168,7 @@ object QuizEngine {
         kind = kind,
         mode = mode,
         questions = questions,
-        choiceOrder = questions.map { q -> q.choices.indices.shuffled(random) },
+        choiceOrder = questions.map { q -> q.shuffled.indices.shuffled(random) },
         timeLimitMs = timeLimitMs,
     )
 

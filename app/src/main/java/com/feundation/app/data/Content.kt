@@ -24,6 +24,7 @@ private data class QuestionDef(
     val c: List<String> = emptyList(),
     val a: Int = -1,
     val m: List<Int> = emptyList(),
+    val r: List<String> = emptyList(),
     val n: Double? = null,
     val tol: Double = 0.02,
     val u: String = "",
@@ -57,7 +58,8 @@ private data class GuideDef(val sections: List<GuideSection>)
 
 // ---- App-facing model ----
 
-enum class QType { SINGLE, MULTI, NUMERIC }
+/** ORDER: the choices are kept in their right order. MATCH: each choice belongs to the partner at the same place. */
+enum class QType { SINGLE, MULTI, NUMERIC, ORDER, MATCH }
 
 data class Question(
     val id: String,
@@ -72,7 +74,12 @@ data class Question(
     val tolerance: Double,
     val unit: String,
     val explanation: String,
-)
+    /** What the choices of a MATCH question are matched with; those past the last choice belong to none. */
+    val partners: List<String> = emptyList(),
+) {
+    /** What is shuffled: the partners of a MATCH question, whose own choices stay as they are, and the choices of any other. */
+    val shuffled: List<String> get() = if (type == QType.MATCH) partners else choices
+}
 
 data class Flashcard(val id: String, val topicId: String, val front: String, val back: String)
 
@@ -132,6 +139,8 @@ class ContentLibrary(val topics: List<Topic>, val guide: List<GuideSection>) {
                         val type = when (q.t) {
                             "multi" -> QType.MULTI
                             "num" -> QType.NUMERIC
+                            "order" -> QType.ORDER
+                            "match" -> QType.MATCH
                             else -> QType.SINGLE
                         }
                         Question(
@@ -145,12 +154,13 @@ class ContentLibrary(val topics: List<Topic>, val guide: List<GuideSection>) {
                             correct = when (type) {
                                 QType.SINGLE -> setOf(q.a)
                                 QType.MULTI -> q.m.toSet()
-                                QType.NUMERIC -> emptySet()
+                                QType.NUMERIC, QType.ORDER, QType.MATCH -> emptySet()
                             },
                             numeric = q.n,
                             tolerance = q.tol,
                             unit = q.u,
                             explanation = q.e,
+                            partners = q.r,
                         )
                     },
                 )
