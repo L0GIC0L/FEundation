@@ -42,6 +42,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.feundation.app.data.ContentLibrary
 import com.feundation.app.data.Question
+import com.feundation.app.data.QuestionSource
+import com.feundation.app.data.QuizEngine
 import com.feundation.app.data.QuizMode
 import com.feundation.app.data.SavedQuiz
 import com.feundation.app.ui.adaptive.Fold
@@ -124,6 +126,10 @@ fun NavController.startQuiz(
     navigate(Routes.QUIZ) { launchSingleTop = true }
 }
 
+/** Ten questions from everywhere, the ones that need it most first. */
+fun NavController.quickQuiz(vm: AppViewModel, content: ContentLibrary) =
+    startQuiz(vm, "Quick 10", "quiz", QuizMode.PRACTICE, QuizEngine.pick(content.allQuestions, 10, vm.user.value, QuestionSource.ALL))
+
 /** Go on with a quiz that was put aside. */
 fun NavController.resumeQuiz(vm: AppViewModel, quiz: SavedQuiz) {
     if (vm.resumeQuiz(quiz)) navigate(Routes.QUIZ) { launchSingleTop = true }
@@ -182,6 +188,13 @@ private fun AppShell(vm: AppViewModel) {
         var selectedTop by rememberSaveable { mutableStateOf(Routes.HOME) }
         LaunchedEffect(route) {
             topDestinations.firstOrNull { it.route == route }?.let { selectedTop = it.route }
+        }
+        val quick by vm.quickQuiz.collectAsStateWithLifecycle()
+        LaunchedEffect(quick, entry == null) {
+            if (!quick || entry == null) return@LaunchedEffect
+            // A quiz that is open is not thrown away for this one.
+            if (vm.quiz.value == null) nav.quickQuiz(vm, loaded)
+            vm.quickQuizDone()
         }
         val immersive = route == Routes.QUIZ || route == Routes.CARD_SESSION
         val layoutType = if (immersive) NavigationSuiteType.None

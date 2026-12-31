@@ -18,6 +18,7 @@ An Android study app for the **NCEES FE Electrical and Computer** exam, built wi
 | **Study plan** | Week-by-week plan from your exam date and hours per week; it re-balances as your mastery changes and reserves the final weeks for mocks and review. |
 | **Calculators** | Phasor/complex math, number bases and two's complement, Boolean truth tables, three-phase power, interest factors, decibels, series/parallel, and RLC resonance — for checking your hand work. |
 | **Also** | Global search, mistakes list, saved questions, a Pomodoro focus timer that counts toward your streak, an exam-day guide (format, approved calculators, calculator skills, strategy), daily reminder notifications, and backup/restore of all progress to a file in a folder you choose. |
+| **Widget** | Days to the exam, today's goal and the streak on the home screen, in the colors of the wallpaper, with a button for ten quick questions. |
 | **Settings** | A searchable list with live previews: light, dark or pure black; colors from the wallpaper (Material You), eleven accents or any hue; palettes, contrast and corners; springs that bounce or glide, their speed, and **Reduce motion**. Right and wrong answers keep their green and red in every theme. |
 
 Content: 445 practice questions (260 numeric-entry, the rest single-answer or select-all), weighted toward the knowledge areas with the most exam questions, plus 203 flashcards and 206 formulas. Every numeric answer was checked with an independent calculation.

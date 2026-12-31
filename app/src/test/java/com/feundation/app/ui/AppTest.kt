@@ -98,6 +98,19 @@ class AppTest {
         compose.runOnUiThread { model.startQuiz("Quick 10", "quiz", QuizMode.PRACTICE, listOf(q)); model.choose(q.choices.indices.first { it !in q.correct }); model.check() }
     }
 
+    @Test fun theWidgetStartsTenQuestionsButNotOverAnOpenQuiz() {
+        open()
+        compose.runOnUiThread { model.askQuickQuiz() }
+        await { model.quiz.value != null && !model.quickQuiz.value }
+        compose.onNodeWithText("Quick 10").assertIsDisplayed()
+        val first = model.quiz.value!!
+        assertEquals(10, first.questions.size)
+        compose.runOnUiThread { model.askQuickQuiz() }
+        await { !model.quickQuiz.value }
+        compose.waitForIdle()
+        assertEquals(first.id, model.quiz.value?.id)
+    }
+
     private fun tour(name: String, prefs: UiPrefs) {
         open(prefs)
         picture("$name-home")
