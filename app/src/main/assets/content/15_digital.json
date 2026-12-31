@@ -123,6 +123,9 @@
     {"s": "Programmable logic", "d": 2, "t": "num", "q": "A PROM has 5 address inputs and 8 outputs. How many bits does it store?", "n": 256, "tol": 0.01, "e": "2⁵ × 8 = 256 bits."},
     {"s": "State machines", "d": 2, "t": "num", "q": "A Moore machine detects the sequence 101 in a serial input. What is the least number of states it needs?", "n": 4, "tol": 0.01, "e": "One state each for nothing useful seen, 1 seen, 10 seen, and 101 seen (output 1)."},
     {"s": "Boolean logic", "d": 2, "q": "By the consensus theorem, AB + A′C + BC simplifies to:", "c": ["AB + A′C", "AB + BC", "A′C + BC", "B + C"], "a": 0, "e": "BC is covered by the other two terms: when B = C = 1, either A or A′ is true."},
-    {"s": "Boolean logic", "d": 1, "q": "A ⊕ B (exclusive OR) is equal to:", "c": ["AB′ + A′B", "AB + A′B′", "(A + B)′", "A′ + B′"], "a": 0, "e": "XOR is true when exactly one input is true. AB + A′B′ is XNOR."}
+    {"s": "Boolean logic", "d": 1, "q": "A ⊕ B (exclusive OR) is equal to:", "c": ["AB′ + A′B", "AB + A′B′", "(A + B)′", "A′ + B′"], "a": 0, "e": "XOR is true when exactly one input is true. AB + A′B′ is XNOR."},
+    {"s": "Flip-flops & counters", "d": 1, "t": "match", "q": "Match each flip-flop input with what happens at the next clock edge.", "c": ["JK with J = 1, K = 1", "JK with J = 0, K = 0", "JK with J = 1, K = 0", "D with D = 0"], "r": ["Q toggles", "Q stays as it is", "Q becomes 1", "Q becomes 0"], "e": "J sets, K resets, both together toggle. A D flip-flop copies its input."},
+    {"s": "State machines", "d": 2, "t": "order", "q": "Put the steps for designing a state machine in order.", "c": ["Draw the state diagram", "Write the state table", "Assign binary codes to the states", "Find the flip-flop input and output equations", "Draw the circuit"], "e": "The equations need the binary codes, and the codes need the full list of states from the table."},
+    {"s": "Number systems", "d": 1, "t": "order", "q": "Order these numbers from the smallest to the largest.", "c": ["1010₂", "B₁₆", "15₈", "14₁₀"], "e": "In decimal they are 10, 11, 13 and 14."}
 ]
 }

@@ -99,6 +99,36 @@ class AppTest {
         compose.runOnUiThread { model.startQuiz("Quick 10", "quiz", QuizMode.PRACTICE, listOf(q)); model.choose(q.choices.indices.first { it !in q.correct }); model.check() }
     }
 
+    @Test fun stepsArePutInOrderAndPairsMatched() {
+        open()
+        val all = model.content.value!!.allQuestions
+        val steps = all.first { it.type == QType.ORDER && it.topicId == "networks" && it.choices.size == 4 }
+        val pairs = all.first { it.type == QType.MATCH && it.topicId == "digital" }
+        tap("Quick 10")
+        compose.runOnUiThread { model.startQuiz("Both kinds", "quiz", QuizMode.PRACTICE, listOf(steps, pairs)) }
+        compose.waitForIdle()
+        for (i in listOf(0, 2, 1)) tap(steps.choices[i])
+        compose.onNodeWithText("Check").assertIsNotEnabled()
+        picture("light-order")
+        tap(steps.choices[3])
+        tap("Check")
+        compose.onNodeWithText("You put this at 3").assertExists()
+        picture("light-order-told")
+        compose.runOnUiThread { model.next() }
+        compose.waitForIdle()
+        tap(pairs.choices[0])
+        picture("light-match-menu")
+        tap(pairs.partners[0])
+        tap(pairs.choices[1])
+        tap(pairs.partners[2])
+        picture("light-match")
+        compose.runOnUiThread { model.match(1, 1); model.match(2, 2); model.match(3, 3); model.check() }
+        compose.waitForIdle()
+        picture("light-match-told")
+        assertEquals(true, model.user.value.questionStats[pairs.id]?.lastCorrect)
+        assertEquals(false, model.user.value.questionStats[steps.id]?.lastCorrect)
+    }
+
     @Test fun weakSpotsArePracticed() {
         open()
         tab("Practice")

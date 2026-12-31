@@ -11,7 +11,7 @@ An Android study app for the **NCEES FE Electrical and Computer** exam, built wi
 | **Home** | Exam countdown, readiness estimate, today's goal and streak, daily challenge, "focus next" topics, one-tap mock exams, and shortcuts to every study tool. |
 | **Learn** | All 17 knowledge areas from the NCEES spec (July 2020), with question ranges. Each area has study notes, a formula list, flashcards, practice by subtopic, and a 1–5 self-confidence rating. |
 | **Practice** | A quiz builder (topics, size, source: all / unseen / missed / saved) in two modes: *Practice* (instant feedback and worked explanation) or *Timed test* (3 min/question, graded at the end). **Weak spots** lists the subtopics where wrong answers cost the most, with practice for them. Includes full (110 q, 5 h 20 m) and half (55 q) mock exams weighted by the spec. |
-| **Quiz screen** | Single-answer, select-all-that-apply, and numeric-entry questions (graded with a tolerance). Shuffled choices, flag-for-review, question navigator, bookmarks, private notes per question, a **finger/stylus scratchpad**, and a **searchable formula reference** that stands in for the exam's on-screen handbook. |
+| **Quiz screen** | Single-answer, select-all-that-apply, put-in-order, matching, and numeric-entry questions (graded with a tolerance). Shuffled choices, flag-for-review, question navigator, bookmarks, private notes per question, a **finger/stylus scratchpad**, and a **searchable formula reference** that stands in for the exam's on-screen handbook. |
 | **Unfinished sessions** | Save a quiz or mock exam and pick it up later with the clock stopped. One that is open when the app closes is kept as well. |
 | **Flashcards** | Spaced repetition (SM-2 style: Again / Hard / Good / Easy), daily new-card limit, per-topic decks, cram mode, and a 14-day due forecast. |
 | **Progress** | Exam-weighted readiness, accuracy, streak, a 16-week activity heatmap, score trend, and every topic ranked by *exam weight × weakness*. |
@@ -21,7 +21,7 @@ An Android study app for the **NCEES FE Electrical and Computer** exam, built wi
 | **Widget** | Days to the exam, today's goal and the streak on the home screen, in the colors of the wallpaper, with a button for ten quick questions. |
 | **Settings** | A searchable list with live previews: light, dark or pure black; colors from the wallpaper (Material You), eleven accents or any hue; palettes, contrast and corners; springs that bounce or glide, their speed, and **Reduce motion**. Right and wrong answers keep their green and red in every theme. |
 
-Content: 559 practice questions (347 numeric-entry, the rest single-answer or select-all), weighted toward the knowledge areas with the most exam questions, plus 203 flashcards and 206 formulas. Every numeric answer was checked by a calculation in code.
+Content: 601 practice questions (347 numeric-entry, 20 to put in order, 22 to match, the rest single-answer or select-all), weighted toward the knowledge areas with the most exam questions, plus 203 flashcards and 206 formulas. Every numeric answer was checked by a calculation in code.
 
 ## Screenshots
 
@@ -75,6 +75,8 @@ Question shapes:
 {"s": "Phasors", "d": 2, "q": "Stem…", "c": ["A", "B", "C", "D"], "a": 0, "e": "Explanation"}           // single answer
 {"s": "…", "t": "multi", "q": "…", "c": ["…"], "m": [0, 2], "e": "…"}                                 // select all
 {"s": "…", "t": "num", "q": "…", "n": 12.16, "tol": 0.01, "u": "Ω", "e": "…"}                          // numeric, ±1%
+{"s": "…", "t": "order", "q": "…", "c": ["first", "second", "third"], "e": "…"}                        // put in order; written in the right order
+{"s": "…", "t": "match", "q": "…", "c": ["R", "L", "C"], "r": ["…", "…", "…", "fits none"], "e": "…"}   // match c with r, place by place
 ```
 
 Text supports light markup: `V_{th}` or `x_1` for subscripts, `x^{2}` for superscripts, and `**bold**`. `s` must match one of the file's `subtopics`. Progress is keyed to the question text, so editing a question's wording resets its history. Run the unit tests after edits; they check every answer key.

@@ -246,11 +246,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (s.isRevealed(s.index)) return@editQuiz s
         val q = s.current
         val prev = s.answers[s.index] ?: Answer()
+        if (q.type == QType.ORDER) return@editQuiz s.copy(answers = s.answers + (s.index to prev.ordered(originalIndex)))
         val sel = when (q.type) {
             QType.MULTI -> if (originalIndex in prev.selected) prev.selected - originalIndex else prev.selected + originalIndex
             else -> setOf(originalIndex)
         }
         s.copy(answers = s.answers + (s.index to prev.copy(selected = sel)))
+    }
+
+    fun match(choice: Int, partner: Int?) = editQuiz { s ->
+        if (s.isRevealed(s.index)) return@editQuiz s
+        s.copy(answers = s.answers + (s.index to (s.answers[s.index] ?: Answer()).paired(choice, partner)))
     }
 
     fun setNumeric(text: String) = editQuiz { s ->

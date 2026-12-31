@@ -65,7 +65,7 @@ private fun search(content: ContentLibrary, query: String): List<Hit> {
         t.notes.forEach { sec -> sec.p.filter(::has).forEach { hits += Hit.Note(t.id, sec.h, it) } }
         t.formulas.filter { has(it.n) || has(it.f) || has(it.v) }.forEach { hits += Hit.FormulaHit(t.id, it) }
         t.cards.filter { has(it.front) || has(it.back) }.forEach { hits += Hit.Card(t.id, it.front, it.back) }
-        t.questions.filter { has(it.stem) || has(it.explanation) || it.choices.any(::has) }.forEach { hits += Hit.QuestionHit(it.id) }
+        t.questions.filter { has(it.stem) || has(it.explanation) || it.choices.any(::has) || it.partners.any(::has) }.forEach { hits += Hit.QuestionHit(it.id) }
     }
     return hits.take(150)
 }
@@ -115,7 +115,7 @@ fun SearchScreen(vm: AppViewModel, nav: NavController) {
                                 q = q,
                                 topicLabel = "${content.topic(q.topicId)?.short} · Question",
                                 answer = null,
-                                order = q.choices.indices.toList(),
+                                order = q.shuffled.indices.toList(),
                                 correct = null,
                                 bookmarked = q.id in user.bookmarks,
                                 onBookmark = { vm.toggleBookmark(q.id) },
@@ -155,7 +155,7 @@ fun QuestionListScreen(vm: AppViewModel, nav: NavController, kind: String) {
                     q = q,
                     topicLabel = content.topic(q.topicId)?.title.orEmpty(),
                     answer = null,
-                    order = q.choices.indices.toList(),
+                    order = q.shuffled.indices.toList(),
                     correct = if (mistakes) false else user.questionStats[q.id]?.lastCorrect,
                     bookmarked = q.id in user.bookmarks,
                     onBookmark = { vm.toggleBookmark(q.id) },

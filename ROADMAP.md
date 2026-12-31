@@ -5,8 +5,7 @@ The app stays free, offline and without an account, and it uses no AI.
 
 ## Next
 
-1. **Exam question types that are missing:** put in order, and match pairs.
-2. **Pace trainer:** short sets with a clock per question, for the areas where answers are right but slow.
+1. **Pace trainer:** short sets with a clock per question, for the areas where answers are right but slow.
 
 ## Later
 
@@ -20,6 +19,7 @@ The app stays free, offline and without an account, and it uses no AI.
 
 ## Done
 
+- 1.6.0: questions to put in order and to match, 42 of them.
 - 1.5.0: practice for your weak spots, and calculators for op amps, step responses, transformers, per unit and Karnaugh maps.
 - 1.4.0: 114 more questions, most of them in mathematics and circuits.
 - 1.3.0: home screen widget with the days to the exam, today's goal and the streak.
