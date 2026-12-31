@@ -89,6 +89,7 @@ import com.feundation.app.ui.expressive.ShapeBadge
 import com.feundation.app.ui.expressive.arriving
 import com.feundation.app.ui.expressive.blockShape
 import com.feundation.app.ui.resumeQuiz
+import com.feundation.app.ui.quickQuiz
 import com.feundation.app.ui.startQuiz
 import java.time.LocalTime
 
@@ -179,10 +180,7 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
                         }
                         Spacer(Modifier.height(16.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = {
-                                val qs = QuizEngine.pick(content.allQuestions, 10, user, QuestionSource.ALL)
-                                nav.startQuiz(vm, "Quick 10", "quiz", QuizMode.PRACTICE, qs)
-                            }, modifier = Modifier.weight(1f)) { Text("Quick 10") }
+                            Button(onClick = { nav.quickQuiz(vm, content) }, modifier = Modifier.weight(1f)) { Text("Quick 10") }
                             FilledTonalButton(
                                 onClick = {
                                     vm.startCards("Daily review", queue)

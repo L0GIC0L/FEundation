@@ -198,6 +198,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _quiz.value = QuizEngine.newSession(title, kind, mode, questions, timeLimitMs)
     }
 
+    private val _quickQuiz = MutableStateFlow(false)
+
+    /** Whether the widget has asked for ten questions, until the app has opened them. */
+    val quickQuiz: StateFlow<Boolean> = _quickQuiz.asStateFlow()
+
+    fun askQuickQuiz() { _quickQuiz.value = true }
+
+    fun quickQuizDone() { _quickQuiz.value = false }
+
     /** Goes on with a quiz that was put aside. False if its questions are no longer in the app. */
     fun resumeQuiz(quiz: SavedQuiz): Boolean {
         val session = quiz.resume(_content.value ?: return false)

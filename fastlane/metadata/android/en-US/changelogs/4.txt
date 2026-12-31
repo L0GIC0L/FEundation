@@ -1,0 +1,1 @@
+A home screen widget shows the days to the exam, today's goal and your streak in the colors of your wallpaper. Its button starts ten quick questions.

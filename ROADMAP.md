@@ -5,8 +5,7 @@ The app stays free, offline and without an account, and it uses no AI.
 
 ## Next
 
-1. **Home screen widget.** Days to the exam, today's goal and the streak, in the colors of the wallpaper.
-2. **More questions where they are thin.** Every knowledge area gets enough questions that two full mock exams share few
+1. **More questions where they are thin.** Every knowledge area gets enough questions that two full mock exams share few
    of them, each with a worked solution and a checked answer.
 
 ## Later
@@ -25,6 +24,7 @@ The app stays free, offline and without an account, and it uses no AI.
 
 ## Done
 
+- 1.3.0: home screen widget with the days to the exam, today's goal and the streak.
 - 1.2.0: unfinished quizzes and mock exams are kept and can be picked up later, history opens to each knowledge area,
   results show the time per question.
 - 1.1.0: new layout with motion, results that show after each quiz.
