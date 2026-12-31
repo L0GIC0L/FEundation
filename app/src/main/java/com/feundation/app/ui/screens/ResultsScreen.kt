@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import com.feundation.app.data.QuizEngine
 import com.feundation.app.data.QuizMode
 import com.feundation.app.data.QuizResult
 import com.feundation.app.data.UserData
@@ -81,7 +82,6 @@ fun ResultsScreen(vm: AppViewModel, nav: NavController) {
 }
 
 /** What the exam gives for a question, rounded: 320 minutes for 110. */
-private const val PACE_MS = 3 * 60_000L
 
 private fun LazyListScope.summary(vm: AppViewModel, nav: NavController, r: QuizResult) {
     item {
@@ -109,9 +109,13 @@ private fun LazyListScope.summary(vm: AppViewModel, nav: NavController, r: QuizR
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(top = 4.dp),
                     )
-                    val slow = r.session.questions.indices.count { (r.session.timeSpent[it] ?: 0) > PACE_MS }
-                    if (r.session.mode == QuizMode.TEST && slow > 0) Text(
-                        (if (slow == 1) "1 question took" else "$slow questions took") + " longer than the exam's 3 minutes.",
+                    val slow = r.session.slowerThan(QuizEngine.PACE_MS)
+                    if (r.session.paceMs != null || r.session.mode == QuizMode.TEST && slow > 0) Text(
+                        when (slow) {
+                            0 -> "Every question within the exam's 3 minutes."
+                            1 -> "1 question took longer than the exam's 3 minutes."
+                            else -> "$slow questions took longer than the exam's 3 minutes."
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(top = 4.dp),
                     )

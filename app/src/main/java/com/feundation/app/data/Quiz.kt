@@ -49,11 +49,19 @@ data class QuizSession(
     val elapsedBefore: Long = 0,
     /** Stays the same when the session is put aside and taken up again. */
     val id: Long = startedAt,
+    /** The time meant for each question, when pace is trained. Nothing ends when it is over. */
+    val paceMs: Long? = null,
 ) {
     val current: Question get() = questions[index]
     val answeredCount: Int get() = answers.count { !it.value.isEmpty }
     fun isRevealed(i: Int) = mode == QuizMode.PRACTICE && i in checked
     fun elapsed(now: Long): Long = elapsedBefore + now - startedAt
+
+    /** The time spent on the question on show, which stops once it is checked. */
+    fun onCurrent(now: Long): Long = (timeSpent[index] ?: 0) + if (index in checked) 0 else (now - shownAt).coerceAtLeast(0)
+
+    /** How many questions took longer than [ms]. */
+    fun slowerThan(ms: Long): Int = questions.indices.count { (timeSpent[it] ?: 0) > ms }
 
     /** With the time spent on the question on show up to [now]; that of a checked one has ended. */
     fun withTimeUntil(now: Long): QuizSession =
@@ -90,6 +98,7 @@ data class SavedQuiz(
     val timeSpent: Map<Int, Long> = emptyMap(),
     val timeLimitMs: Long? = null,
     val elapsedMs: Long = 0,
+    val paceMs: Long? = null,
 ) {
     val answered: Int get() = answers.count { !it.value.isEmpty }
     val remainingMs: Long? get() = timeLimitMs?.let { (it - elapsedMs).coerceAtLeast(0) }
@@ -103,7 +112,7 @@ data class SavedQuiz(
         return QuizSession(
             title = title, kind = kind, mode = mode, questions = found.map { it ?: gone }, choiceOrder = questions.indices.map { choiceOrder.getOrElse(it) { emptyList() } },
             index = index, answers = answers, checked = checked, flagged = flagged, startedAt = now, timeLimitMs = timeLimitMs,
-            timeSpent = timeSpent, shownAt = now, elapsedBefore = elapsedMs, id = id,
+            timeSpent = timeSpent, shownAt = now, elapsedBefore = elapsedMs, id = id, paceMs = paceMs,
         ).only(keep)
     }
 }
@@ -111,7 +120,7 @@ data class SavedQuiz(
 fun QuizSession.saved(now: Long = System.currentTimeMillis()): SavedQuiz = withTimeUntil(now).let { s ->
     SavedQuiz(
         id = s.id, title = s.title, kind = s.kind, mode = s.mode, questions = s.questions.map { it.id }, choiceOrder = s.choiceOrder, index = s.index,
-        answers = s.answers, checked = s.checked, flagged = s.flagged, timeSpent = s.timeSpent, timeLimitMs = s.timeLimitMs, elapsedMs = s.elapsed(now),
+        answers = s.answers, checked = s.checked, flagged = s.flagged, timeSpent = s.timeSpent, timeLimitMs = s.timeLimitMs, elapsedMs = s.elapsed(now), paceMs = s.paceMs,
     )
 }
 
@@ -131,6 +140,9 @@ data class QuizResult(
 }
 
 object QuizEngine {
+    /** What the exam leaves for one question: 110 in 5 hours 20 minutes, or nearly 3 minutes. */
+    const val PACE_MS = 3 * 60_000L
+
     fun parseNumber(text: String): Double? =
         text.trim().replace(",", "").replace("−", "-").replace("–", "-").replace(" ", "").toDoubleOrNull()
 
@@ -163,6 +175,7 @@ object QuizEngine {
         questions: List<Question>,
         timeLimitMs: Long? = null,
         random: Random = Random.Default,
+        paceMs: Long? = null,
     ) = QuizSession(
         title = title,
         kind = kind,
@@ -170,6 +183,7 @@ object QuizEngine {
         questions = questions,
         choiceOrder = questions.map { q -> q.shuffled.indices.shuffled(random) },
         timeLimitMs = timeLimitMs,
+        paceMs = paceMs,
     )
 
     /**

@@ -28,6 +28,7 @@ import com.feundation.app.data.AccentColor
 import com.feundation.app.data.Analytics
 import com.feundation.app.data.Corners
 import com.feundation.app.data.PaletteStyle
+import com.feundation.app.data.QStat
 import com.feundation.app.data.QType
 import com.feundation.app.data.QuizMode
 import com.feundation.app.data.ThemeMode
@@ -127,6 +128,20 @@ class AppTest {
         picture("light-match-told")
         assertEquals(true, model.user.value.questionStats[pairs.id]?.lastCorrect)
         assertEquals(false, model.user.value.questionStats[steps.id]?.lastCorrect)
+    }
+
+    @Test fun slowAnswersArePracticedAgainstTheClock() {
+        open()
+        val slow = model.content.value!!.allQuestions.filter { it.subtopic == "Phasors" }
+        model.update { u -> u.copy(questionStats = u.questionStats + slow.associate { it.id to QStat(seen = 1, correct = 1, lastCorrect = true, timeMs = 250_000) }) }
+        compose.waitForIdle()
+        tab("Practice")
+        compose.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasText("Five against the clock"))
+        picture("light-pace")
+        tap("Five against the clock")
+        assertEquals(5, model.quiz.value!!.questions.size)
+        compose.onNodeWithContentDescription("left for this question", substring = true).assertExists()
+        picture("light-pace-quiz")
     }
 
     @Test fun weakSpotsArePracticed() {

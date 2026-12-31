@@ -228,6 +228,29 @@ class LogicTest {
     }
 
     @Test
+    fun slowSpotsAreRightButTakeLong() {
+        val lib = ContentLibrary.parse(listOf(File("src/main/assets/content/06_circuits.json").readText()), null)
+        val questions = lib.topics.single().questions.filter { it.subtopic == "Phasors" }.take(5)
+        fun user(minutes: Int, wrong: Int = 0) = UserData(
+            questionStats = questions.withIndex().associate { (i, q) -> q.id to QStat(seen = 2, correct = 2, lastCorrect = i >= wrong, timeMs = 2 * minutes * 60_000L) },
+        )
+        assertTrue(Analytics.slowSpots(lib, user(3)).isEmpty())
+        assertTrue(Analytics.slowSpots(lib, user(4, wrong = 2)).isEmpty())
+        assertEquals(4 * 60_000L, Analytics.slowSpots(lib, user(4)).single().averageMs)
+        // A question left open overnight does not count in full.
+        assertEquals(10 * 60_000L, Analytics.slowSpots(lib, user(600)).single().averageMs)
+    }
+
+    @Test
+    fun theClockOfAQuestionStopsOnceChecked() {
+        val s = QuizEngine.newSession("t", "review", QuizMode.PRACTICE, listOf(steps, pairs), paceMs = QuizEngine.PACE_MS).copy(shownAt = 1_000, timeSpent = mapOf(0 to 500L))
+        assertEquals(2_500L, s.onCurrent(3_000))
+        assertEquals(500L, s.copy(checked = setOf(0)).onCurrent(3_000))
+        assertEquals(1, s.slowerThan(400))
+        assertEquals(QuizEngine.PACE_MS, s.saved().paceMs)
+    }
+
+    @Test
     fun engineeringNotation() {
         assertEquals("4.7 mA", Calc.eng(0.0047, "A"))
         assertEquals("1.592 kHz", Calc.eng(1591.55, "Hz"))
