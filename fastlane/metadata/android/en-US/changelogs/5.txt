@@ -1,1 +1,1 @@
-114 more practice questions, most of them in mathematics and circuit analysis, each with a worked solution. Mock exams repeat fewer questions.
+114 more practice questions, most of them in mathematics and circuit analysis, each with a worked solution. Mock exams repeat fewer questions. Readiness goes down a little at first, because it counts questions you have not seen.
