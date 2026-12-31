@@ -75,6 +75,8 @@ class ContentTest {
             assertTrue(t.id, t.formulas.isNotEmpty())
             // a mock exam must be able to draw the upper end of the spec range
             assertTrue(t.id, t.questions.size >= t.maxQ * 110 / 154)
+            // and the next ones without asking the same again
+            assertTrue(t.id, t.questions.size >= t.maxQ * 3)
         }
     }
 
