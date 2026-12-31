@@ -5,14 +5,12 @@ The app stays free, offline and without an account, and it uses no AI.
 
 ## Next
 
-1. **Practice by weak subtopic,** not only by knowledge area.
-2. **More calculators:** op-amp gains, Karnaugh map, transformer and per-unit values, second-order step response.
+1. **Exam question types that are missing:** put in order, and match pairs.
+2. **Pace trainer:** short sets with a clock per question, for the areas where answers are right but slow.
 
 ## Later
 
-- **Exam question types that are missing:** put in order, and match pairs.
 - **Circuit drawings** in questions that now describe the circuit in words.
-- **Pace trainer:** short sets with a clock per question, for the areas where answers are right but slow.
 - **Scratchpad** with an eraser and undo, kept with a saved exam.
 
 ## Not planned
@@ -22,6 +20,7 @@ The app stays free, offline and without an account, and it uses no AI.
 
 ## Done
 
+- 1.5.0: practice for your weak spots, and calculators for op amps, step responses, transformers, per unit and Karnaugh maps.
 - 1.4.0: 114 more questions, most of them in mathematics and circuits.
 - 1.3.0: home screen widget with the days to the exam, today's goal and the streak.
 - 1.2.0: unfinished quizzes and mock exams are kept and can be picked up later, history opens to each knowledge area,

@@ -25,6 +25,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.feundation.app.data.AccentColor
+import com.feundation.app.data.Analytics
 import com.feundation.app.data.Corners
 import com.feundation.app.data.PaletteStyle
 import com.feundation.app.data.QType
@@ -96,6 +97,29 @@ class AppTest {
     private fun answerWrongly() {
         val q = model.content.value!!.allQuestions.first { it.type == QType.SINGLE && it.stem.length < 90 }
         compose.runOnUiThread { model.startQuiz("Quick 10", "quiz", QuizMode.PRACTICE, listOf(q)); model.choose(q.choices.indices.first { it !in q.correct }); model.check() }
+    }
+
+    @Test fun weakSpotsArePracticed() {
+        open()
+        tab("Practice")
+        compose.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasText("Practice weak spots"))
+        picture("light-weak")
+        tap("Practice weak spots")
+        val spots = Analytics.weakSpots(model.content.value!!, model.user.value).map { it.subtopic }
+        assertTrue(model.quiz.value!!.questions.all { it.subtopic in spots })
+    }
+
+    @Test fun theNewCalculatorsShowTheirResults() {
+        open()
+        compose.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasText("Calculators"))
+        tap("Calculators")
+        for ((tool, result) in listOf("Truth table and K-map" to "Simplest: F = AB + A′C", "Op-amp gain" to "-4.7", "Second-order step" to "Underdamped", "Transformer and per unit" to "500 Ω")) {
+            compose.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasText(tool))
+            tap(tool)
+            compose.onAllNodesWithText(result).onFirst().assertExists()
+            picture("light-tool-${tool.take(4).lowercase().trim()}")
+            back()
+        }
     }
 
     @Test fun theWidgetStartsTenQuestionsButNotOverAnOpenQuiz() {
@@ -220,6 +244,9 @@ class AppTest {
         compose.waitForIdle()
         tap("Finish")
         compose.onNodeWithText("0 of 1 correct").assertIsDisplayed()
+        // It is saved in the background.
+        await { model.user.value.sessions.any { it.title == "Quick 10" } }
+        compose.waitForIdle()
     }
 
     @Test

@@ -23,7 +23,31 @@ data class TopicProgress(
 
 data class SubtopicProgress(val name: String, val total: Int, val attempted: Int, val lastCorrect: Int)
 
+/** A subtopic that costs points on the exam. */
+data class WeakSpot(val topic: Topic, val subtopic: String, val attempted: Int, val right: Int, val questions: List<Question>)
+
 object Analytics {
+    /** Answers that a subtopic needs before it is judged. */
+    private const val ENOUGH = 3
+
+    /** Right answers above this share are good enough. */
+    private const val GOOD = 0.8
+
+    /**
+     * The subtopics with the most to win, by their part of the exam and the share of wrong answers. Those with few answers
+     * are left out, as one slip says little.
+     */
+    fun weakSpots(content: ContentLibrary, user: UserData, most: Int = 5): List<WeakSpot> =
+        content.topics.flatMap { topic ->
+            topic.questions.groupBy { it.subtopic }.mapNotNull { (name, questions) ->
+                val stats = questions.mapNotNull { user.questionStats[it.id] }
+                val right = stats.count { it.lastCorrect }
+                if (stats.size < ENOUGH || right > GOOD * stats.size) return@mapNotNull null
+                val lost = topic.weight * questions.size / topic.questions.size * (stats.size - right) / stats.size
+                lost to WeakSpot(topic, name, stats.size, right, questions)
+            }
+        }.sortedByDescending { it.first }.take(most).map { it.second }
+
     fun topicProgress(topic: Topic, user: UserData, today: Long): TopicProgress {
         var attempted = 0
         var seen = 0
