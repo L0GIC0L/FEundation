@@ -1,0 +1,2 @@
+- Circuit drawings: 49 questions in circuits and electronics now show their circuit, also in the results.
+- The questions are the same, so your progress on them stays.

@@ -1,8 +1,12 @@
 package com.feundation.app
 
+import com.feundation.app.data.Circuit
 import com.feundation.app.data.ContentLibrary
+import com.feundation.app.data.Part
 import com.feundation.app.data.QType
+import com.feundation.app.data.Spot
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.BeforeClass
 import org.junit.Test
@@ -83,6 +87,41 @@ class ContentTest {
             // and the next ones without asking the same again
             assertTrue(t.id, t.questions.size >= t.maxQ * 3)
         }
+    }
+
+    private val drawn get() = lib.allQuestions.filter { it.circuit != null }
+
+    @Test
+    fun nothingInACircuitIsLeftUnconnected() {
+        assertEquals(49, drawn.size)
+        for (q in drawn) {
+            val ends = q.circuit!!.elements.flatMap { e -> if (e.part == Part.WIRE) e.at + e.at.drop(1).dropLast(1) else e.ends }.groupingBy { it }.eachCount()
+            val loose = ends.filterValues { it == 1 }.keys
+            assertTrue("${q.stem}: nothing meets at $loose", loose.isEmpty())
+        }
+    }
+
+    @Test
+    fun theValuesInACircuitAreThoseOfTheQuestion() {
+        val number = Regex("""\d+(\.\d+)?""")
+        for (q in drawn) {
+            // R₁ and V₁ are written with other digits in some questions.
+            val known = number.findAll(q.stem.map { if (it in '₀'..'₉') '0' + (it - '₀') else it }.joinToString("")).map { it.value }.toSet()
+            for (e in q.circuit!!.elements) {
+                if (e.label == "t = 0") continue
+                number.findAll(e.label).forEach { assertTrue("${q.stem}: ${e.label}", it.value in known) }
+            }
+        }
+    }
+
+    @Test
+    fun aDrawingIsReadPartByPart() {
+        val circuit = Circuit.parse("V 0,0 0,2 <12 V; R 0,0 2,0 4 Ω; W 0,2 1,2 2,2; C 2,0 2,2; W 1,2 1,3; G 1,3")
+        assertEquals(listOf(Part.VOLTAGE, Part.RESISTOR, Part.WIRE, Part.CAPACITOR, Part.WIRE, Part.GROUND), circuit.elements.map { it.part })
+        assertEquals("12 V" to true, circuit.elements[0].let { it.label to it.aside })
+        assertEquals("4 Ω" to false, circuit.elements[1].let { it.label to it.aside })
+        assertEquals(listOf(Spot(1f, 2f)), circuit.dots)
+        for (wrong in listOf("Y 0,0 1,0", "R 0,0", "R 0,0 4 Ω")) assertThrows(IllegalArgumentException::class.java) { Circuit.parse(wrong) }
     }
 
     @Test

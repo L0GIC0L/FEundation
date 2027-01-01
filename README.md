@@ -77,6 +77,7 @@ Question shapes:
 {"s": "…", "t": "num", "q": "…", "n": 12.16, "tol": 0.01, "u": "Ω", "e": "…"}                          // numeric, ±1%
 {"s": "…", "t": "order", "q": "…", "c": ["first", "second", "third"], "e": "…"}                        // put in order; written in the right order
 {"s": "…", "t": "match", "q": "…", "c": ["R", "L", "C"], "r": ["…", "…", "…", "fits none"], "e": "…"}   // match c with r, place by place
+{"s": "…", "q": "…", "fig": "V 0,0 0,2 <12 V; R 0,0 2,0 4 Ω; C 2,0 2,2 1 μF; W 0,2 2,2", "c": ["…"], …}     // with a circuit; the parts are in Circuit.kt
 ```
 
 Text supports light markup: `V_{th}` or `x_1` for subscripts, `x^{2}` for superscripts, and `**bold**`. `s` must match one of the file's `subtopics`. Progress is keyed to the question text, so editing a question's wording resets its history. Run the unit tests after edits; they check every answer key.

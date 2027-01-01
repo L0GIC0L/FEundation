@@ -401,6 +401,22 @@ class AppTest {
     }
 
     @Test
+    fun aQuestionShowsItsCircuit() {
+        open()
+        tap("Quick 10")
+        val drawn = model.content.value!!.topicsById.getValue("circuits").questions.filter { it.circuit != null }
+        compose.runOnUiThread { model.startQuiz("Circuits", "quiz", QuizMode.PRACTICE, drawn.take(3)) }
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Drawing of the circuit in the question").assertIsDisplayed()
+        picture("light-circuit")
+        val amplifier = model.content.value!!.topicsById.getValue("electronics").questions.first { it.stem.startsWith("A difference amplifier") }
+        compose.runOnUiThread { model.startQuiz("Circuits", "quiz", QuizMode.PRACTICE, listOf(amplifier)) }
+        compose.waitForIdle()
+        picture("light-circuit-amplifier")
+        leaveQuiz("Discard")
+    }
+
+    @Test
     fun anUnfinishedQuizIsKeptWhenTheAppStopsAndCanBeDiscarded() {
         open()
         tap("Quick 10")

@@ -5,7 +5,7 @@ The app stays free, offline and without an account, and it uses no AI.
 
 ## Next
 
-1. **Circuit drawings** in questions that now describe the circuit in words.
+Nothing is left on the list. Ideas are welcome.
 
 ## Not planned
 
@@ -14,6 +14,7 @@ The app stays free, offline and without an account, and it uses no AI.
 
 ## Done
 
+- 1.9.0: circuit drawings in 49 questions.
 - 1.8.0: scratchpad with an eraser and undo, kept with a saved exam.
 - 1.7.0: pace trainer, for what is answered right but too slowly.
 - 1.6.0: questions to put in order and to match, 42 of them.

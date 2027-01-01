@@ -21,6 +21,8 @@ private data class QuestionDef(
     val d: Int = 2,
     val t: String = "mc",
     val q: String,
+    /** A [Circuit], if there is a drawing. */
+    val fig: String? = null,
     val c: List<String> = emptyList(),
     val a: Int = -1,
     val m: List<Int> = emptyList(),
@@ -76,6 +78,7 @@ data class Question(
     val explanation: String,
     /** What the choices of a MATCH question are matched with; those past the last choice belong to none. */
     val partners: List<String> = emptyList(),
+    val circuit: Circuit? = null,
 ) {
     /** What is shuffled: the partners of a MATCH question, whose own choices stay as they are, and the choices of any other. */
     val shuffled: List<String> get() = if (type == QType.MATCH) partners else choices
@@ -161,6 +164,7 @@ class ContentLibrary(val topics: List<Topic>, val guide: List<GuideSection>) {
                             unit = q.u,
                             explanation = q.e,
                             partners = q.r,
+                            circuit = q.fig?.let(Circuit::parse),
                         )
                     },
                 )

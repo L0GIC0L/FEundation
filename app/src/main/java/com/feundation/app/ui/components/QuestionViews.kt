@@ -246,6 +246,7 @@ fun ReviewQuestionCard(
             }
             RichText(q.stem, style = MaterialTheme.typography.bodyLarge, maxLines = if (expanded) Int.MAX_VALUE else 3, modifier = Modifier.padding(end = 12.dp))
             if (expanded) {
+                q.circuit?.let { CircuitView(it, Modifier.padding(top = 12.dp, end = 12.dp)) }
                 Spacer(Modifier.height(12.dp))
                 AnswerArea(q, order, answer, revealed = true, onChoose = {}, onText = {}, modifier = Modifier.padding(end = 12.dp))
                 Spacer(Modifier.height(12.dp))
