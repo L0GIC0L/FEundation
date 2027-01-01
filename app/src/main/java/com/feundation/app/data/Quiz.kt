@@ -99,6 +99,8 @@ data class SavedQuiz(
     val timeLimitMs: Long? = null,
     val elapsedMs: Long = 0,
     val paceMs: Long? = null,
+    /** The scratchpad of each question that has something on it: its lines, as [Stroke.text]. */
+    val sketches: Map<String, List<String>> = emptyMap(),
 ) {
     val answered: Int get() = answers.count { !it.value.isEmpty }
     val remainingMs: Long? get() = timeLimitMs?.let { (it - elapsedMs).coerceAtLeast(0) }

@@ -2,10 +2,7 @@ package com.feundation.app.ui
 
 import android.app.Application
 import android.net.Uri
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
-import androidx.compose.runtime.snapshots.SnapshotStateList
-import androidx.compose.ui.geometry.Offset
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.feundation.app.FeApp
@@ -22,6 +19,8 @@ import com.feundation.app.data.QuizResult
 import com.feundation.app.data.QuizSession
 import com.feundation.app.data.Rating
 import com.feundation.app.data.SavedQuiz
+import com.feundation.app.data.Sketch
+import com.feundation.app.data.Stroke
 import com.feundation.app.data.SessionRecord
 import com.feundation.app.data.Srs
 import com.feundation.app.data.TopicScore
@@ -104,8 +103,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val _focus = MutableStateFlow(FocusState())
     val focus: StateFlow<FocusState> = _focus.asStateFlow()
 
-    /** Scratchpad strokes per question id, kept for the life of the quiz session. */
-    val scratch = mutableStateMapOf<String, SnapshotStateList<List<Offset>>>()
+    /** The scratchpad of each question by its id, kept for the life of the quiz session and with a saved one. */
+    val scratch = mutableStateMapOf<String, Sketch>()
 
     init {
         viewModelScope.launch {
@@ -193,7 +192,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun startQuiz(title: String, kind: String, mode: QuizMode, questions: List<Question>, timeLimitMs: Long? = null, paceMs: Long? = null) {
         if (questions.isEmpty()) return
         scratch.clear()
-        questions.forEach { scratch[it.id] = mutableStateListOf() }
+        questions.forEach { scratch[it.id] = Sketch() }
         _result.value = null
         _quiz.value = QuizEngine.newSession(title, kind, mode, questions, timeLimitMs, paceMs = paceMs)
     }
@@ -215,7 +214,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             return false
         }
         scratch.clear()
-        session.questions.forEach { scratch[it.id] = mutableStateListOf() }
+        session.questions.forEach { q -> scratch[q.id] = Sketch(quiz.sketches[q.id].orEmpty().mapNotNull(Stroke::read)) }
         _result.value = null
         _quiz.value = session
         return true
@@ -223,18 +222,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun dropSaved(quiz: SavedQuiz) = update { it.drop(quiz.id) }
 
+    private fun drawn(): Map<String, List<String>> = scratch.filterValues { it.strokes.isNotEmpty() }.mapValues { (_, sketch) -> sketch.strokes.map { it.text } }
+
     /** Keeps the quiz that is open, in case the app is closed. One without an answer is not worth keeping, unless it is a test. */
     fun keepQuiz() {
         val s = _quiz.value ?: return
         if (s.mode == QuizMode.PRACTICE && s.answeredCount == 0) return
-        val saved = s.saved()
+        val saved = s.saved().copy(sketches = drawn())
         // By the time this is written the quiz may be finished, and must not come back.
         update { if (_quiz.value?.id == s.id) it.keep(saved) else it }
     }
 
     /** Closes the quiz to go on with it later. Its clock stops. */
     fun putQuizAside() {
-        val saved = _quiz.value?.saved() ?: return
+        val saved = _quiz.value?.saved()?.copy(sketches = drawn()) ?: return
         update { it.keep(saved) }
         _quiz.value = null
         scratch.clear()
