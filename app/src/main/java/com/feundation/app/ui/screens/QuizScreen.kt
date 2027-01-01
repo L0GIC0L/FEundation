@@ -88,6 +88,7 @@ import com.feundation.app.ui.AppViewModel
 import com.feundation.app.ui.LocalContent
 import com.feundation.app.ui.Routes
 import com.feundation.app.ui.components.AnswerArea
+import com.feundation.app.ui.components.CircuitView
 import com.feundation.app.ui.components.ExplanationCard
 import com.feundation.app.ui.components.Pill
 import com.feundation.app.ui.components.RichText
@@ -238,6 +239,7 @@ fun QuizScreen(vm: AppViewModel, nav: NavController) {
                             header(i)
                             Spacer(Modifier.height(12.dp))
                             RichText(s.questions[i].stem, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Normal))
+                            s.questions[i].circuit?.let { CircuitView(it, Modifier.padding(top = 16.dp)) }
                         }
                     }
                 },
@@ -254,6 +256,7 @@ fun QuizScreen(vm: AppViewModel, nav: NavController) {
                             header(i)
                             Spacer(Modifier.height(12.dp))
                             RichText(s.questions[i].stem, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Normal))
+                            s.questions[i].circuit?.let { CircuitView(it, Modifier.padding(top = 16.dp)) }
                             Spacer(Modifier.height(16.dp))
                             answers(i)
                             Spacer(Modifier.height(24.dp))
