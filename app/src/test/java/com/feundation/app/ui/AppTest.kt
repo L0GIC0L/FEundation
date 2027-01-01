@@ -2,6 +2,7 @@ package com.feundation.app.ui
 
 import android.os.Looper
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
@@ -15,12 +16,14 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -344,6 +347,57 @@ class AppTest {
         leaveQuiz("Finish now")
         await { model.user.value.unfinished.isEmpty() }
         compose.onNodeWithText("0 of 55 correct").assertIsDisplayed()
+    }
+
+    /** Draws one line on the scratchpad through [points], in dp. */
+    private fun stroke(vararg points: Pair<Int, Int>) {
+        compose.onNodeWithTag("scratchpad").performTouchInput {
+            fun at(p: Pair<Int, Int>) = Offset(p.first * density, p.second * density)
+            down(at(points.first()))
+            points.toList().zipWithNext { a, b ->
+                for (i in 1..6) moveTo(at(a) + (at(b) - at(a)) * (i / 6f))
+            }
+            up()
+        }
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun drawingsAreErasedUndoneAndKeptWithASavedExam() {
+        open()
+        compose.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasText("Half · 55"))
+        tap("Half · 55")
+        compose.onNodeWithContentDescription("Scratchpad").performClick()
+        compose.waitForIdle()
+        // A source, a resistor and a wire back; "V = I R" and a decimal point.
+        stroke(60 to 200, 60 to 120, 130 to 120, 140 to 105, 155 to 135, 170 to 105, 185 to 135, 200 to 105, 210 to 120, 280 to 120, 280 to 300, 60 to 300, 60 to 232)
+        stroke(44 to 200, 76 to 200)
+        stroke(52 to 212, 68 to 212)
+        stroke(60 to 360, 72 to 390, 84 to 360)
+        stroke(100 to 370, 120 to 370)
+        stroke(100 to 380, 120 to 380)
+        stroke(140 to 360, 140 to 390)
+        stroke(160 to 390, 160 to 360, 176 to 362, 178 to 372, 160 to 376, 180 to 390)
+        stroke(200 to 390)
+        val sketch = model.scratch.getValue(model.quiz.value!!.current.id)
+        assertEquals(9, sketch.strokes.size)
+        assertEquals(1, sketch.strokes.last().points.size)
+        picture("light-scratchpad")
+        compose.onNodeWithContentDescription("Eraser").performClick()
+        stroke(140 to 350, 200 to 375)
+        picture("light-scratchpad-erased")
+        assertTrue(sketch.strokes.size in 6..7)
+        compose.onNodeWithContentDescription("Undo").performClick()
+        compose.waitForIdle()
+        assertEquals(9, sketch.strokes.size)
+        compose.onNodeWithContentDescription("Close scratchpad").performClick()
+        leaveQuiz("Save for later")
+        await { model.user.value.unfinished.size == 1 }
+        compose.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasText("Continue"))
+        tap("Continue")
+        val again = model.scratch.getValue(model.quiz.value!!.current.id)
+        assertEquals(sketch.strokes.map { it.text }, again.strokes.map { it.text })
+        leaveQuiz("Discard")
     }
 
     @Test

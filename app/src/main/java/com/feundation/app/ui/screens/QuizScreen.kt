@@ -82,6 +82,7 @@ import com.feundation.app.data.Question
 import com.feundation.app.data.QuizEngine
 import com.feundation.app.data.QuizMode
 import com.feundation.app.data.QuizSession
+import com.feundation.app.data.Sketch
 import com.feundation.app.data.UserData
 import com.feundation.app.ui.AppViewModel
 import com.feundation.app.ui.LocalContent
@@ -142,7 +143,7 @@ fun QuizScreen(vm: AppViewModel, nav: NavController) {
 
     val q = s.current
     val revealed = s.isRevealed(s.index)
-    val strokes = vm.scratch[q.id]
+    val sketch = vm.scratch[q.id]
 
     Scaffold(
         topBar = {
@@ -259,12 +260,12 @@ fun QuizScreen(vm: AppViewModel, nav: NavController) {
                         }
                     }
                 },
-                second = { SidePanel(vm, q, user, strokes) },
+                second = { SidePanel(vm, q, user, sketch) },
             )
         }
     }
 
-    if (showScratch && strokes != null) {
+    if (showScratch && sketch != null) {
         Dialog(onDismissRequest = { showScratch = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
                 Column {
@@ -272,7 +273,7 @@ fun QuizScreen(vm: AppViewModel, nav: NavController) {
                         IconButton(onClick = { showScratch = false }) { Icon(Icons.Outlined.Close, contentDescription = "Close scratchpad") }
                         RichText(q.stem, style = MaterialTheme.typography.bodySmall, maxLines = 2, modifier = Modifier.weight(1f))
                     }
-                    Scratchpad(strokes, Modifier.weight(1f))
+                    Scratchpad(sketch, Modifier.weight(1f))
                 }
             }
         }
@@ -324,7 +325,7 @@ fun QuizScreen(vm: AppViewModel, nav: NavController) {
             text = {
                 Text(
                     if (practice) "Save it to go on from here another time, or finish it now for a summary. Checked answers count either way."
-                    else "Save it to go on another time. The clock stops until then, and scratchpad drawings are not kept. Finishing grades it now, and discarding throws it away.",
+                    else "Save it to go on another time. The clock stops until then. Finishing grades it now, and discarding throws it away.",
                 )
             },
             // Four ways on, so they stand below each other.
@@ -413,7 +414,7 @@ private fun QuizControls(
 private val sideTabs = listOf("Scratchpad", "Reference", "My notes")
 
 @Composable
-private fun SidePanel(vm: AppViewModel, q: Question, user: UserData, strokes: androidx.compose.runtime.snapshots.SnapshotStateList<List<androidx.compose.ui.geometry.Offset>>?) {
+private fun SidePanel(vm: AppViewModel, q: Question, user: UserData, sketch: Sketch?) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize()) {
         PrimaryTabRow(selectedTabIndex = tab) {
@@ -421,7 +422,7 @@ private fun SidePanel(vm: AppViewModel, q: Question, user: UserData, strokes: an
         }
         Box(Modifier.weight(1f)) {
             when (tab) {
-                0 -> if (strokes != null) Scratchpad(strokes, Modifier.fillMaxSize())
+                0 -> if (sketch != null) Scratchpad(sketch, Modifier.fillMaxSize())
                 1 -> ReferencePane(q.topicId, Modifier.fillMaxSize())
                 else -> NotesPane(vm, q, user)
             }
